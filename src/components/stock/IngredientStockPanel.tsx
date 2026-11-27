@@ -14,6 +14,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { IngredientExportDialog } from "./IngredientExportDialog";
 import { AlertTriangle, PackagePlus, Play, Search, Square, XCircle, SlidersHorizontal } from "lucide-react";
 
 type StockIngredient = Ingredient & { stock_qty: number | null; low_stock_threshold: number | null };
@@ -146,6 +147,7 @@ export const IngredientStockPanel = () => {
             <TabsTrigger value="out" className="text-xs">✕ ({out.length})</TabsTrigger>
           </TabsList>
         </Tabs>
+        {isAdmin && <IngredientExportDialog ingredients={items} es={es} />}
       </div>
 
       <Card>
