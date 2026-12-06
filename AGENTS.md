@@ -12,3 +12,6 @@
 
 # Authentication context
 - Keep the auth context in a dependency-only module, separate from the provider and consumer hook, so hot updates do not replace the context identity under mounted routes.
+
+# Menu image access
+- Sign shared and public menu images through `menu-image-links`, checking verified business membership or exact published-menu linkage before signing; direct storage reads stay owner-scoped.

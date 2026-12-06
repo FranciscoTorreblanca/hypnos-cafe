@@ -50,6 +50,27 @@
       "when": 1794155532112,
       "tag": "0006_complete_item_sales_report",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796520776483,
+      "tag": "0007_scope_selected_security_read_policies",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796520826935,
+      "tag": "0008_bind_menu_image_reads_to_membership",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796520948588,
+      "tag": "0009_owner_scope_direct_menu_image_reads",
+      "breakpoints": true
     }
   ]
 }

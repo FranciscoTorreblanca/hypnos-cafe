@@ -3138,6 +3138,10 @@ export type Database = {
       }
       budget_summary: { Args: { _business_id: string }; Returns: Json }
       can_manage_schedule: { Args: { _business_id: string }; Returns: boolean }
+      can_view_business_profile: {
+        Args: { _profile_id: string }
+        Returns: boolean
+      }
       close_expired_sessions: {
         Args: Record<PropertyKey, never>
         Returns: number
