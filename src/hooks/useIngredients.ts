@@ -51,6 +51,26 @@ export const useIngredients = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["ingredients"] }),
   });
 
+  const removeMany = useMutation({
+    mutationFn: async (ids: string[]) => {
+      if (ids.length === 0) return;
+
+      const { data: usedRows, error: usageError } = await supabase
+        .from("menu_item_ingredients")
+        .select("ingredient_id")
+        .in("ingredient_id", ids)
+        .limit(1);
+      if (usageError) throw usageError;
+      if (usedRows && usedRows.length > 0) {
+        throw new Error("No se pueden eliminar ingredientes usados en recetas. Retíralos primero de esas recetas.");
+      }
+
+      const { error } = await supabase.from("ingredients").delete().in("id", ids);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["ingredients"] }),
+  });
+
   const bulkImport = useMutation({
     mutationFn: async (items: Array<Partial<Ingredient> & { name: string }>) => {
       // Fetch existing ingredients to match by name
@@ -76,5 +96,5 @@ export const useIngredients = () => {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["ingredients"] }),
   });
 
-  return { ...query, upsert, remove, bulkImport };
+  return { ...query, upsert, remove, removeMany, bulkImport };
 };
