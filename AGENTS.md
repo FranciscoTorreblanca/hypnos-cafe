@@ -9,3 +9,6 @@
 - Item history uses the authenticated business-scoped `item_sales_report` aggregate; monthly detail is fetched only for the selected item, avoiding lifetime transaction downloads.
 - Complete row-based reports use `fetchAllPages` with server-side filters and stable unique ordering; query keys include report scope, and partial requests must never be published as complete totals.
 - Persist only successful query data in offline storage; serialized pending Promises cannot be safely hydrated.
+
+# Authentication context
+- Keep the auth context in a dependency-only module, separate from the provider and consumer hook, so hot updates do not replace the context identity under mounted routes.
