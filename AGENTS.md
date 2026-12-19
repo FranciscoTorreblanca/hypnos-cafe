@@ -3,7 +3,7 @@
 - Budget and Till use the same signed Till transaction formula for cash; do not count mirrored Budget cash entries again.
 - Cache summaries by business and user, refresh after writes and synchronization, and retain timestamped confirmed balances offline without merging unconfirmed payments.
 - Keep delivery receivables separate from available card funds until an explicit payout is recorded; elapsed payout dates do not prove a deposit.
-- Hypnos TV integration: per-business API keys live in a server-only table and are used only by the `hypnos-tv` function; the client sees just `has_api_key`, so keys never reach browsers.
+- Hypnos TV integration: per-business API keys live in a server-only table and are used only by the `hypnosTv` server function; the client sees just `has_api_key`, so keys never reach browsers.
 - Render the existing tenant-scoped tap ordering editor within Menu's configured-category view; reuse menu invalidation for automatic TV synchronization rather than introducing a second ordering store.
 - Performance analysis totals come from the business-scoped `performance_report` database function; KPI math lives in pure helpers with unit tests, never in paginated client fetches.
 - Item history uses the authenticated business-scoped `item_sales_report` aggregate; monthly detail is fetched only for the selected item, avoiding lifetime transaction downloads.
@@ -14,11 +14,12 @@
 - Keep the auth context in a dependency-only module, separate from the provider and consumer hook, so hot updates do not replace the context identity under mounted routes.
 
 # Menu image access
-- Sign shared and public menu images through `menu-image-links`, checking verified business membership or exact published-menu linkage before signing; direct storage reads stay owner-scoped.
+- Sign shared and public menu images through the `menuImageLinks` server function, checking verified business membership or exact published-menu linkage before signing; direct storage reads stay owner-scoped.
 
 # Framework
 - The web app runs on TanStack Start with file routes in `src/routes/`; signed-in screens live under the pathless `_app` layout and back-office under `backoffice`, so guards and shells mount once.
 - The root route sets `ssr: false`: screens read device storage and the local session, so only the document shell is server-rendered.
 - Navigation imports come from `@/lib/router-compat` (React Router call conventions); do not import `react-router-dom`.
 - Push notifications use `/push-sw.js` registered at its own `/push-sw/` scope; `public/sw.js` is a kill-switch for the old app-shell worker and must not be registered from the app.
-- Existing backend functions stay as Lovable Cloud functions so web and mobile clients share the same endpoints.
+- Backend logic lives in `src/lib/*.functions.ts` server functions that verify the caller themselves; `src/lib/supabase-auth-attacher.ts` sends the session token with every call. Do not add new edge functions.
+- The database reaches the app only through `/api/public/push`, proving itself with the secret in the server-only `internal_secrets` table, which also holds the endpoint address so it can change without code.

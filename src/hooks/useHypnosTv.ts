@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
-import { hypnosTv } from "@/lib/hypnosTv.functions";
+import { hypnosTv, type HypnosTvInput } from "@/lib/hypnosTv.functions";
 
 export interface TvIntegration {
   business_id: string;
@@ -13,10 +13,13 @@ export interface TvIntegration {
   last_sync_error: string | null;
 }
 
-type HypnosTvInput = Parameters<typeof hypnosTv>[0]["data"];
+type TvCall = HypnosTvInput extends infer T
+  ? T extends { business_id: string } ? Omit<T, "business_id"> & { business_id: string | null } : never
+  : never;
 
-export async function callHypnosTv(body: HypnosTvInput) {
-  return hypnosTv({ data: body });
+export async function callHypnosTv(body: TvCall) {
+  if (!body.business_id) throw new Error("No business selected");
+  return hypnosTv({ data: body as HypnosTvInput });
 }
 
 export function useTvIntegration() {

@@ -1,6 +1,7 @@
 import type { supabaseAdmin } from "@/integrations/supabase/client.server";
 
 type Admin = typeof supabaseAdmin;
+type Bytes = Uint8Array<ArrayBuffer>;
 
 interface PushPayload {
   title: string;
@@ -11,7 +12,7 @@ interface PushPayload {
 }
 
 // ── Base64url helpers ──
-function b64urlDecode(str: string): Uint8Array {
+function b64urlDecode(str: string): Bytes {
   const pad = "=".repeat((4 - (str.length % 4)) % 4);
   const b64 = (str + pad).replace(/-/g, "+").replace(/_/g, "/");
   const bin = atob(b64);
@@ -19,13 +20,13 @@ function b64urlDecode(str: string): Uint8Array {
   for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
   return out;
 }
-function b64urlEncode(buf: ArrayBuffer | Uint8Array): string {
+function b64urlEncode(buf: ArrayBuffer | Bytes): string {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
   return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
-function concat(...bufs: Uint8Array[]): Uint8Array {
+function concat(...bufs: Bytes[]): Bytes {
   const len = bufs.reduce((s, b) => s + b.length, 0);
   const out = new Uint8Array(len);
   let off = 0;
@@ -33,12 +34,12 @@ function concat(...bufs: Uint8Array[]): Uint8Array {
   return out;
 }
 
-async function hmacSha256(key: Uint8Array, data: Uint8Array): Promise<Uint8Array> {
+async function hmacSha256(key: Bytes, data: Bytes): Promise<Bytes> {
   const k = await crypto.subtle.importKey("raw", key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   return new Uint8Array(await crypto.subtle.sign("HMAC", k, data));
 }
-async function hkdfExtract(salt: Uint8Array, ikm: Uint8Array) { return hmacSha256(salt, ikm); }
-async function hkdfExpand(prk: Uint8Array, info: Uint8Array, len: number) {
+async function hkdfExtract(salt: Bytes, ikm: Bytes) { return hmacSha256(salt, ikm); }
+async function hkdfExpand(prk: Bytes, info: Bytes, len: number) {
   const result = await hmacSha256(prk, concat(info, new Uint8Array([1])));
   return result.slice(0, len);
 }
@@ -61,7 +62,7 @@ async function createVapidJwt(
   return `${unsigned}.${b64urlEncode(sig)}`;
 }
 
-async function encryptPayload(p256dhB64: string, authB64: string, payload: Uint8Array): Promise<Uint8Array> {
+async function encryptPayload(p256dhB64: string, authB64: string, payload: Bytes): Promise<Bytes> {
   const clientPub = b64urlDecode(p256dhB64);
   const clientAuth = b64urlDecode(authB64);
   const serverKP = await crypto.subtle.generateKey({ name: "ECDH", namedCurve: "P-256" }, true, ["deriveBits"]);

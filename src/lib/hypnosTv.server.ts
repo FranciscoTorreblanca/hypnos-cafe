@@ -6,7 +6,7 @@ type Remote = Record<string, unknown> & { id: string };
 const BASE = "https://hypnos-tv.lovable.app/api/public/v1/taplist";
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-const pickId = (r: any): string | null => r?.id ?? r?.data?.id ?? r?.item?.id ?? r?.brand?.id ?? null;
+export const pickId = (r: any): string | null => r?.id ?? r?.data?.id ?? r?.item?.id ?? r?.brand?.id ?? null;
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const pickList = (r: any, key: string): Remote[] => (Array.isArray(r) ? r : (r?.[key] ?? r?.data ?? []));
 

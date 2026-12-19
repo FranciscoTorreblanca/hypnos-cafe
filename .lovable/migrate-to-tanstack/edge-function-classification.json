@@ -1,10 +1,10 @@
 {"functions": [
-  {"name": "create-user", "classification": "internal-only", "signal": "called from 2 src/ files; left because the user asked to keep the existing backend unchanged and the upcoming mobile app calls the same URL", "outcome": "left"},
-  {"name": "hypnos-tv", "classification": "internal-only", "signal": "called from 1 src/ file; left because the user asked to keep the existing backend unchanged and the upcoming mobile app calls the same URL", "outcome": "left"},
-  {"name": "loyalty-admin-action", "classification": "internal-only", "signal": "called from 1 src/ file; left because the user asked to keep the existing backend unchanged and the upcoming mobile app calls the same URL", "outcome": "left"},
-  {"name": "loyalty-signup", "classification": "internal-only", "signal": "called from 1 src/ file; left because the user asked to keep the existing backend unchanged and the upcoming mobile app calls the same URL", "outcome": "left"},
-  {"name": "menu-image-links", "classification": "internal-only", "signal": "called from 1 src/ file; left because the user asked to keep the existing backend unchanged and the upcoming mobile app calls the same URL", "outcome": "left"},
-  {"name": "mercadopago-payment", "classification": "internal-only", "signal": "called from 1 src/ file; left because the user asked to keep the existing backend unchanged and the upcoming mobile app calls the same URL", "outcome": "left"},
-  {"name": "save-mp-token", "classification": "unknown", "signal": "no internal call sites, no signature signal", "outcome": "left"},
-  {"name": "send-push-notification", "classification": "cron target", "signal": "referenced from 5 supabase/migrations SQL files (database triggers call its URL)", "outcome": "left"}
+  {"name": "create-user", "classification": "internal-only", "signal": "called from 2 src/ files; migrated to src/lib/users.functions.ts at the user's request", "outcome": "migrated"},
+  {"name": "hypnos-tv", "classification": "internal-only", "signal": "called from 1 src/ file; migrated to src/lib/hypnosTv.functions.ts at the user's request", "outcome": "migrated"},
+  {"name": "loyalty-admin-action", "classification": "internal-only", "signal": "called from 1 src/ file; migrated to src/lib/loyalty.functions.ts at the user's request", "outcome": "migrated"},
+  {"name": "loyalty-signup", "classification": "internal-only", "signal": "called from 1 src/ file; migrated to src/lib/loyalty.functions.ts at the user's request", "outcome": "migrated"},
+  {"name": "menu-image-links", "classification": "internal-only", "signal": "called from 1 src/ file; migrated to src/lib/menuImages.functions.ts at the user's request", "outcome": "migrated"},
+  {"name": "mercadopago-payment", "classification": "internal-only", "signal": "called from 1 src/ file; migrated to src/lib/mercadoPago.functions.ts at the user's request", "outcome": "migrated"},
+  {"name": "save-mp-token", "classification": "unknown", "signal": "no internal call sites, no signature signal; left on Supabase (URL may be load-bearing)", "outcome": "left"},
+  {"name": "send-push-notification", "classification": "cron target", "signal": "database triggers and 2 src/ files called it; user asked to migrate notifications: server function src/lib/push.functions.ts plus secret-verified route src/routes/api/public/push.ts, triggers repointed in migration 0010", "outcome": "migrated"}
 ]}

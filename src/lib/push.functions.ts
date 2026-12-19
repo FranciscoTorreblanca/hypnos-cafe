@@ -9,6 +9,8 @@ const Input = z.object({
   target_user_id: z.string().uuid().nullish(),
 });
 
+export type PushInput = z.input<typeof Input>;
+
 /** Sends a notification to a business's subscribed devices. Only its team (or a super admin) may send. */
 export const sendPushNotification = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

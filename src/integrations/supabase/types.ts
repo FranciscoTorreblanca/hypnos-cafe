@@ -996,6 +996,25 @@ export type Database = {
           },
         ]
       }
+      internal_secrets: {
+        Row: {
+          name: string
+          updated_at: string
+          value: string
+        }
+        ComputedFields: never
+        Insert: {
+          name: string
+          updated_at?: string
+          value: string
+        }
+        Update: {
+          name?: string
+          updated_at?: string
+          value?: string
+        }
+        Relationships: []
+      }
       loyalty_coupon_items: {
         Row: {
           business_id: string
@@ -3327,6 +3346,10 @@ export type Database = {
           _qty: number
         }
         Returns: number
+      }
+      send_push_event: {
+        Args: { _business_id: string; _data: Json; _type: string }
+        Returns: undefined
       }
       set_active_business: {
         Args: { _business_id: string }

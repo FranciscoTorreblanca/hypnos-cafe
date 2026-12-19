@@ -71,6 +71,13 @@
       "when": 1796520948588,
       "tag": "0009_owner_scope_direct_menu_image_reads",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797701202414,
+      "tag": "0010_push_via_app_server",
+      "breakpoints": true
     }
   ]
 }

@@ -15,8 +15,11 @@ const Input = z.discriminatedUnion("action", [
   z.object({ action: z.literal("delete_brand"), business_id: z.string().uuid(), id: z.string().min(1).max(100) }),
 ]);
 
+export type HypnosTvInput = z.input<typeof Input>;
+
 export interface HypnosTvResult {
   ok: boolean;
+  brand?: { id: string; name: string; logo_url: string | null };
   brands?: { id: string; name: string; logo_url: string | null }[];
   synced?: number;
   hidden?: number;
@@ -35,7 +38,7 @@ export const hypnosTv = createServerFn({ method: "POST" })
     if (readOnly && !isAdmin && !isMember) throw new Error("Forbidden");
 
     const { supabaseAdmin: admin } = await import("@/integrations/supabase/client.server");
-    const { tv, pickList, syncTapList } = await import("./hypnosTv.server");
+    const { tv, pickId, pickList, syncTapList } = await import("./hypnosTv.server");
 
     if (b.action === "save_key") {
       await tv(b.api_key, "GET", "/settings"); // validate before saving
@@ -62,15 +65,14 @@ export const hypnosTv = createServerFn({ method: "POST" })
     }
     if (b.action === "list_brands") {
       const brands = pickList(await tv(key, "GET", "/brands"), "brands").map((x) => ({
-        id: String(x.id), name: String(x.name ?? ""), logo_url: (x.logo_url as string | null) ?? null,
+        id: String(x.id), name: String(x["name"] ?? ""), logo_url: (x["logo_url"] as string | null) ?? null,
       }));
       return { ok: true, brands };
     }
     if (b.action === "save_brand") {
       const body = { name: b.name, logo_url: b.logo_url };
-      if (b.id) await tv(key, "PATCH", `/brands/${encodeURIComponent(b.id)}`, body);
-      else await tv(key, "POST", "/brands", body);
-      return { ok: true };
+      const r = b.id ? await tv(key, "PATCH", `/brands/${encodeURIComponent(b.id)}`, body) : await tv(key, "POST", "/brands", body);
+      return { ok: true, brand: { id: pickId(r) ?? b.id ?? "", name: b.name, logo_url: b.logo_url } };
     }
     if (b.action === "delete_brand") {
       await tv(key, "DELETE", `/brands/${encodeURIComponent(b.id)}`);

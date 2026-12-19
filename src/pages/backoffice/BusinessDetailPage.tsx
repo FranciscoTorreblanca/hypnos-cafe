@@ -20,9 +20,9 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, KeyRound, Trash2, UserPlus, Bell, Pencil } from "lucide-react";
 import { manageUser } from "@/lib/users.functions";
-import { sendPushNotification } from "@/lib/push.functions";
+import { sendPushNotification, type PushInput } from "@/lib/push.functions";
 
-type PushTestType = Parameters<typeof sendPushNotification>[0]["data"]["type"];
+type PushTestType = PushInput["type"];
 
 interface Business {
   id: string; name: string; slug: string; legal_name: string | null; tax_id: string | null;
