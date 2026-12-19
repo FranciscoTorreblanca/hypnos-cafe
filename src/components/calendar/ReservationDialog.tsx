@@ -28,8 +28,8 @@ interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   reservation: Reservation | null;
-  defaultDate?: Date | null;
-  defaultEventId?: string | null;
+  defaultDate?: Date | null | undefined;
+  defaultEventId?: string | null | undefined;
   canDelete: boolean;
 }
 

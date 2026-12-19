@@ -16,20 +16,20 @@ export interface OrderItem {
   notes: string;
   status: string;
   created_at: string;
-  started_at?: string | null;
-  ready_at?: string | null;
-  combo_id?: string | null;
-  combo_group_id?: string | null;
-  menu_item?: { name: string; name_en: string; cooking_time_seconds?: number | null; cooking_warning_seconds?: number | null; requires_kitchen?: boolean };
-  combo?: { name: string; name_en: string } | null;
+  started_at?: string | null | undefined;
+  ready_at?: string | null | undefined;
+  combo_id?: string | null | undefined;
+  combo_group_id?: string | null | undefined;
+  menu_item?: { name: string; name_en: string; cooking_time_seconds?: number | null; cooking_warning_seconds?: number | null; requires_kitchen?: boolean } | undefined;
+  combo?: { name: string; name_en: string } | null | undefined;
 }
 
 export interface Order {
   id: string;
   table_number: number;
   status: "pending" | "in_progress" | "completed" | "ready" | "served" | "paid" | "cancelled";
-  cancel_reason?: string | null;
-  parent_order_id?: string | null;
+  cancel_reason?: string | null | undefined;
+  parent_order_id?: string | null | undefined;
   notes: string;
   created_by: string;
   total: number;
@@ -37,12 +37,12 @@ export interface Order {
   general_discount_amount: number;
   created_at: string;
   updated_at: string;
-  is_delivery?: boolean;
-  delivery_platform_id?: string | null;
-  delivery_status?: "accepted" | "ready" | "delivered" | null;
-  external_ref?: string | null;
-  order_items?: OrderItem[];
-  _pending?: boolean; // offline marker
+  is_delivery?: boolean | undefined;
+  delivery_platform_id?: string | null | undefined;
+  delivery_status?: "accepted" | "ready" | "delivered" | null | undefined;
+  external_ref?: string | null | undefined;
+  order_items?: OrderItem[] | undefined;
+  _pending?: boolean | undefined; // offline marker
 }
 
 const ORDERS_KEY = ["orders"];
@@ -139,7 +139,7 @@ export const useOrders = () => {
   /** Create a delivery order (e.g. Rappi). Returns optimistic order id. */
   const createDeliveryOrder = async (input: {
     delivery_platform_id: string;
-    external_ref?: string | null;
+    external_ref?: string | null | undefined;
   }): Promise<Order> => {
     const id = crypto.randomUUID();
     // Use a sentinel table_number 0 for delivery — they're filtered out of the regular Tables tab.
@@ -230,7 +230,7 @@ export const useOrders = () => {
 
   const addItem = useOfflineMutation<{
     order_id: string; menu_item_id: string; quantity: number; unit_price: number;
-    notes?: string; discount?: number; discount_amount?: number; combo_id?: string; combo_group_id?: string;
+    notes?: string | undefined; discount?: number | undefined; discount_amount?: number | undefined; combo_id?: string | undefined; combo_group_id?: string | undefined;
   }>({
     kind: "order_item.insert",
     label: ({ menu_item_id }) => `Add item ${lookupMenuItem(menu_item_id).name}`,
@@ -264,7 +264,7 @@ export const useOrders = () => {
     order_id: string;
     items: Array<{
       menu_item_id: string; quantity: number; unit_price: number;
-      notes?: string; discount?: number; discount_amount?: number; combo_id?: string; combo_group_id?: string;
+      notes?: string | undefined; discount?: number | undefined; discount_amount?: number | undefined; combo_id?: string | undefined; combo_group_id?: string | undefined;
     }>;
   }>({
     kind: "order_item.insertBulk",
@@ -341,7 +341,7 @@ export const useOrders = () => {
       patchOrder(qc, id, (o) => ({ ...o, general_discount_amount: Math.max(0, discount_amount) })),
   });
 
-  const cancelOrder = useOfflineMutation<string | { id: string; reason?: string }>({
+  const cancelOrder = useOfflineMutation<string | { id: string; reason?: string | undefined }>({
     kind: "order.cancel",
     label: (v) => `Cancel order ${(typeof v === "string" ? v : v.id).slice(0, 6)}`,
     buildPayload: (v) =>

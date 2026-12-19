@@ -13,7 +13,7 @@ import { useToast } from "@/hooks/use-toast";
 
 interface ComboManagerProps {
   /** When true, renders without the surrounding collapsible card (for use inside a tab). */
-  headerless?: boolean;
+  headerless?: boolean | undefined;
 }
 
 export const ComboManager = ({ headerless = false }: ComboManagerProps) => {
@@ -26,7 +26,7 @@ export const ComboManager = ({ headerless = false }: ComboManagerProps) => {
   const [editing, setEditing] = useState<ComboWithItems | null>(null);
   const [isOpen, setIsOpen] = useState(true);
 
-  const handleSave = (combo: any, items: { menu_item_id: string; quantity: number }[], choiceGroups?: any[]) => {
+  const handleSave = (combo: any, items: { menu_item_id: string; quantity: number }[], choiceGroups?: any[] | undefined) => {
     upsert.mutate({ combo, items, choiceGroups }, {
       onSuccess: () => toast({ title: t("common.success") }),
     });

@@ -1,3 +1,4 @@
+import { compact } from "@/lib/compact";
 import { useEffect, useState } from "react";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -33,7 +34,7 @@ interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   event: CalendarEvent | null;
-  defaultStart?: Date | null;
+  defaultStart?: Date | null | undefined;
   isAdmin: boolean;
 }
 
@@ -132,10 +133,10 @@ export const EventDialog = ({ open, onOpenChange, event, defaultStart, isAdmin }
     };
     try {
       if (isNew) {
-        await createEvent.mutateAsync(payload);
+        await createEvent.mutateAsync(compact(payload));
         toast.success(language === "es" ? "Evento creado" : "Event created");
       } else {
-        await updateEvent.mutateAsync({ id: event!.id, ...payload });
+        await updateEvent.mutateAsync(compact({ id: event!.id, ...payload }));
         toast.success(language === "es" ? "Evento actualizado" : "Event updated");
       }
       onOpenChange(false);

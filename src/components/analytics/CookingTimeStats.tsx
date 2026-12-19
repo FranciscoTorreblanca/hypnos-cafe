@@ -35,8 +35,9 @@ function quantile(sorted: number[], q: number) {
   const pos = (sorted.length - 1) * q;
   const base = Math.floor(pos);
   const rest = pos - base;
-  if (sorted[base + 1] !== undefined) return sorted[base] + rest * (sorted[base + 1] - sorted[base]);
-  return sorted[base];
+  const lower = sorted[base] ?? 0;
+  const upper = sorted[base + 1];
+  return upper !== undefined ? lower + rest * (upper - lower) : lower;
 }
 
 function fmt(sec: number) {
@@ -52,7 +53,7 @@ export default function CookingTimeStats() {
   const [range, setRange] = useState<keyof typeof RANGES>("30d");
   const [selectedItem, setSelectedItem] = useState<string | "">("");
 
-  const since = useMemo(() => subDays(new Date(), RANGES[range]).toISOString(), [range]);
+  const since = useMemo(() => subDays(new Date(), RANGES[range] ?? 30).toISOString(), [range]);
 
   const { data: rows = [], isLoading, isError } = useQuery({
     queryKey: ["cooking_stats", currentBusinessId, user?.id, range],
@@ -121,7 +122,8 @@ export default function CookingTimeStats() {
       let idx = Math.floor((d - min) / width);
       if (idx >= bins) idx = bins - 1;
       if (idx < 0) idx = 0;
-      out[idx].count += 1;
+      const bin = out[idx];
+      if (bin) bin.count += 1;
     }
     return out;
   }, [selected]);
@@ -183,10 +185,10 @@ export default function CookingTimeStats() {
                     <YAxis tickFormatter={(v) => `${Math.round(v / 60)}m`} fontSize={11} />
                     <Tooltip formatter={(v: any) => fmt(Number(v))} />
                     <Legend />
-                    <Bar dataKey="median" name={language === "es" ? "Mediana" : "Median"} fill="hsl(var(--primary))" />
-                    <Bar dataKey="p95" name="p95" fill="hsl(var(--accent))" />
-                    <Bar dataKey="p99" name="p99" fill="hsl(var(--destructive))" />
-                    <Line dataKey="target" name={language === "es" ? "Objetivo" : "Target"} stroke="hsl(var(--muted-foreground))" strokeWidth={2} dot={{ r: 3 }} />
+                    <Bar dataKey="median" name={language === "es" ? "Mediana" : "Median"} fill="var(--primary)" />
+                    <Bar dataKey="p95" name="p95" fill="var(--accent)" />
+                    <Bar dataKey="p99" name="p99" fill="var(--destructive)" />
+                    <Line dataKey="target" name={language === "es" ? "Objetivo" : "Target"} stroke="var(--muted-foreground)" strokeWidth={2} dot={{ r: 3 }} />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>
@@ -225,17 +227,17 @@ export default function CookingTimeStats() {
                         <XAxis dataKey="label" fontSize={10} angle={-30} textAnchor="end" height={60} interval={1} />
                         <YAxis fontSize={11} allowDecimals={false} />
                         <Tooltip />
-                        <Bar dataKey="count" fill="hsl(var(--primary))">
+                        <Bar dataKey="count" fill="var(--primary)">
                           {histogram.map((h, i) => {
                             const t = selected.target ?? 0;
                             const over = t > 0 && h.bucket >= t;
-                            return <Cell key={i} fill={over ? "hsl(var(--destructive))" : "hsl(var(--primary))"} />;
+                            return <Cell key={i} fill={over ? "var(--destructive)" : "var(--primary)"} />;
                           })}
                         </Bar>
                         {selected.target ? (
                           <ReferenceLine
                             x={fmt(selected.target)}
-                            stroke="hsl(var(--muted-foreground))"
+                            stroke="var(--muted-foreground)"
                             strokeDasharray="4 4"
                             label={{ value: language === "es" ? "Objetivo" : "Target", position: "top", fontSize: 10 }}
                           />

@@ -37,6 +37,29 @@ function urlBase64ToUint8Array(base64String: string): Uint8Array {
   return outputArray;
 }
 
+// The push worker lives at its own scope so it is independent of any app-shell worker.
+const PUSH_SW_URL = "/push-sw.js";
+const PUSH_SW_SCOPE = "/push-sw/";
+
+async function getPushRegistration(create: boolean): Promise<ServiceWorkerRegistration | null> {
+  const existing = await navigator.serviceWorker.getRegistration(PUSH_SW_SCOPE);
+  if (existing && existing.scope.endsWith(PUSH_SW_SCOPE)) return existing;
+  if (!create) return null;
+  const reg = await navigator.serviceWorker.register(PUSH_SW_URL, { scope: PUSH_SW_SCOPE });
+  if (reg.active) return reg;
+  const worker = reg.installing ?? reg.waiting;
+  if (!worker) return reg;
+  await new Promise<void>((resolve, reject) => {
+    const onChange = () => {
+      if (worker.state === "activated") { worker.removeEventListener("statechange", onChange); resolve(); }
+      else if (worker.state === "redundant") { worker.removeEventListener("statechange", onChange); reject(new Error("Push worker failed to install")); }
+    };
+    worker.addEventListener("statechange", onChange);
+    onChange();
+  });
+  return reg;
+}
+
 /**
  * Push notifications are per-business and per-device. A user subscribes once per
  * business and chooses which events they want delivered to that device.
@@ -59,8 +82,8 @@ export const usePushNotifications = () => {
   const checkExistingSubscription = useCallback(async () => {
     if (!user || !currentBusinessId) { setIsSubscribed(false); setSubscriptionId(null); return; }
     try {
-      const registration = await navigator.serviceWorker.ready;
-      const sub = await registration.pushManager.getSubscription();
+      const registration = await getPushRegistration(false);
+      const sub = registration ? await registration.pushManager.getSubscription() : null;
       if (!sub) { setIsSubscribed(false); setSubscriptionId(null); return; }
       const { data } = await supabase
         .from("push_subscriptions")
@@ -93,7 +116,8 @@ export const usePushNotifications = () => {
       setPermission(perm);
       if (perm !== "granted") { setLoading(false); return false; }
 
-      const registration = await navigator.serviceWorker.ready;
+      const registration = await getPushRegistration(true);
+      if (!registration) { setLoading(false); return false; }
       let subscription = await registration.pushManager.getSubscription();
       if (!subscription) {
         subscription = await registration.pushManager.subscribe({
@@ -108,8 +132,8 @@ export const usePushNotifications = () => {
           user_id: user.id,
           business_id: currentBusinessId,
           endpoint: subJson.endpoint!,
-          p256dh: subJson.keys!.p256dh!,
-          auth: subJson.keys!.auth!,
+          p256dh: subJson.keys!["p256dh"]!,
+          auth: subJson.keys!["auth"]!,
           enabled_events: DEFAULT_ENABLED_EVENTS,
         },
         { onConflict: "user_id,endpoint,business_id" },
@@ -133,8 +157,8 @@ export const usePushNotifications = () => {
     if (!user || !currentBusinessId) return;
     setLoading(true);
     try {
-      const registration = await navigator.serviceWorker.ready;
-      const sub = await registration.pushManager.getSubscription();
+      const registration = await getPushRegistration(false);
+      const sub = registration ? await registration.pushManager.getSubscription() : null;
       if (sub) {
         await supabase
           .from("push_subscriptions")

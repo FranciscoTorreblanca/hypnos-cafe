@@ -8,7 +8,7 @@ export function bindQueryClient(qc: QueryClient) { _qc = qc; }
 export async function enqueue(
   kind: QueueEntryKind,
   payload: any,
-  opts: { id?: string; label?: string; dependsOn?: string[] } = {}
+  opts: { id?: string | undefined; label?: string | undefined; dependsOn?: string[] | undefined } = {}
 ): Promise<string> {
   const id = opts.id ?? crypto.randomUUID();
   const entry: QueueEntry = {

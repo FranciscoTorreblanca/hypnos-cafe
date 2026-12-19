@@ -13,12 +13,12 @@ export interface OfflineMutationOpts<TVars> {
   kind: QueueEntryKind;
   buildPayload: (vars: TVars) => any;
   label: (vars: TVars) => string;
-  optimistic?: (qc: ReturnType<typeof useQueryClient>, vars: TVars) => void | Promise<void>;
+  optimistic?: ((qc: ReturnType<typeof useQueryClient>, vars: TVars) => void | Promise<void>) | undefined;
   dependsOn?: (vars: TVars) => string[] | undefined;
   /** Optional client-side id, returned from build, used as queue entry id */
   entryId?: (vars: TVars) => string | undefined;
   /** Optional toast on enqueue */
-  onEnqueued?: (vars: TVars) => void;
+  onEnqueued?: ((vars: TVars) => void) | undefined;
 }
 
 export function useOfflineMutation<TVars>(opts: OfflineMutationOpts<TVars>) {

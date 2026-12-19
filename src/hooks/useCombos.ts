@@ -73,13 +73,13 @@ export const useCombos = () => {
     }: {
       combo: Partial<Combo> & { name: string };
       items: { menu_item_id: string; quantity: number }[];
-      choiceGroups?: ChoiceGroupInput[];
+      choiceGroups?: ChoiceGroupInput[] | undefined;
     }) => {
       let comboId = combo.id;
 
       if (comboId) {
         const { id, ...rest } = combo;
-        const { error } = await supabase.from("combos").update(rest).eq("id", id);
+        const { error } = await supabase.from("combos").update(rest).eq("id", comboId);
         if (error) throw error;
       } else {
         const { data, error } = await supabase
@@ -106,6 +106,7 @@ export const useCombos = () => {
       if (choiceGroups && choiceGroups.length > 0) {
         for (let i = 0; i < choiceGroups.length; i++) {
           const cg = choiceGroups[i];
+          if (!cg) continue;
           const { data: groupData, error: groupError } = await supabase
             .from("combo_choice_groups")
             .insert({ combo_id: comboId!, label: cg.label, label_en: cg.label_en, display_order: i })

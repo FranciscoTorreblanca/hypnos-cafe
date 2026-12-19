@@ -16,7 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Plus, Search, Pencil, Trash2, Calculator, Download, ScanLine } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { useCombos } from "@/hooks/useCombos";
 import { BarcodeScannerDialog } from "@/components/stock/BarcodeScannerDialog";
 import { itemDisplayName, itemSearchText } from "@/hooks/useMenuItems";

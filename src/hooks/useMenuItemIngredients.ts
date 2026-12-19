@@ -9,7 +9,7 @@ export interface MenuItemIngredient {
   quantity: number;
 }
 
-export const useMenuItemIngredients = (menuItemId?: string) => {
+export const useMenuItemIngredients = (menuItemId?: string | undefined) => {
   const queryClient = useQueryClient();
 
   const query = useQuery({
@@ -31,7 +31,7 @@ export const useMenuItemIngredients = (menuItemId?: string) => {
       ingredients,
     }: {
       itemId: string;
-      ingredients: { ingredient_id?: string | null; source_menu_item_id?: string | null; quantity: number }[];
+      ingredients: { ingredient_id?: string | null | undefined; source_menu_item_id?: string | null | undefined; quantity: number }[];
     }) => {
       const { error: delErr } = await supabase.from("menu_item_ingredients").delete().eq("menu_item_id", itemId);
       if (delErr) throw delErr;

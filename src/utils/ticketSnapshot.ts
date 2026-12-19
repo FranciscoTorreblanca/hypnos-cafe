@@ -6,22 +6,22 @@ interface MinimalOrderItem {
   quantity: number;
   unit_price: number;
   discount: number;
-  discount_amount?: number;
-  notes?: string;
-  combo_id?: string | null;
-  combo_group_id?: string | null;
-  menu_item?: { name: string; name_en: string } | null;
-  menu_items?: { name: string; name_en: string } | null;
-  combo?: { name: string; name_en: string; price?: number } | null;
-  combos?: { name: string; name_en: string; price?: number } | null;
+  discount_amount?: number | undefined;
+  notes?: string | undefined;
+  combo_id?: string | null | undefined;
+  combo_group_id?: string | null | undefined;
+  menu_item?: { name: string; name_en: string } | null | undefined;
+  menu_items?: { name: string; name_en: string } | null | undefined;
+  combo?: { name: string; name_en: string; price?: number } | null | undefined;
+  combos?: { name: string; name_en: string; price?: number } | null | undefined;
 }
 
 interface BuildSnapshotInput {
   table_number: number;
-  table_name?: string;
-  waiter_name?: string;
+  table_name?: string | undefined;
+  waiter_name?: string | undefined;
   general_discount: number;
-  general_discount_amount?: number;
+  general_discount_amount?: number | undefined;
   language: "es" | "en";
   items: MinimalOrderItem[];
 }

@@ -66,7 +66,7 @@ export const IngredientStockPanel = () => {
 
   const setTracking = async (i: StockIngredient, on: boolean) => {
     const { error } = await supabase.from("ingredients").update({ stock_qty: on ? 0 : null } as any).eq("id", i.id);
-    if (error) return toast({ title: "Error", description: error.message, variant: "destructive" });
+    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
     refresh();
   };
 
@@ -80,7 +80,7 @@ export const IngredientStockPanel = () => {
       _ingredient_id: restock.id, _packs: p, _qty: q, _note: note,
     });
     setBusy(false);
-    if (error) return toast({ title: "Error", description: error.message, variant: "destructive" });
+    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
     toast({ title: es ? "Insumo reabastecido" : "Ingredient restocked" });
     setRestock(null);
     refresh();
@@ -103,7 +103,7 @@ export const IngredientStockPanel = () => {
       });
     }
     setBusy(false);
-    if (error) return toast({ title: "Error", description: error.message, variant: "destructive" });
+    if (error) { toast({ title: "Error", description: error.message, variant: "destructive" }); return; }
     setAdjust(null);
     refresh();
   };

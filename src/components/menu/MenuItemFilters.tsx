@@ -42,7 +42,7 @@ interface Props {
   value: MenuItemFilterState;
   onChange: (next: MenuItemFilterState) => void;
   /** Compact = smaller controls used inside dialogs */
-  compact?: boolean;
+  compact?: boolean | undefined;
 }
 
 export const MenuItemFilters = ({ value, onChange, compact = false }: Props) => {
@@ -212,16 +212,16 @@ export const applyMenuItemFilters = <T extends Record<string, any>>(
   const maxC = filters.maxCost ? Number(filters.maxCost) : null;
 
   return items.filter((i) => {
-    if (q && !normalizeSearch(`${getName(i)} ${i.name ?? ""} ${i.beer_brewery ?? ""}`).includes(q)) return false;
-    if (filters.categoryId === "uncategorized" && i.category_id) return false;
+    if (q && !normalizeSearch(`${getName(i)} ${i["name"] ?? ""} ${i["beer_brewery"] ?? ""}`).includes(q)) return false;
+    if (filters.categoryId === "uncategorized" && i["category_id"]) return false;
     if (
       filters.categoryId !== "all" &&
       filters.categoryId !== "uncategorized" &&
-      i.category_id !== filters.categoryId
+      i["category_id"] !== filters.categoryId
     )
       return false;
-    const price = Number(i.price) || 0;
-    const cost = Number(i.cost) || 0;
+    const price = Number(i["price"]) || 0;
+    const cost = Number(i["cost"]) || 0;
     if (minP != null && price < minP) return false;
     if (maxP != null && price > maxP) return false;
     if (minC != null && cost < minC) return false;

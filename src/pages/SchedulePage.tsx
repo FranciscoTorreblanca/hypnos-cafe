@@ -47,13 +47,13 @@ const SchedulePage = () => {
     <div className="flex items-center justify-between gap-2">
       <Button variant="outline" size="icon" onClick={() => setWeekStart(addDays(weekStart, -7))}><ChevronLeft className="h-4 w-4" /></Button>
       <button className="text-sm font-medium" onClick={() => setWeekStart(startOfWeek(new Date()))}>
-        {fmtDay(days[0])} – {fmtDay(days[6])}
+        {fmtDay(days[0]!)} – {fmtDay(days[6]!)}
       </button>
       <Button variant="outline" size="icon" onClick={() => setWeekStart(addDays(weekStart, 7))}><ChevronRight className="h-4 w-4" /></Button>
     </div>
   );
 
-  const ShiftChip = ({ s, showName = true }: { s: ResolvedShift; showName?: boolean }) => {
+  const ShiftChip = ({ s, showName = true }: { s: ResolvedShift; showName?: boolean | undefined }) => {
     const e = empById[s.employee_id];
     return (
       <div className="rounded-md border-l-4 bg-muted/50 px-2 py-1 text-xs" style={{ borderLeftColor: e?.color }}>
@@ -204,7 +204,7 @@ const ManageSchedule = ({ data, reload, businessId, L, language, err }: ManagePr
 
   return (
     <div className="space-y-3">
-      <Button onClick={() => setEmpDialog({ color: COLORS[data.employees.length % COLORS.length], is_active: true })} className="gap-1">
+      <Button onClick={() => setEmpDialog({ color: COLORS[data.employees.length % COLORS.length]!, is_active: true })} className="gap-1">
         <Plus className="h-4 w-4" /> {L("Agregar empleado", "Add employee")}
       </Button>
 

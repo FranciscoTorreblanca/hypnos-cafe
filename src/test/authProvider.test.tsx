@@ -1,6 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AuthProvider } from "@/hooks/AuthProvider";
 import { ProtectedRoute } from "@/components/ProtectedRoute";
@@ -38,9 +37,10 @@ describe("shared authentication context", () => {
     expect(await screen.findByText("signed-out")).toBeInTheDocument();
   });
 
+  // A signed-in user never reaches the redirect branch, so no router is needed here.
   it("renders an authenticated protected page with the separate provider", async () => {
     auth.signedIn = true;
-    const tree = <QueryClientProvider client={new QueryClient()}><AuthProvider><MemoryRouter><ProtectedRoute><SessionProbe /></ProtectedRoute></MemoryRouter></AuthProvider></QueryClientProvider>;
+    const tree = <QueryClientProvider client={new QueryClient()}><AuthProvider><ProtectedRoute><SessionProbe /></ProtectedRoute></AuthProvider></QueryClientProvider>;
     const { rerender } = render(tree);
     expect(await screen.findByText("test-user")).toBeInTheDocument();
     rerender(tree);

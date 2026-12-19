@@ -20,6 +20,6 @@ describe("ingredient usage report", () => {
   it("records restocks as entries and ranks by consumption cost", () => {
     const r = buildUsageReport(ings, recipes, [{ menu_item_id: "latte", quantity: 10 }], [{ ingredient_id: "milk", delta: 12000, kind: "restock" }]);
     expect(r.find((x) => x.id === "milk")!.entries).toBe(12000);
-    expect(r[0].id).toBe("coffee"); // 210g*0.5=105 > 2100ml*0.02=42
+    expect(r[0]?.id).toBe("coffee"); // 210g*0.5=105 > 2100ml*0.02=42
   });
 });

@@ -12,8 +12,8 @@ import { type TvBrand, uploadBrandLogo, useSaveTvBrand } from "@/hooks/useTvBran
 interface Props {
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  brand?: TvBrand | null;
-  onSaved?: (b: TvBrand) => void;
+  brand?: TvBrand | null | undefined;
+  onSaved?: ((b: TvBrand) => void) | undefined;
 }
 
 export const TvBrandDialog = ({ open, onOpenChange, brand, onSaved }: Props) => {
@@ -31,7 +31,7 @@ export const TvBrandDialog = ({ open, onOpenChange, brand, onSaved }: Props) => 
     if (open) { setName(brand?.name ?? ""); setLogo(brand?.logo_url ?? null); }
   }, [open, brand]);
 
-  const onFile = async (f?: File) => {
+  const onFile = async (f?: File | undefined) => {
     if (!f || !currentBusinessId) return;
     setUploading(true);
     try { setLogo(await uploadBrandLogo(currentBusinessId, f)); }

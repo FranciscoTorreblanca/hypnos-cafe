@@ -20,7 +20,7 @@ interface Props {
   onOpenChange: (open: boolean) => void;
   order: Order;
   /** Called with the new sub-order id after a successful split. */
-  onSplit?: (newOrderId: string) => void;
+  onSplit?: ((newOrderId: string) => void) | undefined;
 }
 
 export const SplitOrderDialog = ({ open, onOpenChange, order, onSplit }: Props) => {
@@ -114,7 +114,7 @@ export const SplitOrderDialog = ({ open, onOpenChange, order, onSplit }: Props) 
             return (
               <div
                 key={it.id}
-                className="flex items-center gap-2 rounded border p-2 text-xs bg-card"
+                className="flex items-center gap-2 rounded-sm border p-2 text-xs bg-card"
               >
                 <div className="flex-1 min-w-0">
                   <div className="truncate font-medium">{name || "—"}</div>

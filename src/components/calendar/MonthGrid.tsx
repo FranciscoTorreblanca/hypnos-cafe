@@ -94,7 +94,7 @@ export const MonthGrid = ({ monthDate, events, reservations, selectedDay, onSele
                   <div
                     key={e.id}
                     onClick={(ev) => { ev.stopPropagation(); onSelectEvent(e); }}
-                    className="truncate rounded px-1 py-[1px] text-[10px] text-white cursor-pointer"
+                    className="truncate rounded-sm px-1 py-[1px] text-[10px] text-white cursor-pointer"
                     style={{ background: e.color }}
                   >
                     {e.name}

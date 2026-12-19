@@ -108,7 +108,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     let currentUserId: string | null = null;
-    const syncAuthState = async (nextSession: Session | null, opts: { initial?: boolean } = {}) => {
+    const syncAuthState = async (nextSession: Session | null, opts: { initial?: boolean | undefined } = {}) => {
       const nextUserId = nextSession?.user?.id ?? null;
       const userChanged = nextUserId !== currentUserId;
       if (opts.initial || userChanged) setLoading(true);

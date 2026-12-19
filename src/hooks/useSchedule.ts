@@ -17,7 +17,7 @@ const sb = supabase as any;
 export const weekdayOf = (d: Date) => (d.getDay() + 6) % 7;
 export const isoDate = (d: Date) =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-export const hhmm = (t?: string | null) => (t ?? "").slice(0, 5);
+export const hhmm = (t?: string | null | undefined) => (t ?? "").slice(0, 5);
 
 export function useScheduleData() {
   const { currentBusinessId } = useAuth();

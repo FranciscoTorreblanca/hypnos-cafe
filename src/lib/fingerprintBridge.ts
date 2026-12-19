@@ -3,7 +3,7 @@
 // that exposes HTTP endpoints on http://localhost:8765.
 //
 // Contract:
-//   GET  /status   -> { ok: true, reader_connected: boolean, version?: string }
+//   GET  /status   -> { ok: true, reader_connected: boolean, version?: string | undefined }
 //   POST /enroll   -> { ok: true, template_hash: string }
 //   POST /verify   -> { ok: true, template_hash: string }
 //
@@ -14,7 +14,7 @@
 const BRIDGE_URL = "http://localhost:8765";
 const TIMEOUT_MS = 2500;
 
-async function call<T>(path: string, init?: RequestInit): Promise<T> {
+async function call<T>(path: string, init?: RequestInit | undefined): Promise<T> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), TIMEOUT_MS);
   try {
@@ -29,7 +29,7 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
 export interface BridgeStatus {
   ok: true;
   reader_connected: boolean;
-  version?: string;
+  version?: string | undefined;
 }
 
 export async function probeBridge(): Promise<BridgeStatus | null> {

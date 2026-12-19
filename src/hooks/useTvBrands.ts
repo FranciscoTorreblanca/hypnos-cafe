@@ -23,7 +23,7 @@ export function useSaveTvBrand() {
   const { currentBusinessId } = useAuth();
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async (b: { id?: string; name: string; logo_url: string | null }) => {
+    mutationFn: async (b: { id?: string | undefined; name: string; logo_url: string | null }) => {
       const r = await callHypnosTv({ action: "save_brand", business_id: currentBusinessId, ...b });
       const brand = r?.brand?.brand ?? r?.brand?.data ?? r?.brand;
       return brand as TvBrand;

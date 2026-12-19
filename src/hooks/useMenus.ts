@@ -1,3 +1,4 @@
+import { compact } from "@/lib/compact";
 import { fetchAllPages } from "@/lib/fetchAllPages";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -30,8 +31,8 @@ export interface MenuEntry {
 
 export interface MenuWithEntries extends Menu {
   menu_entries: (MenuEntry & {
-    menu_items?: { id: string; name: string; name_en: string; price: number; cost: number; is_available: boolean; description: string; description_en: string; image_url: string | null; category_id: string | null } | null;
-    combos?: { id: string; name: string; name_en: string; price: number; is_available: boolean; description: string; description_en: string; image_url: string | null } | null;
+    menu_items?: { id: string; name: string; name_en: string; price: number; cost: number; is_available: boolean; description: string; description_en: string; image_url: string | null; category_id: string | null } | null | undefined;
+    combos?: { id: string; name: string; name_en: string; price: number; is_available: boolean; description: string; description_en: string; image_url: string | null } | null | undefined;
   })[];
 }
 
@@ -56,7 +57,7 @@ export const useMenus = () => {
       entries,
     }: {
       menu: Partial<Menu> & { name: string };
-      entries: { menu_item_id?: string | null; combo_id?: string | null; section_label: string; section_label_en: string; display_order: number }[];
+      entries: { menu_item_id?: string | null | undefined; combo_id?: string | null | undefined; section_label: string; section_label_en: string; display_order: number }[];
     }) => {
       let menuId = menu.id;
       if (menuId) {
@@ -73,7 +74,7 @@ export const useMenus = () => {
       // Replace entries
       await supabase.from("menu_entries").delete().eq("menu_id", menuId);
       if (entries.length > 0) {
-        const rows = entries.map((e) => ({ ...e, menu_id: menuId }));
+        const rows = entries.map((e) => compact({ ...e, menu_id: menuId }));
         const { error } = await supabase.from("menu_entries").insert(rows);
         if (error) throw error;
       }

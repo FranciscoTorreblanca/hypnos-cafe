@@ -106,7 +106,7 @@ export default function AnalysisView() {
     const dogs = menu.filter((m) => m.quadrant === "dog").sort((a, b) => a.margin - b.margin).slice(0, 3);
     if (dogs.length) out.push(L(`Productos con baja venta y bajo margen: ${dogs.map((d) => d.name).join(", ")}. Evalúa rediseñar o retirar.`, `Low-selling, low-margin items: ${dogs.map((d) => d.name_en || d.name).join(", ")}. Consider redesigning or removing.`));
     if (monthly.length > 1) {
-      const last = monthly[monthly.length - 1];
+      const last = monthly[monthly.length - 1]!;
       out.push(last.cumulative >= 0
         ? L(`Utilidad acumulada desde apertura: ${money(last.cumulative)}.`, `Cumulative profit since opening: ${money(last.cumulative)}.`)
         : L(`Acumulado desde apertura: ${money(last.cumulative)} (aún sin recuperar).`, `Cumulative since opening: ${money(last.cumulative)} (not yet recovered).`));
@@ -114,7 +114,7 @@ export default function AnalysisView() {
     return out;
   }, [k, pk, r, menu, monthly, es_]);
 
-  const Delta = ({ cur, prev, inverse }: { cur: number | null; prev: number | null | undefined; inverse?: boolean }) => {
+  const Delta = ({ cur, prev, inverse }: { cur: number | null; prev: number | null | undefined; inverse?: boolean | undefined }) => {
     if (cur == null || prev == null || prev === 0) return null;
     const ch = ((cur - prev) / Math.abs(prev)) * 100;
     const good = inverse ? ch <= 0 : ch >= 0;
@@ -125,7 +125,7 @@ export default function AnalysisView() {
     );
   };
 
-  const Kpi = ({ label, value, hint, status = "na", cur, prev, inverse }: { label: string; value: string; hint?: string; status?: Status; cur?: number | null; prev?: number | null; inverse?: boolean }) => (
+  const Kpi = ({ label, value, hint, status = "na", cur, prev, inverse }: { label: string; value: string; hint?: string | undefined; status?: Status | undefined; cur?: number | null | undefined; prev?: number | null | undefined; inverse?: boolean | undefined }) => (
     <Card className={statusClass[status]}>
       <CardContent className="p-4 space-y-1">
         <p className="text-xs text-muted-foreground">{label}</p>
@@ -250,9 +250,9 @@ export default function AnalysisView() {
                       <Tooltip formatter={(v: number) => money(v)} />
                       <Legend />
                       <ReferenceLine y={0} className="stroke-muted-foreground" />
-                      <Bar dataKey="revenue" name={L("Ventas netas", "Net revenue")} fill="hsl(var(--primary))" />
-                      <Bar dataKey="profit" name={L("Utilidad", "Profit")} fill="hsl(var(--muted-foreground))" />
-                      <Line dataKey="cumulative" name={L("Acumulado", "Cumulative")} stroke="hsl(var(--foreground))" dot={false} />
+                      <Bar dataKey="revenue" name={L("Ventas netas", "Net revenue")} fill="var(--primary)" />
+                      <Bar dataKey="profit" name={L("Utilidad", "Profit")} fill="var(--muted-foreground)" />
+                      <Line dataKey="cumulative" name={L("Acumulado", "Cumulative")} stroke="var(--foreground)" dot={false} />
                     </ComposedChart>
                   </ResponsiveContainer>
                 </div>
@@ -297,7 +297,7 @@ export default function AnalysisView() {
                       </div>
                       <div className="flex flex-wrap gap-1">
                         {list.slice(0, 15).map((m) => (
-                          <span key={m.id} className="text-xs rounded border px-2 py-1">{es_ ? m.name : m.name_en || m.name} · {m.qty} · {money(m.unitMargin)}</span>
+                          <span key={m.id} className="text-xs rounded-sm border px-2 py-1">{es_ ? m.name : m.name_en || m.name} · {m.qty} · {money(m.unitMargin)}</span>
                         ))}
                       </div>
                     </div>

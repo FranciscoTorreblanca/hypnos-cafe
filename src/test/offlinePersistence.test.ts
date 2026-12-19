@@ -15,7 +15,7 @@ describe("confirmed offline report cache", () => {
     }));
     const result = await createIdbPersister().restoreClient() as PersistedClient;
     expect(result.clientState.queries).toHaveLength(1);
-    expect(result.clientState.queries[0].state.data).toBe(853);
+    expect(result.clientState.queries[0]?.state.data).toBe(853);
     expect(result.clientState.queries[0]).not.toHaveProperty("promise");
   });
 });

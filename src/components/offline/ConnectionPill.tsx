@@ -1,10 +1,10 @@
 import { useOffline } from "@/offline/OfflineProvider";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { Wifi, WifiOff, RefreshCw, AlertTriangle } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { cn } from "@/lib/utils";
 
-export const ConnectionPill = ({ className }: { className?: string }) => {
+export const ConnectionPill = ({ className }: { className?: string | undefined }) => {
   const { online, syncing, pending, failed } = useOffline();
   const { t } = useLanguage();
   const navigate = useNavigate();

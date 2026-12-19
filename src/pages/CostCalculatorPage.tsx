@@ -45,7 +45,7 @@ const IngredientFormDialog = ({
   open, onOpenChange, initial, onSave,
 }: {
   open: boolean; onOpenChange: (v: boolean) => void;
-  initial?: Ingredient | null;
+  initial?: Ingredient | null | undefined;
   onSave: (v: Partial<Ingredient> & { name: string }) => void;
 }) => {
   const getInitialForm = (): IngFormValues => {
@@ -319,7 +319,7 @@ const CostCalculatorPage = () => {
       if (lines.length < 2) { toast({ title: "CSV vacío", variant: "destructive" }); return; }
 
       // Parse header
-      const headers = lines[0].split(",").map((h) => h.trim().toLowerCase());
+      const headers = (lines[0] ?? "").split(",").map((h) => h.trim().toLowerCase());
       const iName = headers.findIndex((h) => h.includes("ingrediente"));
       const iAlmacen = headers.findIndex((h) => h.includes("almacen"));
       const iUnit = headers.findIndex((h) => h.includes("unidad") || h === "unidad");
@@ -344,12 +344,12 @@ const CostCalculatorPage = () => {
 
       const items: Array<Partial<Ingredient> & { name: string }> = [];
       for (let i = 1; i < lines.length; i++) {
-        const cols = parseRow(lines[i]);
+        const cols = parseRow(lines[i] ?? "");
         const name = cols[iName]?.trim();
         if (!name) continue;
         const presentation_qty = iAlmacen >= 0 ? (Number(cols[iAlmacen]) || 1) : 1;
         const unit = iUnit >= 0 ? (cols[iUnit] || "g") : "g";
-        const presentation_cost = iCosto >= 0 ? parseCsvCost(cols[iCosto]) : 0;
+        const presentation_cost = iCosto >= 0 ? parseCsvCost(cols[iCosto] ?? "") : 0;
         const provider_link = iUrl >= 0 ? (cols[iUrl] || "") : "";
         items.push({ name, unit, presentation_qty, presentation_cost, provider_link });
       }

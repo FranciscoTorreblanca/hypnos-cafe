@@ -19,7 +19,7 @@ const fmt = (n: number) =>
 
 interface Props {
   /** When true, shows category breakdown collapsed by default. */
-  defaultOpen?: boolean;
+  defaultOpen?: boolean | undefined;
 }
 
 const NONE_CAT = "__none__";
@@ -145,7 +145,7 @@ export const PotentialEarnings = ({ defaultOpen = false }: Props) => {
                   return (
                     <label
                       key={c.id}
-                      className="flex items-center gap-2 px-1 py-1 rounded hover:bg-accent cursor-pointer text-xs"
+                      className="flex items-center gap-2 px-1 py-1 rounded-sm hover:bg-accent cursor-pointer text-xs"
                     >
                       <Checkbox
                         checked={checked}

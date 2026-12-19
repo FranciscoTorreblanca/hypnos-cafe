@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { useBridgeStatus, setStoredDeviceToken } from "@/hooks/useAttendance";
@@ -16,7 +16,7 @@ const useNow = () => {
   return now;
 };
 
-interface MemberRow { user_id: string; email: string; full_name: string; openSessionId?: string | null }
+interface MemberRow { user_id: string; email: string; full_name: string; openSessionId?: string | null | undefined }
 
 const TimeClockPage = () => {
   const { currentBusinessId, currentBusiness } = useAuth();

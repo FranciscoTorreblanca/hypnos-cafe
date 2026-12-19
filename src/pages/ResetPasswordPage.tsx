@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ import { Card, CardContent, CardFooter, CardHeader, CardTitle, CardDescription }
 import { useToast } from "@/hooks/use-toast";
 import { AlertTriangle } from "lucide-react";
 
-type ErrInfo = { code?: string; description?: string };
+type ErrInfo = { code?: string | undefined; description?: string | undefined };
 
 const parseHashError = (): ErrInfo | null => {
   if (typeof window === "undefined") return null;

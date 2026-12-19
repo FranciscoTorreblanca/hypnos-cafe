@@ -1,4 +1,4 @@
-import { useParams, Navigate } from "react-router-dom";
+import { useParams, Navigate } from "@/lib/router-compat";
 import { QRCodeSVG } from "qrcode.react";
 import { useLoyaltyMemberByCode, useMemberCoupons, useCouponItemsByCoupons } from "@/hooks/useLoyalty";
 import { useAuth } from "@/hooks/useAuth";
@@ -24,8 +24,7 @@ const LoyaltyMemberPage = () => {
   const { data: couponItemsData = [] } = useCouponItemsByCoupons(freeItemCouponIds);
   const couponItemsMap: Record<string, string[]> = {};
   for (const ci of couponItemsData) {
-    if (!couponItemsMap[ci.coupon_id]) couponItemsMap[ci.coupon_id] = [];
-    couponItemsMap[ci.coupon_id].push((ci.menu_items as any)?.name ?? "");
+    (couponItemsMap[ci.coupon_id] ??= []).push((ci.menu_items as any)?.name ?? "");
   }
 
   if (authLoading) {
@@ -62,7 +61,7 @@ const LoyaltyMemberPage = () => {
 
   // Security: only allow the owner or staff to view
   const isOwner = member.user_id === user.id;
-  const isStaff = user.app_metadata?.role !== "loyalty_member"; // staff users can view any member
+  const isStaff = user.app_metadata?.["role"] !== "loyalty_member"; // staff users can view any member
 
   if (!isOwner && !isStaff) {
     return (

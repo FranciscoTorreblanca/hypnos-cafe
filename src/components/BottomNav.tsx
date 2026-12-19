@@ -1,6 +1,6 @@
 import { APP_VERSION } from "@/version";
 import { Grid3X3, ChefHat, Menu, CalendarDays, Ticket, Wifi , LineChart} from "lucide-react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation } from "@/lib/router-compat";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAuth } from "@/hooks/useAuth";
 import { useState } from "react";

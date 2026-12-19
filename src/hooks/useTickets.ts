@@ -10,38 +10,38 @@ export interface TicketSnapshotItem {
   /** Price actually charged per unit (already promo if applicable). */
   unit_price: number;
   /** Original list price BEFORE promo. Same as unit_price when no promo. */
-  original_price?: number;
+  original_price?: number | undefined;
   /** Promo price if the item had one at the time of sale. */
-  promo_price?: number | null;
+  promo_price?: number | null | undefined;
   discount: number;
   /** Fixed-amount discount per line (MXN), applied AFTER the percentage. */
-  discount_amount?: number;
-  notes?: string;
+  discount_amount?: number | undefined;
+  notes?: string | undefined;
   /** When set, this item belongs to a combo group and its individual price is hidden in the ticket. */
-  combo_group_id?: string | null;
+  combo_group_id?: string | null | undefined;
   /** Combo display name (Spanish/English already resolved by builder). */
-  combo_name?: string | null;
+  combo_name?: string | null | undefined;
   /** Combo unit price at time of sale. The combo line shows this price (× combo quantity). */
-  combo_unit_price?: number | null;
+  combo_unit_price?: number | null | undefined;
   /** How many combos this group represents (computed by builder). */
-  combo_quantity?: number | null;
+  combo_quantity?: number | null | undefined;
 }
 
 export interface TicketSnapshot {
   table_number: number;
-  table_name?: string;
-  waiter_name?: string;
+  table_name?: string | undefined;
+  waiter_name?: string | undefined;
   general_discount: number;
   /** Fixed-amount whole-order discount (MXN), applied AFTER the percentage. */
-  general_discount_amount?: number;
+  general_discount_amount?: number | undefined;
   /** IVA percentage included in prices (e.g. 16 for 16%). */
-  tax_rate?: number;
+  tax_rate?: number | undefined;
   items: TicketSnapshotItem[];
   /**
    * Optional breakdown when a payment was split across multiple methods
    * (e.g. cash + card). When present and length > 1, the ticket renders the split.
    */
-  payments_breakdown?: { method: string; amount: number; tip: number }[];
+  payments_breakdown?: { method: string; amount: number; tip: number }[] | undefined;
 }
 
 export interface Ticket {
@@ -69,7 +69,7 @@ export interface TicketPrint {
   ticket_id: string;
   printed_by: string;
   printed_at: string;
-  printer?: { full_name: string; email: string };
+  printer?: { full_name: string; email: string } | undefined;
 }
 
 export const useTickets = () => {
@@ -92,13 +92,13 @@ export const useTickets = () => {
   const createTicket = useMutation({
     mutationFn: async (input: {
       order_id: string;
-      payment_id?: string | null;
+      payment_id?: string | null | undefined;
       kind: TicketKind;
-      paid_at?: string | null;
+      paid_at?: string | null | undefined;
       subtotal: number;
       tip: number;
       total: number;
-      payment_method?: string | null;
+      payment_method?: string | null | undefined;
       snapshot: TicketSnapshot;
     }) => {
       const { data, error } = await supabase
@@ -143,10 +143,10 @@ export const useTickets = () => {
       subtotal: number;
       total: number;
       tip: number;
-      payment_id?: string | null;
-      payment_method?: string | null;
-      paid_at?: string | null;
-      kind?: TicketKind;
+      payment_id?: string | null | undefined;
+      payment_method?: string | null | undefined;
+      paid_at?: string | null | undefined;
+      kind?: TicketKind | undefined;
       snapshot: TicketSnapshot;
     }) => {
       const patch: any = {

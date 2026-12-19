@@ -3,7 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { MenuItemAddon } from "@/hooks/useMenuItems";
 
 export interface AddonInput {
-  id?: string;
+  id?: string | undefined;
   name: string;
   name_en: string;
   extra_price: number;

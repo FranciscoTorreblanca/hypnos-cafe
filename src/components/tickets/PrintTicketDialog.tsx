@@ -143,12 +143,12 @@ export const PrintTicketDialog = ({ open, onOpenChange, ticket }: Props) => {
       const map: Record<string, string> = {};
       (data ?? []).forEach((s: any) => (map[s.key] = s.value));
       setBusiness({
-        name: map.restaurant_name ?? "",
-        address: map.business_address ?? "",
-        phone: map.business_phone ?? "",
-        rfc: map.business_rfc ?? "",
-        wifi_ssid: map.wifi_ssid ?? "",
-        wifi_password: map.wifi_password ?? "",
+        name: map["restaurant_name"] ?? "",
+        address: map["business_address"] ?? "",
+        phone: map["business_phone"] ?? "",
+        rfc: map["business_rfc"] ?? "",
+        wifi_ssid: map["wifi_ssid"] ?? "",
+        wifi_password: map["wifi_password"] ?? "",
       });
       // Always refresh ticket from current order state when the dialog opens.
       await refreshFromOrder(true);

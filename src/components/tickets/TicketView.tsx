@@ -14,8 +14,8 @@ interface BusinessInfo {
 interface Props {
   ticket: Ticket;
   business: BusinessInfo;
-  reprintCount?: number;
-  language?: "es" | "en";
+  reprintCount?: number | undefined;
+  language?: "es" | "en" | undefined;
 }
 
 const fmtMoney = (n: number) => `$${n.toFixed(2)}`;
@@ -137,10 +137,10 @@ export const TicketView = ({ ticket, business, reprintCount = 0, language = "es"
         <span>{t("Importe", "Amount")}</span>
       </div>
       {(() => {
-        const rendered: JSX.Element[] = [];
+        const rendered: React.ReactElement[] = [];
         const seenGroups = new Set<string>();
 
-        const renderSingle = (it: any, idx: number | string, opts?: { indent?: boolean; hidePrice?: boolean }) => {
+        const renderSingle = (it: any, idx: number | string, opts?: { indent?: boolean; hidePrice?: boolean } | undefined) => {
           const indent = opts?.indent ? 12 : 0;
           const hidePrice = opts?.hidePrice ?? false;
           const hasPromo = it.promo_price != null && it.original_price != null && it.promo_price < it.original_price;

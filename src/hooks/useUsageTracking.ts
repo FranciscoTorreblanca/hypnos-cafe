@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -9,7 +9,7 @@ function primaryRole(roles: string[]): string {
   if (!roles?.length) return "unknown";
   const priority = ["admin", "billing", "waiter", "kitchen", "loyalty_member"];
   for (const r of priority) if (roles.includes(r as any)) return r;
-  return roles[0];
+  return roles[0] ?? "unknown";
 }
 
 export async function trackUsageAction(

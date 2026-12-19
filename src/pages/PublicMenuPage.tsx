@@ -1,6 +1,6 @@
 import { normalizeSearch } from "@/lib/utils";
 import { useEffect, useState, useMemo } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { useParams, useSearchParams } from "@/lib/router-compat";
 import { supabase } from "@/integrations/supabase/client";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -136,7 +136,7 @@ const PublicMenuPage = () => {
 
   const handlePrint = () => window.print();
 
-  const getName = (item: { name: string; name_en: string; beer_brewery?: string | null }) =>
+  const getName = (item: { name: string; name_en: string; beer_brewery?: string | null | undefined }) =>
     itemDisplayName(item, lang === "es" ? item.name : item.name_en || item.name);
 
   const getDesc = (item: { description: string; description_en: string }) =>
@@ -269,7 +269,7 @@ const PublicMenuPage = () => {
             </Button>
             <button
               onClick={() => setLang((l) => (l === "es" ? "en" : "es"))}
-              className="text-xs border rounded px-2 py-1 text-muted-foreground hover:bg-accent"
+              className="text-xs border rounded-sm px-2 py-1 text-muted-foreground hover:bg-accent"
             >
               {lang === "es" ? "EN" : "ES"}
             </button>

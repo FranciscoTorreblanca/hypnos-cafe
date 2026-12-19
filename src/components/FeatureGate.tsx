@@ -1,4 +1,4 @@
-import { Navigate } from "react-router-dom";
+import { Navigate } from "@/lib/router-compat";
 import { useAuth, type FeatureKey } from "@/hooks/useAuth";
 
 export const FeatureGate: React.FC<{ feature: FeatureKey; children: React.ReactNode }> = ({ feature, children }) => {

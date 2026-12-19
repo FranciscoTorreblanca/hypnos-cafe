@@ -1,3 +1,4 @@
+import { compact } from "@/lib/compact";
 import { useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -52,12 +53,12 @@ const ItemHistoryPage = () => {
 
   const loadReport = async (itemId: string | null, signal: AbortSignal) => {
     if (!currentBusinessId) throw new Error("No business selected");
-    const { data, error } = await supabase.rpc("item_sales_report", {
+    const { data, error } = await supabase.rpc("item_sales_report", compact({
       _business_id: currentBusinessId,
       _start: rangeStart?.toISOString() ?? undefined,
       _end: new Date().toISOString(),
       _item_id: itemId ?? undefined,
-    }).abortSignal(signal);
+    })).abortSignal(signal);
     if (error) throw error;
     return data as unknown as ItemSalesReport;
   };
@@ -208,7 +209,7 @@ const ItemHistoryPage = () => {
                       <XAxis dataKey="month" fontSize={11} />
                       <YAxis fontSize={11} />
                       <Tooltip />
-                      <Bar dataKey="units" name={es_ ? "Unidades" : "Units"} fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                      <Bar dataKey="units" name={es_ ? "Unidades" : "Units"} fill="var(--primary)" radius={[4, 4, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -270,7 +271,7 @@ const ItemHistoryPage = () => {
   );
 };
 
-const Stat = ({ label, value, hint, className }: { label: string; value: string; hint?: string; className?: string }) => (
+const Stat = ({ label, value, hint, className }: { label: string; value: string; hint?: string | undefined; className?: string | undefined }) => (
   <div className="rounded-lg border border-border p-3">
     <p className="text-[11px] uppercase tracking-wide text-muted-foreground">{label}</p>
     <p className={`text-lg font-semibold ${className ?? ""}`}>{value}</p>

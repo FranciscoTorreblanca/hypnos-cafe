@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams } from "@/lib/router-compat";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useOrders } from "@/hooks/useOrders";
 import { usePayments, Payment } from "@/hooks/usePayments";
@@ -192,7 +192,7 @@ const BillingPage = () => {
         }));
       }
 
-      const ticketMethod = parts.length > 1 ? "split" : parts[0].payment_method;
+      const ticketMethod = parts.length > 1 ? "split" : (parts[0]?.payment_method ?? "cash");
       const ticket = await createTicket.mutateAsync({
         order_id: selectedOrder.id,
         payment_id: result.payment_id,

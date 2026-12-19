@@ -1,3 +1,4 @@
+import { compact } from "@/lib/compact";
 import { fetchAllPages } from "@/lib/fetchAllPages";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -11,7 +12,7 @@ export interface MenuItemSku {
   created_at: string;
 }
 
-export const useMenuItemSkus = (menuItemId?: string) => {
+export const useMenuItemSkus = (menuItemId?: string | undefined) => {
   const queryClient = useQueryClient();
   const { user } = useAuth();
 
@@ -26,13 +27,13 @@ export const useMenuItemSkus = (menuItemId?: string) => {
   });
 
   const add = useMutation({
-    mutationFn: async (input: { menu_item_id: string; code: string; label?: string }) => {
-      const { error } = await supabase.from("menu_item_skus").insert({
+    mutationFn: async (input: { menu_item_id: string; code: string; label?: string | undefined }) => {
+      const { error } = await supabase.from("menu_item_skus").insert(compact({
         menu_item_id: input.menu_item_id,
         code: input.code.trim(),
         label: input.label ?? "",
         created_by: user?.id,
-      });
+      }));
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["menu_item_skus"] }),

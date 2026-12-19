@@ -34,8 +34,7 @@ const LoyaltyScanPage = () => {
   const { data: couponItemsData = [] } = useCouponItemsByCoupons(freeItemCouponIds);
   const couponItemsMap: Record<string, string[]> = {};
   for (const ci of couponItemsData) {
-    if (!couponItemsMap[ci.coupon_id]) couponItemsMap[ci.coupon_id] = [];
-    couponItemsMap[ci.coupon_id].push((ci.menu_items as any)?.name ?? "");
+    (couponItemsMap[ci.coupon_id] ??= []).push((ci.menu_items as any)?.name ?? "");
   }
 
   const extractCode = (text: string): string => {
@@ -43,7 +42,8 @@ const LoyaltyScanPage = () => {
       const url = new URL(text);
       const parts = url.pathname.split("/");
       const loyaltyIdx = parts.indexOf("loyalty");
-      if (loyaltyIdx >= 0 && parts[loyaltyIdx + 1]) return parts[loyaltyIdx + 1];
+      const code = parts[loyaltyIdx + 1];
+      if (loyaltyIdx >= 0 && code) return code;
     } catch {}
     return text.trim().toUpperCase();
   };

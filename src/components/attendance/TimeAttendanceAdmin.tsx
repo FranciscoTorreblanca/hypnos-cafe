@@ -298,7 +298,7 @@ export const TimeAttendanceAdmin = () => {
           </DialogHeader>
           <div className="space-y-2">
             {fingerprints.filter((f) => f.user_id === enrollFor?.id).map((f) => (
-              <div key={f.id} className="flex items-center justify-between text-xs border rounded px-2 py-1">
+              <div key={f.id} className="flex items-center justify-between text-xs border rounded-sm px-2 py-1">
                 <code className="truncate max-w-[14rem]">{f.template_hash}</code>
                 <Button variant="ghost" size="icon" onClick={() => deleteFingerprint(f.id)}>
                   <Trash2 className="h-3.5 w-3.5" />

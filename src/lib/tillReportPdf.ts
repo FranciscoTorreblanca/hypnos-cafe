@@ -3,7 +3,9 @@ import autoTable from "jspdf-autotable";
 import type { TillSession, TillXReport } from "@/hooks/useTillSessions";
 
 type Lang = "es" | "en";
-type T = (k: string) => string;
+import type { TranslationKey } from "@/i18n/translations";
+
+type T = (k: TranslationKey) => string;
 
 const fmtMoney = (n: number | string | null | undefined) => {
   const v = Number(n ?? 0);
@@ -17,7 +19,7 @@ interface Args {
   kind: "X" | "Z";
   session: TillSession;
   report: TillXReport | any; // Z uses session.z_report
-  businessName?: string;
+  businessName?: string | undefined;
   lang: Lang;
   t: T;
 }

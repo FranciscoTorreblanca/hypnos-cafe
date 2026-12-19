@@ -28,7 +28,7 @@ export interface Reservation {
   updated_at: string;
 }
 
-export const useReservations = (eventId?: string | null) => {
+export const useReservations = (eventId?: string | null | undefined) => {
   const qc = useQueryClient();
 
   const reservations = useQuery({

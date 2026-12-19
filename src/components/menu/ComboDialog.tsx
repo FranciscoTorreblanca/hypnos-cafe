@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { ComboWithItems, ChoiceGroupInput } from "@/hooks/useCombos";
@@ -49,8 +49,8 @@ interface ChoiceGroupEntry {
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  combo?: ComboWithItems | null;
-  onSave: (combo: any, items: { menu_item_id: string; quantity: number }[], choiceGroups?: ChoiceGroupInput[]) => void;
+  combo?: ComboWithItems | null | undefined;
+  onSave: (combo: any, items: { menu_item_id: string; quantity: number }[], choiceGroups?: ChoiceGroupInput[] | undefined) => void;
 }
 
 export const ComboDialog = ({ open, onOpenChange, combo, onSave }: Props) => {
@@ -63,11 +63,12 @@ export const ComboDialog = ({ open, onOpenChange, combo, onSave }: Props) => {
   const [activeGroupSearch, setActiveGroupSearch] = useState<number | null>(null);
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    // defaultValues supplies every field, so the schema input and output shapes coincide.
+    resolver: zodResolver(schema) as Resolver<FormValues>,
     defaultValues: { name: "", name_en: "", description: "", description_en: "", price: 0, is_available: true },
   });
 
-  const getItemName = (item: { name: string; name_en?: string }) =>
+  const getItemName = (item: { name: string; name_en?: string | undefined }) =>
     language === "es" ? item.name : item.name_en || item.name;
 
   useEffect(() => {
@@ -470,7 +471,7 @@ export const ComboDialog = ({ open, onOpenChange, combo, onSave }: Props) => {
                     ) : (
                       <div className="space-y-1">
                         {group.options.map((opt) => (
-                          <div key={opt.menu_item_id} className="flex items-center justify-between px-2 py-1 rounded border bg-muted/20 text-xs">
+                          <div key={opt.menu_item_id} className="flex items-center justify-between px-2 py-1 rounded-sm border bg-muted/20 text-xs">
                             <span className="truncate">{opt.name}</span>
                             <div className="flex items-center gap-1.5 shrink-0">
                               <span className="text-muted-foreground">${Number(opt.price).toFixed(2)}</span>

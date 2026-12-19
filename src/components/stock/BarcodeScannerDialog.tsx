@@ -29,16 +29,16 @@ interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
   /** Called when a scan resolves to a known menu item (after link or already-linked). */
-  onResolved?: (item: MenuItem) => void;
+  onResolved?: ((item: MenuItem) => void) | undefined;
 }
 
 type Phase = "scanning" | "found" | "unknown";
 
 type NativeBarcodeDetector = {
-  new (options?: { formats?: string[] }): {
-    detect: (source: ImageBitmapSource) => Promise<Array<{ rawValue?: string }>>;
+  new (options?: { formats?: string[] } | undefined): {
+    detect: (source: ImageBitmapSource) => Promise<Array<{ rawValue?: string | undefined }>>;
   };
-  getSupportedFormats?: () => Promise<string[]>;
+  getSupportedFormats?: (() => Promise<string[]>) | undefined;
 };
 
 const PREFERRED_NATIVE_FORMATS = [
@@ -96,7 +96,7 @@ export const BarcodeScannerDialog = ({ open, onOpenChange, onResolved }: Props) 
   });
 
   const startNativeDetection = async (videoEl: HTMLVideoElement) => {
-    const NativeDetector = (window as Window & { BarcodeDetector?: NativeBarcodeDetector }).BarcodeDetector;
+    const NativeDetector = (window as Window & { BarcodeDetector?: NativeBarcodeDetector | undefined }).BarcodeDetector;
     if (!NativeDetector) return false;
 
     const supported = typeof NativeDetector.getSupportedFormats === "function"

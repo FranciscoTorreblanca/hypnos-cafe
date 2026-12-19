@@ -37,8 +37,8 @@ export interface QueueEntry {
   status: QueueStatus;
   createdAt: number;
   attempts: number;
-  error?: string | null;
-  dependsOn?: string[];  // other queue.id that must succeed first
+  error?: string | null | undefined;
+  dependsOn?: string[] | undefined;  // other queue.id that must succeed first
   label: string;         // human-readable target description
 }
 
@@ -74,9 +74,10 @@ export const log = {
     const ks = await keys(logStore);
     const values = await getMany(ks, logStore);
     await Promise.all(
-      (values as QueueEntry[]).map((e, i) =>
-        e && e.status === "synced" ? del(ks[i], logStore) : Promise.resolve()
-      )
+      (values as QueueEntry[]).map((e, i) => {
+        const key = ks[i];
+        return e && e.status === "synced" && key !== undefined ? del(key, logStore) : Promise.resolve();
+      })
     );
   },
 };

@@ -1,0 +1,16 @@
+{
+  "files": [
+    "authProvider.test.tsx",
+    "budgetDatabase.sql",
+    "budgetRefresh.test.ts",
+    "example.test.ts",
+    "fetchAllPages.test.ts",
+    "ingredientUsage.test.ts",
+    "itemDisplayName.test.ts",
+    "menuImageAccess.test.ts",
+    "offlinePersistence.test.ts",
+    "performance.test.ts",
+    "quickCost.test.ts",
+    "setup.ts"
+  ]
+}

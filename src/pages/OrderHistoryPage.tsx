@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { applyLineDiscount, applyGeneralDiscount } from "@/lib/discounts";
 import { useLanguage } from "@/i18n/LanguageContext";
 import { useAuth } from "@/hooks/useAuth";
-import { Navigate, useSearchParams } from "react-router-dom";
+import { Navigate, useSearchParams } from "@/lib/router-compat";
 import { format } from "date-fns";
 import { es, enUS } from "date-fns/locale";
 import {
@@ -52,14 +52,14 @@ interface HistoryOrderItem {
   quantity: number;
   unit_price: number;
   discount: number;
-  discount_amount?: number;
+  discount_amount?: number | undefined;
   notes: string;
   status: string;
   created_at: string;
-  combo_id?: string | null;
-  combo_group_id?: string | null;
+  combo_id?: string | null | undefined;
+  combo_group_id?: string | null | undefined;
   menu_items: { name: string; name_en: string } | null;
-  combos?: { name: string; name_en: string } | null;
+  combos?: { name: string; name_en: string } | null | undefined;
 }
 
 interface HistoryOrder {
@@ -69,19 +69,19 @@ interface HistoryOrder {
   notes: string;
   total: number;
   general_discount: number;
-  general_discount_amount?: number;
+  general_discount_amount?: number | undefined;
   created_at: string;
   updated_at: string;
   created_by: string;
   order_items: HistoryOrderItem[];
-  cancel_reason?: string | null;
-  parent_order_id?: string | null;
-  is_delivery?: boolean;
-  delivery_platform_id?: string | null;
-  delivery_status?: string | null;
-  waiterName?: string;
-  cashierName?: string;
-  payments: { id: string; amount: number; tip: number; payment_method: string; created_at: string; created_by: string; business_id?: string; delivery_platform_id?: string | null }[];
+  cancel_reason?: string | null | undefined;
+  parent_order_id?: string | null | undefined;
+  is_delivery?: boolean | undefined;
+  delivery_platform_id?: string | null | undefined;
+  delivery_status?: string | null | undefined;
+  waiterName?: string | undefined;
+  cashierName?: string | undefined;
+  payments: { id: string; amount: number; tip: number; payment_method: string; created_at: string; created_by: string; business_id?: string | undefined; delivery_platform_id?: string | null | undefined }[];
 }
 
 /**
@@ -143,7 +143,7 @@ const OrderHistoryPage = () => {
   const [printingOrderId, setPrintingOrderId] = useState<string | null>(null);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const [editPayment, setEditPayment] = useState<{ id: string; current: string; amount: number; tip: number; business_id?: string; created_by: string } | null>(null);
+  const [editPayment, setEditPayment] = useState<{ id: string; current: string; amount: number; tip: number; business_id?: string | undefined; created_by: string } | null>(null);
   const [newMethod, setNewMethod] = useState<string>("cash");
   const queryClient = useQueryClient();
   const [searchParams] = useSearchParams();
@@ -167,7 +167,7 @@ const OrderHistoryPage = () => {
   const fixPaymentMethod = useMutation({
     mutationFn: async ({
       payment_id, old_method, new_method, amount, tip, business_id, created_by,
-    }: { payment_id: string; old_method: string; new_method: string; amount: number; tip: number; business_id?: string; created_by: string }) => {
+    }: { payment_id: string; old_method: string; new_method: string; amount: number; tip: number; business_id?: string | undefined; created_by: string }) => {
       if (old_method === new_method) return;
       // 1. If old was cash, remove till transaction(s) linked to this payment
       if (old_method === "cash") {
@@ -211,9 +211,9 @@ const OrderHistoryPage = () => {
     queryFn: async ({ signal }) => {
       if (!currentBusinessId) throw new Error("No business selected");
       // Parse as local dates by splitting the string (avoids UTC interpretation of "YYYY-MM-DD")
-      const [fy, fm, fd] = dateFrom.split("-").map(Number);
+      const [fy = 0, fm = 1, fd = 1] = (dateFrom ?? "").split("-").map(Number);
       const from = new Date(fy, fm - 1, fd, 0, 0, 0, 0);
-      const [ty, tm, td] = dateTo.split("-").map(Number);
+      const [ty = 0, tm = 1, td = 1] = (dateTo ?? "").split("-").map(Number);
       const to = new Date(ty, tm - 1, td, 23, 59, 59, 999);
 
       const data = await fetchAllPages((offset, end) => supabase
@@ -626,7 +626,7 @@ const OrderHistoryPage = () => {
                     </div>
 
                     {delivery && (
-                      <div className="rounded border border-border/60 bg-muted/30 px-2 py-1.5 text-xs space-y-0.5">
+                      <div className="rounded-sm border border-border/60 bg-muted/30 px-2 py-1.5 text-xs space-y-0.5">
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
                           <span className="font-semibold">
                             🛵 {delivery.platform?.name ?? (language === "es" ? "Plataforma" : "Platform")}
@@ -651,7 +651,7 @@ const OrderHistoryPage = () => {
                     )}
 
                     {order.status === "cancelled" && (
-                      <div className="rounded border border-destructive/40 bg-destructive/5 px-2 py-1.5 text-xs">
+                      <div className="rounded-sm border border-destructive/40 bg-destructive/5 px-2 py-1.5 text-xs">
                         <strong className="text-destructive">
                           {language === "es" ? "Razón de cancelación" : "Cancellation reason"}:
                         </strong>{" "}
@@ -662,7 +662,7 @@ const OrderHistoryPage = () => {
                     )}
 
                     {/* Items table */}
-                    <div className="border rounded overflow-hidden">
+                    <div className="border rounded-sm overflow-hidden">
                       <table className="w-full text-xs">
                         <thead className="bg-muted/50">
                           <tr>

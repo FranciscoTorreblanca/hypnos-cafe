@@ -117,11 +117,12 @@ export interface PrefetchProgress {
 
 export async function runPrefetch(
   qc: QueryClient,
-  onProgress?: (p: PrefetchProgress) => void
+  onProgress?: ((p: PrefetchProgress) => void) | undefined
 ): Promise<void> {
   const total = TASKS.length;
   for (let i = 0; i < TASKS.length; i++) {
     const t = TASKS[i];
+    if (!t) continue;
     onProgress?.({ current: i, total, label: t.label });
     try { await t.run(qc); } catch (e) { console.warn("[prefetch] failed", t.key, e); }
   }

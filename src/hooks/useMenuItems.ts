@@ -29,18 +29,18 @@ export interface MenuItem {
   cooking_warning_seconds: number | null;
   requires_kitchen: boolean;
   /** Brand name (cached from Hypnos TV brand selection). */
-  beer_brewery?: string | null;
-  beer_style?: string | null;
-  beer_abv?: number | null;
-  tv_brand_id?: string | null;
-  price_label?: string | null;
-  menu_item_addons?: MenuItemAddon[];
+  beer_brewery?: string | null | undefined;
+  beer_style?: string | null | undefined;
+  beer_abv?: number | null | undefined;
+  tv_brand_id?: string | null | undefined;
+  price_label?: string | null | undefined;
+  menu_item_addons?: MenuItemAddon[] | undefined;
 }
 
 /** "<brand> - <name>" when the item has a brand (avoids repeating it if the name already starts with it). */
 export const itemDisplayName = (
-  item: { name?: string | null; beer_brewery?: string | null } | null | undefined,
-  name?: string | null,
+  item: { name?: string | null | undefined; beer_brewery?: string | null | undefined } | null | undefined,
+  name?: string | null | undefined,
 ): string => {
   const n = (name ?? item?.name ?? "").trim();
   const b = (item?.beer_brewery ?? "").trim();
@@ -49,7 +49,7 @@ export const itemDisplayName = (
 };
 
 /** Text used by search bars: names plus brand. */
-export const itemSearchText = (item: { name?: string | null; name_en?: string | null; beer_brewery?: string | null }) =>
+export const itemSearchText = (item: { name?: string | null | undefined; name_en?: string | null | undefined; beer_brewery?: string | null | undefined }) =>
   `${item.name ?? ""} ${item.name_en ?? ""} ${item.beer_brewery ?? ""}`;
 
 export const getEffectivePrice = (item: Pick<MenuItem, "price" | "promo_price">): number =>

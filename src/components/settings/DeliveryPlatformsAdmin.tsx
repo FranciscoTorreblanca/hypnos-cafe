@@ -1,3 +1,4 @@
+import { compact } from "@/lib/compact";
 import { useEffect, useState } from "react";
 import { useDeliveryPlatforms, type DeliveryPlatform } from "@/hooks/useDeliveryPlatforms";
 import { Button } from "@/components/ui/button";
@@ -64,10 +65,10 @@ export const DeliveryPlatformsAdmin = () => {
 interface RowProps {
   platform: DeliveryPlatform;
   weekdays: string[];
-  isNew?: boolean;
-  onCancel?: () => void;
+  isNew?: boolean | undefined;
+  onCancel?: (() => void) | undefined;
   onSave: (data: Partial<DeliveryPlatform> & { name: string; slug: string; commission_pct: number }) => Promise<unknown>;
-  onDelete?: () => void;
+  onDelete?: (() => void) | undefined;
 }
 
 const PlatformRow = ({ platform, weekdays, isNew, onCancel, onSave, onDelete }: RowProps) => {
@@ -84,7 +85,7 @@ const PlatformRow = ({ platform, weekdays, isNew, onCancel, onSave, onDelete }: 
     if (!name.trim() || !slug.trim()) return;
     setSaving(true);
     try {
-      await onSave({
+      await onSave(compact({
         id: isNew ? undefined : platform.id,
         name: name.trim(),
         slug: slug.trim().toLowerCase(),
@@ -92,7 +93,7 @@ const PlatformRow = ({ platform, weekdays, isNew, onCancel, onSave, onDelete }: 
         payout_weekday: weekday,
         payout_offset_days: offset,
         is_active: active,
-      });
+      }));
     } finally {
       setSaving(false);
     }

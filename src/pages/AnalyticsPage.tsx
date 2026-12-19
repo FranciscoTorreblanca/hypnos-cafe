@@ -64,7 +64,7 @@ function fmtDuration(ms: number): string {
   return `${h}h ${m % 60}m`;
 }
 
-const COLORS = ["hsl(var(--primary))", "hsl(var(--accent))", "hsl(var(--secondary))", "hsl(var(--muted-foreground))"];
+const COLORS = ["var(--primary)", "var(--accent)", "var(--secondary)", "var(--muted-foreground)"];
 
 export default function AnalyticsPage() {
   const { currentBusinessId, user, isAdmin } = useAuth();
@@ -185,7 +185,7 @@ export default function AnalyticsPage() {
     }
     return Array.from(map.entries())
       .map(([k, v]) => {
-        const [from, to] = k.split("__");
+        const [from = "", to = ""] = k.split("__");
         return { from, to, count: v };
       })
       .sort((a, b) => b.count - a.count)
@@ -402,17 +402,17 @@ export default function AnalyticsPage() {
               <div className="h-[300px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={chartData} layout="vertical" margin={{ left: 10, right: 20 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                    <XAxis type="number" stroke="hsl(var(--muted-foreground))" />
-                    <YAxis dataKey="name" type="category" width={120} stroke="hsl(var(--muted-foreground))" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                    <XAxis type="number" stroke="var(--muted-foreground)" />
+                    <YAxis dataKey="name" type="category" width={120} stroke="var(--muted-foreground)" />
                     <Tooltip
                       contentStyle={{
-                        background: "hsl(var(--card))",
-                        border: "1px solid hsl(var(--border))",
+                        background: "var(--card)",
+                        border: "1px solid var(--border)",
                         borderRadius: "0.5rem",
                       }}
                     />
-                    <Bar dataKey="views" fill="hsl(var(--primary))" radius={[0, 4, 4, 0]}>
+                    <Bar dataKey="views" fill="var(--primary)" radius={[0, 4, 4, 0]}>
                       {chartData.map((_, i) => (
                         <Cell key={i} fill={COLORS[i % COLORS.length]} />
                       ))}

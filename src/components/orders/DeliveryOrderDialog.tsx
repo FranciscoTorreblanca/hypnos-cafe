@@ -23,9 +23,9 @@ import { itemSearchText } from "@/hooks/useMenuItems";
 interface Props {
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  order?: Order | null;
+  order?: Order | null | undefined;
   /** When creating a new delivery order, an optional pre-selected platform. */
-  defaultPlatformId?: string | null;
+  defaultPlatformId?: string | null | undefined;
 }
 
 export const DeliveryOrderDialog = ({ open, onOpenChange, order, defaultPlatformId }: Props) => {
@@ -153,7 +153,7 @@ export const DeliveryOrderDialog = ({ open, onOpenChange, order, defaultPlatform
   };
 
 
-  const statusLabel = (s?: string | null) => {
+  const statusLabel = (s?: string | null | undefined) => {
     if (s === "accepted") return language === "es" ? "Aceptada" : "Accepted";
     if (s === "ready") return language === "es" ? "Lista" : "Ready";
     if (s === "delivered") return language === "es" ? "Entregada" : "Delivered";

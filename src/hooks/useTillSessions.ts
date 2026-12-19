@@ -31,10 +31,10 @@ export interface TillXReport {
   expected_cash: number;
   payments_breakdown: Record<string, { count: number; amount: number; tip: number }>;
   generated_at: string;
-  closed_at?: string | null;
-  counted?: number;
-  difference?: number;
-  denominations?: Record<string, number> | null;
+  closed_at?: string | null | undefined;
+  counted?: number | undefined;
+  difference?: number | undefined;
+  denominations?: Record<string, number> | null | undefined;
 }
 
 export const useCurrentTillSession = () => {
@@ -80,7 +80,7 @@ export const useTillSessionsHistory = (limit = 30) => {
 export const useOpenTillSession = () => {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ opening_float, notes }: { opening_float: number; notes?: string }) => {
+    mutationFn: async ({ opening_float, notes }: { opening_float: number; notes?: string | undefined }) => {
       const { data, error } = await (supabase.rpc as any)("open_till_session", {
         _opening_float: opening_float,
         _notes: notes ?? null,
@@ -101,7 +101,7 @@ export const useCloseTillSession = () => {
   return useMutation({
     mutationFn: async ({
       session_id, counted, denominations, notes,
-    }: { session_id: string; counted: number; denominations?: Record<string, number>; notes?: string }) => {
+    }: { session_id: string; counted: number; denominations?: Record<string, number> | undefined; notes?: string | undefined }) => {
       const { data, error } = await (supabase.rpc as any)("close_till_session", {
         _session_id: session_id,
         _counted: counted,

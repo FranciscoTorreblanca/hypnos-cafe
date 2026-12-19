@@ -1,0 +1,10 @@
+{"functions": [
+  {"name": "create-user", "classification": "internal-only", "signal": "called from 2 src/ files; left because the user asked to keep the existing backend unchanged and the upcoming mobile app calls the same URL", "outcome": "left"},
+  {"name": "hypnos-tv", "classification": "internal-only", "signal": "called from 1 src/ file; left because the user asked to keep the existing backend unchanged and the upcoming mobile app calls the same URL", "outcome": "left"},
+  {"name": "loyalty-admin-action", "classification": "internal-only", "signal": "called from 1 src/ file; left because the user asked to keep the existing backend unchanged and the upcoming mobile app calls the same URL", "outcome": "left"},
+  {"name": "loyalty-signup", "classification": "internal-only", "signal": "called from 1 src/ file; left because the user asked to keep the existing backend unchanged and the upcoming mobile app calls the same URL", "outcome": "left"},
+  {"name": "menu-image-links", "classification": "internal-only", "signal": "called from 1 src/ file; left because the user asked to keep the existing backend unchanged and the upcoming mobile app calls the same URL", "outcome": "left"},
+  {"name": "mercadopago-payment", "classification": "internal-only", "signal": "called from 1 src/ file; left because the user asked to keep the existing backend unchanged and the upcoming mobile app calls the same URL", "outcome": "left"},
+  {"name": "save-mp-token", "classification": "unknown", "signal": "no internal call sites, no signature signal", "outcome": "left"},
+  {"name": "send-push-notification", "classification": "cron target", "signal": "referenced from 5 supabase/migrations SQL files (database triggers call its URL)", "outcome": "left"}
+]}

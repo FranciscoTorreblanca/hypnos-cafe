@@ -15,3 +15,10 @@
 
 # Menu image access
 - Sign shared and public menu images through `menu-image-links`, checking verified business membership or exact published-menu linkage before signing; direct storage reads stay owner-scoped.
+
+# Framework
+- The web app runs on TanStack Start with file routes in `src/routes/`; signed-in screens live under the pathless `_app` layout and back-office under `backoffice`, so guards and shells mount once.
+- The root route sets `ssr: false`: screens read device storage and the local session, so only the document shell is server-rendered.
+- Navigation imports come from `@/lib/router-compat` (React Router call conventions); do not import `react-router-dom`.
+- Push notifications use `/push-sw.js` registered at its own `/push-sw/` scope; `public/sw.js` is a kill-switch for the old app-shell worker and must not be registered from the app.
+- Existing backend functions stay as Lovable Cloud functions so web and mobile clients share the same endpoints.

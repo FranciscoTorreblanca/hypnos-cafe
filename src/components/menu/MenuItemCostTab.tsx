@@ -60,11 +60,11 @@ interface Props {
   /** Price currently used for margin calculations (live form value or saved value). */
   currentPrice: number;
   /** Optional — when provided, renders the "Apply price to menu" section. */
-  onApplyPrice?: (price: number) => void;
+  onApplyPrice?: ((price: number) => void) | undefined;
   /** Optional — when provided, renders a "Save recipe" button (for the standalone page). */
-  onSaveRecipe?: () => void;
+  onSaveRecipe?: (() => void) | undefined;
   /** Optional label override for the suggested price action. */
-  applyLabel?: string;
+  applyLabel?: string | undefined;
 }
 
 export const MenuItemCostTab = ({

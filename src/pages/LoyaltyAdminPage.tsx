@@ -50,8 +50,8 @@ const LoyaltyAdminPage = () => {
   const couponItemsMap = useMemo(() => {
     const map: Record<string, { id: string; name: string; name_en: string }[]> = {};
     for (const ci of allCouponItems) {
-      if (!map[ci.coupon_id]) map[ci.coupon_id] = [];
-      if (ci.menu_items) map[ci.coupon_id].push(ci.menu_items as any);
+      const list = (map[ci.coupon_id] ??= []);
+      if (ci.menu_items) list.push(ci.menu_items as any);
     }
     return map;
   }, [allCouponItems]);

@@ -89,7 +89,7 @@ const SettingsPage = () => {
       if (biz) setInfo(biz as BusinessInfo);
       const map: Record<string, string> = {};
       (settings ?? []).forEach((s) => (map[s.key] = s.value));
-      setPushEnabled(map.push_enabled !== "false");
+      setPushEnabled(map["push_enabled"] !== "false");
     };
     load();
   }, [currentBusiness?.id]);
@@ -325,7 +325,7 @@ const SettingsPage = () => {
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between text-sm">
             <span className="text-muted-foreground">{t("settings.currentVersion")}</span>
-            <code className="rounded bg-muted px-2 py-1 text-xs font-mono">v{APP_VERSION}</code>
+            <code className="rounded-sm bg-muted px-2 py-1 text-xs font-mono">v{APP_VERSION}</code>
           </div>
           <Button onClick={handleForceReload} disabled={reloading} variant="outline" className="w-full gap-2">
             <RefreshCw className={`h-4 w-4 ${reloading ? "animate-spin" : ""}`} />

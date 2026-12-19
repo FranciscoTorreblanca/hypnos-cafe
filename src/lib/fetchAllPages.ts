@@ -4,7 +4,7 @@
  */
 export async function fetchAllPages<T>(
   fetchPage: (from: number, to: number) => PromiseLike<{ data: T[] | null; error: unknown }>,
-  signal?: AbortSignal,
+  signal?: AbortSignal | undefined,
 ): Promise<T[]> {
   const rows: T[] = [];
   const pageSize = 1000;

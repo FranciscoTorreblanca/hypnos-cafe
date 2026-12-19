@@ -40,12 +40,12 @@ export const OpeningHoursAdmin = () => {
   };
 
   const set = (i: number, patch: Partial<OpeningHours[string]>) =>
-    setHours((h) => ({ ...h, [String(i)]: { ...h[String(i)], ...patch } }));
+    setHours((h) => ({ ...h, [String(i)]: { ...(h[String(i)] ?? DEFAULT_HOURS[String(i)]!), ...patch } }));
 
   return (
     <div className="space-y-2">
       {DAY_NAMES[language].map((name, i) => {
-        const d = hours[String(i)];
+        const d = hours[String(i)] ?? DEFAULT_HOURS[String(i)]!;
         return (
           <div key={i} className="flex items-center gap-2 text-sm">
             <span className="w-24 shrink-0">{name}</span>

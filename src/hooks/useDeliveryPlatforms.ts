@@ -129,7 +129,7 @@ export const useMenuItemPlatformsForItem = (menuItemId: string | null | undefine
 
   const upsert = useMutation({
     mutationFn: async (row: {
-      id?: string;
+      id?: string | undefined;
       business_id: string;
       menu_item_id: string;
       platform_id: string;

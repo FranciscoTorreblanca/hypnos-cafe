@@ -55,7 +55,7 @@ interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   tableNumber: number;
-  tableName?: string;
+  tableName?: string | undefined;
   order: Order | undefined;
 }
 
@@ -65,14 +65,14 @@ interface CartItem {
   notes: string;
   discount: number;
   discountAmount: number;
-  comboId?: string;
-  comboGroupId?: string;
+  comboId?: string | undefined;
+  comboGroupId?: string | undefined;
   // Customization: when present, this cart line represents a customized variant.
   // `menuItem.id` is replaced with a synthetic UUID so multiple variants of the
   // same item don't collapse together; submit uses `originalMenuItemId`.
-  originalMenuItemId?: string;
-  addons?: { id: string; name: string; name_en: string; extra_price: number }[];
-  baseUnitPrice?: number; // base price (without extras), for display
+  originalMenuItemId?: string | undefined;
+  addons?: { id: string; name: string; name_en: string; extra_price: number }[] | undefined;
+  baseUnitPrice?: number | undefined; // base price (without extras), for display
 }
 
 export const OrderDialog = ({ open, onOpenChange, tableNumber, tableName, order }: Props) => {
@@ -93,7 +93,7 @@ export const OrderDialog = ({ open, onOpenChange, tableNumber, tableName, order 
   const [activeCategory, setActiveCategory] = useState("all");
   const [showPayment, setShowPayment] = useState(false);
   type PayMethod = "cash" | "card" | "transfer";
-  type PayPart = { id: string; method: PayMethod; amount: string; tip: string; evidence_reference?: string; evidence_file?: File | null };
+  type PayPart = { id: string; method: PayMethod; amount: string; tip: string; evidence_reference?: string | undefined; evidence_file?: File | null | undefined };
   const [parts, setParts] = useState<PayPart[]>([
     { id: "p1", method: "cash", amount: "", tip: "0" },
   ]);
@@ -326,6 +326,7 @@ export const OrderDialog = ({ open, onOpenChange, tableNumber, tableName, order 
       const newOrder = await createOrder.mutateAsync(tableNumber);
       orderId = newOrder.id;
     }
+    if (!orderId) return;
     await addItemsBulk.mutateAsync({
       order_id: orderId,
       items: cart.map((c) => ({
@@ -415,7 +416,7 @@ export const OrderDialog = ({ open, onOpenChange, tableNumber, tableName, order 
     }
   };
 
-  const getName = (item?: { name?: string; name_en?: string; beer_brewery?: string | null } | null) =>
+  const getName = (item?: { name?: string | undefined; name_en?: string | null | undefined; beer_brewery?: string | null | undefined } | null | undefined) =>
     item ? itemDisplayName(item, language === "es" ? item.name : (item.name_en || item.name)) : "—";
 
   const orderItems = order?.order_items ?? [];
@@ -433,7 +434,7 @@ export const OrderDialog = ({ open, onOpenChange, tableNumber, tableName, order 
       in_progress: { label: t("orders.inProgress"), className: "bg-blue-100 text-blue-800 border-blue-200" },
       ready: { label: t("orders.ready"), className: "bg-emerald-100 text-emerald-800 border-emerald-200" },
     };
-    const s = map[status] ?? map.pending;
+    const s = (map[status] ?? map["pending"])!;
     return <Badge variant="outline" className={`text-[10px] ${s.className}`}>{s.label}</Badge>;
   };
 
@@ -1191,8 +1192,8 @@ export const OrderDialog = ({ open, onOpenChange, tableNumber, tableName, order 
         const removePart = (id: string) => setParts((prev) => (prev.length > 1 ? prev.filter((p) => p.id !== id) : prev));
 
         // Single-cash convenience denom calc
-        const singleCash = parts.length === 1 && parts[0].method === "cash";
-        const totalToPaySingle = (parseFloat(parts[0]?.amount) || 0) + (parseFloat(parts[0]?.tip) || 0);
+        const singleCash = parts.length === 1 && parts[0]?.method === "cash";
+        const totalToPaySingle = (parseFloat(parts[0]?.amount ?? "") || 0) + (parseFloat(parts[0]?.tip ?? "") || 0);
         const change = cashReceived - totalToPaySingle;
         const DENOMS = [500, 200, 100, 50, 20, 10, 5, 2, 1] as const;
 
@@ -1369,7 +1370,7 @@ export const OrderDialog = ({ open, onOpenChange, tableNumber, tableName, order 
                           disabled={count === 0}
                           onClick={() => setCashDenoms((prev) => {
                             const next = { ...prev, [d]: (prev[d] || 0) - 1 };
-                            if (next[d] <= 0) delete next[d];
+                            if ((next[d] ?? 0) <= 0) delete next[d];
                             return next;
                           })}
                         >−</button>

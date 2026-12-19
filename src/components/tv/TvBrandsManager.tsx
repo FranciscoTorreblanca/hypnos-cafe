@@ -34,7 +34,7 @@ export const TvBrandsManager = () => {
       <ul className="divide-y rounded-md border">
         {brands.map((b) => (
           <li key={b.id} className="flex items-center gap-3 p-2 min-w-0">
-            <div className="h-9 w-9 shrink-0 rounded bg-muted overflow-hidden flex items-center justify-center">
+            <div className="h-9 w-9 shrink-0 rounded-sm bg-muted overflow-hidden flex items-center justify-center">
               {b.logo_url ? <img src={b.logo_url} alt="" className="h-full w-full object-contain" /> : <Tag className="h-4 w-4 text-muted-foreground" />}
             </div>
             <span className="flex-1 truncate text-sm">{b.name}</span>

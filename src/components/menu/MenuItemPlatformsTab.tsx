@@ -73,7 +73,7 @@ const PlatformPriceRow = ({
   name: string;
   override?: { price: number; is_available: boolean } | undefined;
   onSave: (price: number, is_available: boolean) => Promise<unknown>;
-  onClear?: () => void;
+  onClear?: (() => void) | undefined;
   basePrice: number;
 }) => {
   const { language } = useLanguage();

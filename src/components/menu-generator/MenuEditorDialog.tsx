@@ -18,8 +18,8 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Search, GripVertical, X } from "lucide-react";
 
 interface EntryDraft {
-  menu_item_id?: string | null;
-  combo_id?: string | null;
+  menu_item_id?: string | null | undefined;
+  combo_id?: string | null | undefined;
   section_label: string;
   section_label_en: string;
   display_order: number;
@@ -33,7 +33,7 @@ interface EntryDraft {
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  menu?: MenuWithEntries | null;
+  menu?: MenuWithEntries | null | undefined;
   onSave: (menu: Partial<Menu> & { name: string }, entries: EntryDraft[]) => void;
 }
 
@@ -144,7 +144,11 @@ export const MenuEditorDialog = ({ open, onOpenChange, menu, onSave }: Props) =>
     if (newIdx < 0 || newIdx >= entries.length) return;
     setEntries((prev) => {
       const arr = [...prev];
-      [arr[idx], arr[newIdx]] = [arr[newIdx], arr[idx]];
+      const a = arr[idx];
+      const b = arr[newIdx];
+      if (!a || !b) return prev;
+      arr[idx] = b;
+      arr[newIdx] = a;
       return arr.map((e, i) => ({ ...e, display_order: i }));
     });
   };
@@ -245,7 +249,7 @@ export const MenuEditorDialog = ({ open, onOpenChange, menu, onSave }: Props) =>
                   {filteredItems.map((item) => {
                     const checked = selectedIds.has(item.id);
                     return (
-                      <label key={item.id} className="flex items-center gap-2 p-2 rounded hover:bg-accent cursor-pointer">
+                      <label key={item.id} className="flex items-center gap-2 p-2 rounded-sm hover:bg-accent cursor-pointer">
                         <Checkbox checked={checked} onCheckedChange={() => toggleItem(item, false)} />
                         <span className="flex-1 text-sm">{language === "es" ? item.name : item.name_en || item.name}</span>
                         <span className="text-sm text-muted-foreground">${Number(item.price).toFixed(2)}</span>
@@ -263,7 +267,7 @@ export const MenuEditorDialog = ({ open, onOpenChange, menu, onSave }: Props) =>
                   {filteredCombos.map((combo) => {
                     const checked = selectedIds.has(`combo_${combo.id}`);
                     return (
-                      <label key={combo.id} className="flex items-center gap-2 p-2 rounded hover:bg-accent cursor-pointer">
+                      <label key={combo.id} className="flex items-center gap-2 p-2 rounded-sm hover:bg-accent cursor-pointer">
                         <Checkbox checked={checked} onCheckedChange={() => toggleItem(combo, true)} />
                         <span className="flex-1 text-sm">{language === "es" ? combo.name : combo.name_en || combo.name}</span>
                         <Badge variant="secondary" className="text-[10px]">Combo</Badge>
@@ -285,7 +289,7 @@ export const MenuEditorDialog = ({ open, onOpenChange, menu, onSave }: Props) =>
                 ) : (
                   <div className="space-y-2">
                     {entries.map((entry, idx) => (
-                      <div key={idx} className="flex items-center gap-2 p-2 border rounded">
+                      <div key={idx} className="flex items-center gap-2 p-2 border rounded-sm">
                         <div className="flex flex-col gap-0.5">
                           <button type="button" onClick={() => moveEntry(idx, -1)} disabled={idx === 0} className="text-muted-foreground hover:text-foreground disabled:opacity-30">
                             <GripVertical className="h-3 w-3 rotate-180" />

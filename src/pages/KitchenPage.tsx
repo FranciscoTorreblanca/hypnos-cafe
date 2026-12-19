@@ -153,9 +153,9 @@ const KitchenPage = () => {
     ready: t("orders.ready"),
   };
 
-  const renderItemRow = (oi: KitchenItem, opts?: { showTable?: boolean }) => {
+  const renderItemRow = (oi: KitchenItem, opts?: { showTable?: boolean } | undefined) => {
     const timing = computeTiming(oi);
-    const sc = stateClasses[timing.state];
+    const sc = (stateClasses[timing.state] ?? stateClasses["neutral"])!;
     return (
       <Collapsible key={oi.id}>
         <div className={cn("rounded-md border p-2 space-y-1.5", sc.border, sc.bg)}>
@@ -170,8 +170,8 @@ const KitchenPage = () => {
                     {getTableLabel(oi.order.table_number)}
                   </Badge>
                 )}
-                <Badge variant="outline" className={cn("text-[10px]", itemStatusColor[oi.status] ?? itemStatusColor.pending)}>
-                  {itemStatusLabel[oi.status] ?? itemStatusLabel.pending}
+                <Badge variant="outline" className={cn("text-[10px]", itemStatusColor[oi.status] ?? itemStatusColor["pending"])}>
+                  {itemStatusLabel[oi.status] ?? itemStatusLabel["pending"]}
                 </Badge>
                 {timing.state === "warn" && <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />}
                 {timing.state === "over" && <Flame className="h-3.5 w-3.5 text-red-600" />}
@@ -295,7 +295,7 @@ const KitchenPage = () => {
                         return rank[s] > rank[acc] ? s : acc;
                       }, "neutral");
                       return (
-                        <Card key={order.id} className={cn("relative", stateClasses[worst].border)}>
+                        <Card key={order.id} className={cn("relative", stateClasses[worst]?.border)}>
                           <CardHeader className="pb-2">
                             <div className="flex items-center justify-between">
                               <CardTitle className="text-lg">{getTableLabel(order.table_number)}</CardTitle>

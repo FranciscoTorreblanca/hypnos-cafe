@@ -12,7 +12,7 @@ export interface TillTransaction {
   payment_id: string | null;
   created_by: string;
   created_at: string;
-  profile?: { full_name: string; email: string };
+  profile?: { full_name: string; email: string } | undefined;
 }
 
 export const useTill = () => {
@@ -47,7 +47,7 @@ export const useTill = () => {
   });
 
   const addTransaction = useMutation({
-    mutationFn: async ({ type, amount, note, payment_id, category_id }: { type: string; amount: number; note: string; payment_id?: string; category_id?: string }) => {
+    mutationFn: async ({ type, amount, note, payment_id, category_id }: { type: string; amount: number; note: string; payment_id?: string | undefined; category_id?: string | undefined }) => {
       if (!user) throw new Error("Authentication required");
       const { error } = await (supabase.from("till_transactions" as any) as any).insert({
         type,

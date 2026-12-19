@@ -147,7 +147,7 @@ const StockPage = () => {
   };
 
   const currentCount = (item: { id: string; inventory_count: number | null }) =>
-    edits[item.id] !== undefined ? edits[item.id] : (item.inventory_count ?? 0);
+    edits[item.id] ?? item.inventory_count ?? 0;
 
   const updateEdit = (id: string, value: number) => {
     setEdits((prev) => ({ ...prev, [id]: Math.max(0, value) }));
@@ -407,7 +407,7 @@ const StockPage = () => {
                     </TableCell>
                     <TableCell className="text-center">
                       {getStockBadge(
-                        edited ? edits[item.id] : item.inventory_count
+                        edited ? (edits[item.id] ?? null) : item.inventory_count
                       )}
                     </TableCell>
                     {isAdmin && (

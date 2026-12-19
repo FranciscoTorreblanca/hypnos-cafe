@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { MenuItem } from "@/hooks/useMenuItems";
@@ -60,7 +60,7 @@ type FormValues = z.infer<typeof schema>;
 interface Props {
   open: boolean;
   onOpenChange: (v: boolean) => void;
-  item?: MenuItem | null;
+  item?: MenuItem | null | undefined;
   onSave: (values: Partial<MenuItem> & { name: string }) => void;
 }
 
@@ -90,7 +90,8 @@ export const MenuItemDialog = ({ open, onOpenChange, item, onSave }: Props) => {
 
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(schema),
+    // defaultValues supplies every field, so the schema input and output shapes coincide.
+    resolver: zodResolver(schema) as Resolver<FormValues>,
     defaultValues: {
       name: "", name_en: "", description: "", description_en: "",
       price: 0, promo_price: null, cost: 0, category_id: null, is_available: true, inventory_count: null,
@@ -287,7 +288,11 @@ export const MenuItemDialog = ({ open, onOpenChange, item, onSave }: Props) => {
       const next = [...prev];
       const target = idx + dir;
       if (target < 0 || target >= next.length) return prev;
-      [next[idx], next[target]] = [next[target], next[idx]];
+      const a = next[idx];
+      const b = next[target];
+      if (!a || !b) return prev;
+      next[idx] = b;
+      next[target] = a;
       return next.map((a, i) => ({ ...a, display_order: i }));
     });
     setAddonsDirty(true);

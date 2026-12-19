@@ -1,59 +1,27 @@
-import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react-swc";
-import path from "path";
-import { componentTagger } from "lovable-tagger";
-import { VitePWA } from "vite-plugin-pwa";
+// @lovable.dev/vite-tanstack-config already includes the following — do NOT add them manually
+// or the app will break with duplicate plugins:
+//   - TanStack devtools (dev-only, first), tanstackStart, viteReact, tailwindcss, tsConfigPaths,
+//     nitro (build-only using cloudflare as a default target), VITE_* env injection, @ path alias,
+//     React/TanStack dedupe, error logger plugins, and sandbox detection (port/host/strictPort).
+// Never set ssr.external or resolve.external: the Worker has no runtime module resolution, so
+// the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
+// hosting already compresses at the edge.
+// You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
-// https://vitejs.dev/config/
-export default defineConfig(({ mode }) => {
-  const buildDate = new Date();
-  const version = `${buildDate.getFullYear()}.${String(buildDate.getMonth() + 1).padStart(2, "0")}.${String(buildDate.getDate()).padStart(2, "0")}-${String(buildDate.getHours()).padStart(2, "0")}${String(buildDate.getMinutes()).padStart(2, "0")}`;
+const buildDate = new Date();
+const pad = (n: number) => String(n).padStart(2, "0");
+const version = `${buildDate.getFullYear()}.${pad(buildDate.getMonth() + 1)}.${pad(buildDate.getDate())}-${pad(buildDate.getHours())}${pad(buildDate.getMinutes())}`;
 
-  return {
+export default defineConfig({
+  vite: {
     define: {
       __BUILD_TIMESTAMP__: JSON.stringify(version),
     },
-    server: {
-      host: "::",
-      port: 8080,
-      hmr: {
-        overlay: false,
-      },
-    },
-    plugins: [
-      react(),
-      mode === "development" && componentTagger(),
-      VitePWA({
-        registerType: "autoUpdate",
-        includeAssets: ["favicon.ico", "placeholder.svg"],
-        workbox: {
-          navigateFallbackDenylist: [/^\/~oauth/],
-          globPatterns: ["**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp}"],
-          maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-          importScripts: ["/push-sw.js"],
-        },
-        manifest: {
-          name: "Hypnos Café",
-          short_name: "Hypnos",
-          description: "Menú digital de Hypnos Café: café de especialidad, tés, malteadas y comida.",
-          theme_color: "#1e293b",
-          background_color: "#ffffff",
-          display: "standalone",
-          orientation: "any",
-          start_url: "/",
-          scope: "/",
-          icons: [
-            { src: "/pwa-192x192.png", sizes: "192x192", type: "image/png" },
-            { src: "/pwa-512x512.png", sizes: "512x512", type: "image/png" },
-            { src: "/pwa-512x512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
-          ],
-        },
-      }),
-    ].filter(Boolean),
-    resolve: {
-      alias: {
-        "@": path.resolve(__dirname, "./src"),
-      },
-    },
-  };
+  },
+  tanstackStart: {
+    // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
+    // nitro/vite builds from this
+    server: { entry: "server" },
+  },
 });

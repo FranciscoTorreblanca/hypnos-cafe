@@ -158,7 +158,7 @@ export default function BudgetPage() {
 
   // ---------- Mutations (admin only) ----------
   const addExpense = useMutation({
-    mutationFn: async (payload: { category_id: string; amount: number; payment_source: Source; note: string; paid_at: string; recurring_id?: string | null }) => {
+    mutationFn: async (payload: { category_id: string; amount: number; payment_source: Source; note: string; paid_at: string; recurring_id?: string | null | undefined }) => {
       const { error } = await (supabase.from("expense_entries") as any).insert({
         ...payload,
         created_by: user?.id,
@@ -400,7 +400,7 @@ export default function BudgetPage() {
   };
 
   // ---------- Render ----------
-  const catLabel = (id: string) => {
+  const catLabel = (id: string | null) => {
     const c = categories.find((c) => c.id === id);
     if (!c) return "—";
     return language === "es" ? c.label : c.label_en || c.label;

@@ -13,7 +13,7 @@ import { TvBrandDialog } from "@/components/tv/TvBrandDialog";
 
 export interface PriceRow { label: string; price: string; promo_price: string; promo_label: string }
 
-export const useItemPresentations = (menuItemId?: string) =>
+export const useItemPresentations = (menuItemId?: string | undefined) =>
   useQuery({
     queryKey: ["menu-item-presentations", menuItemId],
     enabled: !!menuItemId,
@@ -41,7 +41,7 @@ export async function saveItemPresentations(businessId: string, menuItemId: stri
 }
 
 /** Optional extra labelled prices (e.g. Media / Jarra). The main price stays the item's price + promo. */
-export const ExtraPricesEditor = ({ rows, onChange, disabled }: { rows: PriceRow[]; onChange: (r: PriceRow[]) => void; disabled?: boolean }) => {
+export const ExtraPricesEditor = ({ rows, onChange, disabled }: { rows: PriceRow[]; onChange: (r: PriceRow[]) => void; disabled?: boolean | undefined }) => {
   const { language } = useLanguage();
   const es = language === "es";
   const set = (i: number, k: keyof PriceRow, v: string) => onChange(rows.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
@@ -80,7 +80,7 @@ export const TapFields = ({
   brandId, onBrand, style, onStyle, abv, onAbv, previousBrewery,
 }: {
   brandId: string | null; onBrand: (id: string | null, name: string | null) => void;
-  style: string; onStyle: (v: string) => void; abv: string; onAbv: (v: string) => void; previousBrewery?: string | null;
+  style: string; onStyle: (v: string) => void; abv: string; onAbv: (v: string) => void; previousBrewery?: string | null | undefined;
 }) => {
   const { language } = useLanguage();
   const es = language === "es";

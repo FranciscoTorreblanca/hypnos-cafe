@@ -20,7 +20,7 @@ import {
   ShoppingBag,
   BarChart3,
 } from "lucide-react";
-import { Navigate, useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "@/lib/router-compat";
 import { startOfDay, subDays, format } from "date-fns";
 import { es, enUS } from "date-fns/locale";
 
@@ -247,7 +247,7 @@ const Dashboard = () => {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">
-          {t("dashboard.welcome")}, {user?.user_metadata?.full_name || user?.email?.split("@")[0]}
+          {t("dashboard.welcome")}, {user?.user_metadata?.["full_name"] || user?.email?.split("@")[0]}
         </h1>
         <p className="text-muted-foreground mt-1">{t("dashboard.title")}</p>
       </div>
@@ -372,8 +372,8 @@ const Dashboard = () => {
             {/* Y-axis: week range labels */}
             <div className="flex flex-col gap-[3px] pt-[14px]">
               {heatmapGrid.map((row, r) => {
-                const first = row[0].date;
-                const last = row[6].date;
+                const first = row[0]!.date;
+                const last = row[6]!.date;
                 const sameMonth = first.getMonth() === last.getMonth();
                 const label = sameMonth
                   ? `${format(first, "MMM d", { locale: dateLocale })}–${format(last, "d", { locale: dateLocale })}`
@@ -410,22 +410,22 @@ const Dashboard = () => {
                     const isFuture = cell.date > today;
                     const isToday = cell.date.getTime() === today.getTime();
                     const hasEvent = cell.events.length > 0;
-                    const eventColor = hasEvent ? cell.events[0].color : null;
+                    const eventColor = hasEvent ? (cell.events[0]?.color ?? null) : null;
                     return (
                       <div
                         key={c}
                         title={`${format(cell.date, "EEE d MMM", { locale: dateLocale })}: $${cell.revenue.toFixed(0)}${
                           hasEvent ? ` · ${cell.events.map((e) => e.name).join(", ")}` : ""
                         }`}
-                        className={`relative flex-1 h-10 rounded-sm border flex items-end justify-start p-0.5 ${
+                        className={`relative flex-1 h-10 rounded-xs border flex items-end justify-start p-0.5 ${
                           isToday ? "border-primary border-2" : "border-border/40"
                         }`}
                         style={{
                           backgroundColor: isFuture
                             ? "transparent"
                             : cell.revenue === 0
-                            ? "hsl(var(--muted))"
-                            : `hsl(var(--primary) / ${0.15 + intensity * 0.85})`,
+                            ? "var(--muted)"
+                            : `color-mix(in oklab, var(--primary) ${(0.15 + intensity * 0.85) * 100}%, transparent)`,
                         }}
                       >
                         {!isFuture && (
@@ -440,7 +440,7 @@ const Dashboard = () => {
                         {hasEvent && (
                           <span
                             className="absolute top-0.5 right-0.5 h-1.5 w-1.5 rounded-full ring-1 ring-background"
-                            style={{ backgroundColor: eventColor ?? "hsl(var(--accent))" }}
+                            style={{ backgroundColor: eventColor ?? "var(--accent)" }}
                           />
                         )}
                       </div>
@@ -461,8 +461,8 @@ const Dashboard = () => {
               {[0.15, 0.4, 0.65, 0.9, 1].map((v) => (
                 <div
                   key={v}
-                  className="h-3 w-3 rounded-sm border border-border/40"
-                  style={{ backgroundColor: `hsl(var(--primary) / ${v})` }}
+                  className="h-3 w-3 rounded-xs border border-border/40"
+                  style={{ backgroundColor: `color-mix(in oklab, var(--primary) ${(v) * 100}%, transparent)` }}
                 />
               ))}
               <span>${maxHeatmapRevenue.toFixed(0)}</span>
@@ -500,12 +500,12 @@ const Dashboard = () => {
                     </span>
                     <div className="relative w-full h-20">
                       {/* Average line aligned with bar coordinate system */}
-                      {avgDailyRevenue > 0 && d.label === last7Days[0].label && (
+                      {avgDailyRevenue > 0 && d.label === last7Days[0]?.label && (
                         <div
                           className="absolute -left-1 right-0 border-t border-dashed border-emerald-500/60 z-10 pointer-events-none"
                           style={{ bottom: `${(avgDailyRevenue / maxRevenue) * 80}px`, width: `calc(700% + 24px)` }}
                         >
-                          <span className="absolute left-0 -top-2.5 text-[9px] text-emerald-600 font-medium bg-background px-1 rounded">
+                          <span className="absolute left-0 -top-2.5 text-[9px] text-emerald-600 font-medium bg-background px-1 rounded-sm">
                             avg
                           </span>
                         </div>

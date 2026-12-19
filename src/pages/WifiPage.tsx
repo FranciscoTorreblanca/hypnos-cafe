@@ -25,9 +25,9 @@ const WifiPage = () => {
         .in("key", ["wifi_ssid", "wifi_password", "restaurant_name"]);
       const map: Record<string, string> = {};
       (data ?? []).forEach((s) => (map[s.key] = s.value));
-      setSsid(map.wifi_ssid ?? "");
-      setPassword(map.wifi_password ?? "");
-      setRestaurantName(map.restaurant_name ?? "");
+      setSsid(map["wifi_ssid"] ?? "");
+      setPassword(map["wifi_password"] ?? "");
+      setRestaurantName(map["restaurant_name"] ?? "");
       setLoading(false);
     })();
   }, []);

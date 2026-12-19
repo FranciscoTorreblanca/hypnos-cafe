@@ -56,8 +56,8 @@ import { CSS } from "@dnd-kit/utilities";
 // ─── Sortable Table Card ───
 interface TableData {
   number: number;
-  order: ReturnType<typeof useOrders>["data"] extends (infer T)[] ? T : never;
-  subOrders?: ReturnType<typeof useOrders>["data"];
+  order: NonNullable<ReturnType<typeof useOrders>["data"]>[number] | null | undefined;
+  subOrders?: ReturnType<typeof useOrders>["data"] | undefined;
 }
 
 interface SortableTableCardProps {
@@ -103,14 +103,14 @@ const SortableTableCard = ({
     zIndex: isDragging ? 50 : undefined,
   };
 
-  const config = statusConfig[status];
+  const config = statusConfig[status] ?? { color: "", icon: null };
   const items = table.order?.order_items ?? [];
 
   return (
     <div
       ref={setNodeRef}
       style={style}
-      className="rounded-lg border bg-card text-card-foreground shadow-sm overflow-hidden"
+      className="rounded-lg border bg-card text-card-foreground shadow-xs overflow-hidden"
     >
       {/* Main row */}
       <div className="flex items-center gap-2 p-3">
@@ -314,7 +314,7 @@ const SortableTableCard = ({
                 return (
                   <div
                     key={group.comboGroupId}
-                    className="border rounded p-1.5 bg-muted/20 space-y-0.5"
+                    className="border rounded-sm p-1.5 bg-muted/20 space-y-0.5"
                   >
                     <div className="flex items-center gap-1">
                       <Package className="h-3 w-3 text-primary" />
@@ -376,7 +376,7 @@ const SortableTableCard = ({
             return (
               <div
                 key={sub!.id}
-                className="flex items-center gap-2 rounded border bg-card px-2 py-1.5 cursor-pointer hover:bg-accent/50"
+                className="flex items-center gap-2 rounded-sm border bg-card px-2 py-1.5 cursor-pointer hover:bg-accent/50"
                 onClick={() => onOpenSubOrder(sub!.id, table.number)}
               >
                 <div

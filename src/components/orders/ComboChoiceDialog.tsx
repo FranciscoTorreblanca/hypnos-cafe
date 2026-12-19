@@ -24,7 +24,7 @@ interface Props {
 
 export const ComboChoiceDialog = ({ open, onOpenChange, combo, allItems, onConfirm }: Props) => {
   const { language } = useLanguage();
-  const getName = (item: { name?: string; name_en?: string }) =>
+  const getName = (item: { name?: string | undefined; name_en?: string | undefined }) =>
     language === "es" ? item.name : item.name_en || item.name;
 
   const sortedGroups = useMemo(

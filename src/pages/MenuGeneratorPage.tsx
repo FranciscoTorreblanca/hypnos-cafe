@@ -107,9 +107,9 @@ const MenuGeneratorPage = () => {
           ) : (
             <div className="space-y-2">
               {onlineMenus.map((menu) => (
-                <div key={menu.id} className="flex items-center justify-between p-2 border rounded">
+                <div key={menu.id} className="flex items-center justify-between p-2 border rounded-sm">
                   <div className="flex items-center gap-2">
-                    <Badge className={statusColors.published}>{language === "es" ? "En línea" : "Online"}</Badge>
+                    <Badge className={statusColors["published"]}>{language === "es" ? "En línea" : "Online"}</Badge>
                     <span className="text-sm font-medium">{language === "es" ? menu.name : menu.name_en || menu.name}</span>
                     <Badge variant="outline" className="text-[10px]">
                       {typeLabels[menu.type][language]}

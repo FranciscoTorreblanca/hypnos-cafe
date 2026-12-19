@@ -1,0 +1,8 @@
+{"customizations": [
+  {"token": "--radius: 0.5rem", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "no-scrollbar", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "@media print rules (print:hidden, print:static, print:border-none, body.printing-ticket)", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "ticket-print", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "ticket-divider", "source": "src/index.css", "reappliedIn": "src/styles.css"},
+  {"token": "ticket-row", "source": "src/index.css", "reappliedIn": "src/styles.css"}
+]}

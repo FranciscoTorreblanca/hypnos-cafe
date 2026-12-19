@@ -16,11 +16,11 @@ export interface Payment {
     table_number: number;
     total: number;
     created_at: string;
-  };
+  } | undefined;
   waiter?: {
     full_name: string;
     email: string;
-  };
+  } | undefined;
 }
 
 /** Check if Mercado Pago is enabled and configured for the given business */
@@ -35,8 +35,8 @@ async function getMpConfig(businessId: string): Promise<{ enabled: boolean; devi
   const map: Record<string, string> = {};
   data.forEach((s) => (map[s.key] = s.value));
 
-  if (map.mp_enabled === "true" && map.mp_device_id && map.mp_token_set === "true") {
-    return { enabled: true, deviceId: map.mp_device_id };
+  if (map["mp_enabled"] === "true" && map["mp_device_id"] && map["mp_token_set"] === "true") {
+    return { enabled: true, deviceId: map["mp_device_id"] };
   }
   return null;
 }
@@ -112,9 +112,9 @@ export const usePayments = (loadHistory = true) => {
         amount: number;
         tip: number;
         payment_method: string;
-        evidence_reference?: string | null;
-        evidence_file?: File | null;
-        delivery_platform_id?: string | null;
+        evidence_reference?: string | null | undefined;
+        evidence_file?: File | null | undefined;
+        delivery_platform_id?: string | null | undefined;
       }[];
     }) => {
       if (!parts.length) throw new Error("No payment parts provided");
@@ -161,7 +161,7 @@ export const usePayments = (loadHistory = true) => {
       const evidenceUrls: (string | null)[] = parts.map(() => null);
       if (isOnline && currentBusinessId) {
         for (let i = 0; i < parts.length; i++) {
-          const file = parts[i].evidence_file;
+          const file = parts[i]?.evidence_file;
           if (!file) continue;
           try {
             const ext = (file.name.split(".").pop() || "jpg").toLowerCase();

@@ -800,18 +800,18 @@ const PerformanceDataView = () => {
                             <Tooltip
                               content={({ active, payload }) => {
                                 if (!active || !payload || !payload.length) return null;
-                                const d: any = payload[0].payload;
+                                const d: any = payload[0]?.payload;
                                 const fmt = (n: number) => `$${Math.round(n).toLocaleString()}`;
                                 return (
                                   <div className="rounded-lg border border-border/50 bg-background px-3 py-2 text-xs shadow-xl">
                                     <div className="font-medium mb-1.5">{d.name}</div>
                                     <div className="grid gap-1">
                                       <div className="flex items-center justify-between gap-4">
-                                        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-[2px]" style={{ background: "hsl(var(--primary))" }} />{t("performance.netProfit")}</span>
+                                        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-[2px]" style={{ background: "var(--primary)" }} />{t("performance.netProfit")}</span>
                                         <span className="font-mono font-medium tabular-nums">{fmt(d.netProfit)}</span>
                                       </div>
                                       <div className="flex items-center justify-between gap-4">
-                                        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-[2px]" style={{ background: "hsl(var(--muted-foreground))" }} />{t("performance.itemCost")}</span>
+                                        <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-[2px]" style={{ background: "var(--muted-foreground)" }} />{t("performance.itemCost")}</span>
                                         <span className="font-mono font-medium tabular-nums">{fmt(d.cost)}</span>
                                       </div>
                                       <div className="flex items-center justify-between gap-4 pt-1 border-t border-border/50">
@@ -830,8 +830,8 @@ const PerformanceDataView = () => {
                                 return value;
                               }}
                             />
-                            <Bar dataKey="netProfit" stackId="a" fill="hsl(var(--primary))" radius={[0, 0, 0, 0]} />
-                            <Bar dataKey="cost" stackId="a" fill="hsl(var(--muted-foreground))" radius={[0, 4, 4, 0]} />
+                            <Bar dataKey="netProfit" stackId="a" fill="var(--primary)" radius={[0, 0, 0, 0]} />
+                            <Bar dataKey="cost" stackId="a" fill="var(--muted-foreground)" radius={[0, 4, 4, 0]} />
                           </BarChart>
                         </ResponsiveContainer>
                       </div>
@@ -981,8 +981,8 @@ const PerformanceDataView = () => {
                                   <YAxis className="text-xs fill-muted-foreground" tick={{ fontSize: 11 }} tickFormatter={(v) => `$${v}`} />
                                   <Tooltip formatter={(value: number) => [`$${value.toLocaleString()}`, undefined]} />
                                   <Legend />
-                                  <Bar dataKey={curLabel} fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                                  <Bar dataKey={prevLabel} fill="hsl(var(--muted-foreground) / 0.3)" radius={[4, 4, 0, 0]} />
+                                  <Bar dataKey={curLabel} fill="var(--primary)" radius={[4, 4, 0, 0]} />
+                                  <Bar dataKey={prevLabel} fill="color-mix(in oklab, var(--muted-foreground) 30%, transparent)" radius={[4, 4, 0, 0]} />
                                 </BarChart>
                               </ResponsiveContainer>
                             </div>
@@ -999,8 +999,8 @@ const PerformanceDataView = () => {
                                   <YAxis className="text-xs fill-muted-foreground" tick={{ fontSize: 11 }} />
                                   <Tooltip />
                                   <Legend />
-                                  <Bar dataKey={curLabel} fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                                  <Bar dataKey={prevLabel} fill="hsl(var(--muted-foreground) / 0.3)" radius={[4, 4, 0, 0]} />
+                                  <Bar dataKey={curLabel} fill="var(--primary)" radius={[4, 4, 0, 0]} />
+                                  <Bar dataKey={prevLabel} fill="color-mix(in oklab, var(--muted-foreground) 30%, transparent)" radius={[4, 4, 0, 0]} />
                                 </BarChart>
                               </ResponsiveContainer>
                             </div>
@@ -1123,9 +1123,9 @@ const PerformanceDataView = () => {
                                   <YAxis className="text-xs fill-muted-foreground" tick={{ fontSize: 11 }} tickFormatter={(v) => `$${v}`} />
                                   <Tooltip formatter={(value: number) => [`$${Math.round(value).toLocaleString()}`, undefined]} />
                                   <Legend />
-                                  <Bar dataKey={curLbl} fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                                  <Bar dataKey={prevWkLbl} fill="hsl(var(--muted-foreground) / 0.3)" radius={[4, 4, 0, 0]} />
-                                  <Bar dataKey={prevMoLbl} fill="hsl(var(--muted-foreground) / 0.15)" radius={[4, 4, 0, 0]} />
+                                  <Bar dataKey={curLbl} fill="var(--primary)" radius={[4, 4, 0, 0]} />
+                                  <Bar dataKey={prevWkLbl} fill="color-mix(in oklab, var(--muted-foreground) 30%, transparent)" radius={[4, 4, 0, 0]} />
+                                  <Bar dataKey={prevMoLbl} fill="color-mix(in oklab, var(--muted-foreground) 15%, transparent)" radius={[4, 4, 0, 0]} />
                                 </BarChart>
                               </ResponsiveContainer>
                             </div>
@@ -1142,9 +1142,9 @@ const PerformanceDataView = () => {
                                   <YAxis className="text-xs fill-muted-foreground" tick={{ fontSize: 11 }} />
                                   <Tooltip />
                                   <Legend />
-                                  <Bar dataKey={curLbl} fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                                  <Bar dataKey={prevWkLbl} fill="hsl(var(--muted-foreground) / 0.3)" radius={[4, 4, 0, 0]} />
-                                  <Bar dataKey={prevMoLbl} fill="hsl(var(--muted-foreground) / 0.15)" radius={[4, 4, 0, 0]} />
+                                  <Bar dataKey={curLbl} fill="var(--primary)" radius={[4, 4, 0, 0]} />
+                                  <Bar dataKey={prevWkLbl} fill="color-mix(in oklab, var(--muted-foreground) 30%, transparent)" radius={[4, 4, 0, 0]} />
+                                  <Bar dataKey={prevMoLbl} fill="color-mix(in oklab, var(--muted-foreground) 15%, transparent)" radius={[4, 4, 0, 0]} />
                                 </BarChart>
                               </ResponsiveContainer>
                             </div>
@@ -1238,8 +1238,8 @@ const PerformanceDataView = () => {
                   <div className="flex gap-2">
                     <div className="flex flex-col gap-[3px] pt-[18px]">
                       {heatmapGrid.map((row, r) => {
-                        const first = row[0].date;
-                        const last = row[6].date;
+                        const first = row[0]!.date;
+                        const last = row[6]!.date;
                         const sameMonth = first.getMonth() === last.getMonth();
                         const label = sameMonth
                           ? `${format(first, "MMM d", { locale: loc })}–${format(last, "d", { locale: loc })}`
@@ -1281,15 +1281,15 @@ const PerformanceDataView = () => {
                                 title={`${format(cell.date, "EEE d MMM", { locale: loc })}: $${cell.revenue.toFixed(0)}${
                                   hasEvent ? ` · ${cell.events.map((e: any) => e.name).join(", ")}` : ""
                                 }`}
-                                className={`relative flex-1 h-12 rounded-sm border flex flex-col items-start justify-between p-1 ${
+                                className={`relative flex-1 h-12 rounded-xs border flex flex-col items-start justify-between p-1 ${
                                   isToday ? "border-primary border-2" : "border-border/40"
                                 }`}
                                 style={{
                                   backgroundColor: isFuture
                                     ? "transparent"
                                     : cell.revenue === 0
-                                    ? "hsl(var(--muted))"
-                                    : `hsl(var(--primary) / ${0.15 + intensity * 0.85})`,
+                                    ? "var(--muted)"
+                                    : `color-mix(in oklab, var(--primary) ${(0.15 + intensity * 0.85) * 100}%, transparent)`,
                                 }}
                               >
                                 {!isFuture && (
@@ -1315,7 +1315,7 @@ const PerformanceDataView = () => {
                                 {hasEvent && (
                                   <span
                                     className="absolute top-0.5 right-0.5 h-2 w-2 rounded-full ring-1 ring-background"
-                                    style={{ backgroundColor: eventColor ?? "hsl(var(--accent))" }}
+                                    style={{ backgroundColor: eventColor ?? "var(--accent)" }}
                                   />
                                 )}
                               </div>
@@ -1335,8 +1335,8 @@ const PerformanceDataView = () => {
                       {[0.15, 0.4, 0.65, 0.9, 1].map((v) => (
                         <div
                           key={v}
-                          className="h-3 w-3 rounded-sm border border-border/40"
-                          style={{ backgroundColor: `hsl(var(--primary) / ${v})` }}
+                          className="h-3 w-3 rounded-xs border border-border/40"
+                          style={{ backgroundColor: `color-mix(in oklab, var(--primary) ${(v) * 100}%, transparent)` }}
                         />
                       ))}
                       <span>${maxHeatmapRevenue.toFixed(0)}</span>
@@ -1395,7 +1395,7 @@ const PerformanceDataView = () => {
                             className="mx-auto w-8 rounded-t"
                             style={{
                               height: `${Math.max(intensity * 80, 4)}px`,
-                              backgroundColor: `hsl(var(--primary) / ${0.2 + intensity * 0.8})`,
+                              backgroundColor: `color-mix(in oklab, var(--primary) ${(0.2 + intensity * 0.8) * 100}%, transparent)`,
                             }}
                           />
                           <p className="text-xs text-muted-foreground mt-1">{h}h</p>
