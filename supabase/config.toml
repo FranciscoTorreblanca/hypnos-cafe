@@ -1,10 +1,4 @@
 project_id = "bspwykvhgqlathaovgbb"
 
-[functions.mercadopago-payment]
-verify_jwt = false
-
 [functions.save-mp-token]
-verify_jwt = false
-
-[functions.loyalty-signup]
 verify_jwt = false

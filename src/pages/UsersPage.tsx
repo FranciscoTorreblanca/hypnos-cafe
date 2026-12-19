@@ -14,7 +14,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { Plus, Pencil, KeyRound } from "lucide-react";
-import { extractEdgeError } from "@/lib/edgeError";
+import { manageUser } from "@/lib/users.functions";
 
 interface UserProfile {
   id: string;
@@ -90,11 +90,7 @@ const UsersPage = () => {
     if (!form.email || !form.full_name || form.roles.length === 0) return;
     setCreating(true);
     try {
-      const res = await supabase.functions.invoke("create-user", {
-        body: { email: form.email, full_name: form.full_name, roles: form.roles, business_id: currentBusinessId },
-      });
-      const errMsg = await extractEdgeError(res);
-      if (errMsg) throw new Error(errMsg);
+      await manageUser({ data: { email: form.email, full_name: form.full_name, roles: form.roles, business_id: currentBusinessId } });
       toast({ title: t("common.success"), description: t("users.created") });
       setDialogOpen(false);
       setForm({ email: "", full_name: "", roles: [] });
@@ -149,11 +145,7 @@ const UsersPage = () => {
   const handleSendReset = async (u: UserProfile) => {
     if (!confirm(`Send password reset email to ${u.email}?`)) return;
     try {
-      const res = await supabase.functions.invoke("create-user", {
-        body: { action: "reset_password", email: u.email },
-      });
-      const errMsg = await extractEdgeError(res);
-      if (errMsg) throw new Error(errMsg);
+      await manageUser({ data: { action: "reset_password", email: u.email } });
       toast({ title: t("common.success"), description: "Password reset email sent" });
     } catch (error: any) {
       toast({ title: t("common.error"), description: error.message, variant: "destructive" });

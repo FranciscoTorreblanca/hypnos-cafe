@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { triggerPushNotification } from "@/hooks/usePushNotifications";
+import { createPointPayment } from "@/lib/mercadoPago.functions";
 
 export interface Payment {
   id: string;
@@ -42,25 +43,16 @@ async function getMpConfig(businessId: string): Promise<{ enabled: boolean; devi
 }
 
 /** Send payment intent to Mercado Pago Point Mini */
-async function sendToPointMini(deviceId: string, amount: number, orderId: string, businessId: string) {
-  const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
-  const res = await fetch(
-    `https://${projectId}.supabase.co/functions/v1/mercadopago-payment`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        device_id: deviceId,
-        amount,
-        description: `Orden ${orderId.slice(0, 8)}`,
-        external_reference: orderId,
-        business_id: businessId,
-      }),
-    }
-  );
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || "MP error");
-  return data;
+function sendToPointMini(deviceId: string, amount: number, orderId: string, businessId: string) {
+  return createPointPayment({
+    data: {
+      device_id: deviceId,
+      amount,
+      description: `Orden ${orderId.slice(0, 8)}`,
+      external_reference: orderId,
+      business_id: businessId,
+    },
+  });
 }
 
 export const usePayments = (loadHistory = true) => {

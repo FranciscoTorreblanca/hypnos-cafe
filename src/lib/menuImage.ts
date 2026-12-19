@@ -1,4 +1,4 @@
-import { supabase } from "@/integrations/supabase/client";
+import { menuImageLinks } from "@/lib/menuImages.functions";
 
 export const MENU_IMAGES_BUCKET = "menu-images";
 
@@ -18,11 +18,14 @@ export async function signMenuImageUrls(
   if (unique.length === 0) return {};
   const out: Record<string, string> = {};
   for (let start = 0; start < unique.length; start += 100) {
-    const { data, error } = await supabase.functions.invoke("menu-image-links", {
-      body: { paths: unique.slice(start, start + 100), expires_in: Math.max(60, Math.min(3600, expiresIn)) },
-    });
-    if (error || !data?.urls) return {};
-    Object.assign(out, data.urls);
+    try {
+      const { urls } = await menuImageLinks({
+        data: { paths: unique.slice(start, start + 100), expires_in: Math.round(Math.max(60, Math.min(3600, expiresIn))) },
+      });
+      Object.assign(out, urls);
+    } catch {
+      return {};
+    }
   }
   return out;
 }

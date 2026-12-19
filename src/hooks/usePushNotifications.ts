@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { sendPushNotification } from "@/lib/push.functions";
 
 const VAPID_PUBLIC_KEY = "BOzQCrR469uQJhAI46zlEFhIuAlqvay3HiMCjz6SwfJms58mURMuk7ZbVtforAq_a9VvgCG1HN-XcZF4MNnX1F0";
 
@@ -213,15 +214,13 @@ export const usePushNotifications = () => {
 
 /** Fire-and-forget: send a push notification to admins of a business. */
 export async function triggerPushNotification(
-  type: string,
+  type: "order_paid" | "order_cancelled",
   data: Record<string, unknown>,
   businessId: string | null | undefined,
 ) {
   if (!businessId) return;
   try {
-    await supabase.functions.invoke("send-push-notification", {
-      body: { type, data, business_id: businessId },
-    });
+    await sendPushNotification({ data: { type, data, business_id: businessId } });
   } catch (err) {
     console.error("Failed to trigger push notification:", err);
   }

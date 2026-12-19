@@ -1,3 +1,4 @@
+import { loyaltySignup } from "@/lib/loyalty.functions";
 import { useState } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import { supabase } from "@/integrations/supabase/client";
@@ -28,11 +29,9 @@ const LoyaltyPublicPage = () => {
     }
     setLoading(true);
     try {
-      const { data, error } = await supabase.functions.invoke("loyalty-signup", {
-        body: { name: name.trim(), email: email.trim(), phone: phone.trim(), password },
+      const data = await loyaltySignup({
+        data: { name: name.trim(), email: email.trim(), phone: phone.trim(), password },
       });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
 
       // Auto-login after signup
       await supabase.auth.signInWithPassword({ email: email.trim(), password });

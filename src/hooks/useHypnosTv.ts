@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
+import { hypnosTv } from "@/lib/hypnosTv.functions";
 
 export interface TvIntegration {
   business_id: string;
@@ -12,14 +13,10 @@ export interface TvIntegration {
   last_sync_error: string | null;
 }
 
-export async function callHypnosTv(body: Record<string, unknown>) {
-  const { data, error } = await supabase.functions.invoke("hypnos-tv", { body });
-  if (error) {
-    let msg = error.message;
-    try { const ctx = await (error as any).context?.json?.(); if (ctx?.error) msg = typeof ctx.error === "string" ? ctx.error : JSON.stringify(ctx.error); } catch { /* ignore */ }
-    throw new Error(msg);
-  }
-  return data;
+type HypnosTvInput = Parameters<typeof hypnosTv>[0]["data"];
+
+export async function callHypnosTv(body: HypnosTvInput) {
+  return hypnosTv({ data: body });
 }
 
 export function useTvIntegration() {

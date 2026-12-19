@@ -1,3 +1,4 @@
+import { loyaltyAdminAction } from "@/lib/loyalty.functions";
 import { normalizeSearch } from "@/lib/utils";
 import { useState, useMemo } from "react";
 import { useLanguage } from "@/i18n/LanguageContext";
@@ -103,11 +104,9 @@ const LoyaltyAdminPage = () => {
   const handleAdminAction = async (action: string, member: any) => {
     setActionLoading(member.id);
     try {
-      const { data, error } = await supabase.functions.invoke("loyalty-admin-action", {
-        body: { action, member_id: member.id, user_id: member.user_id, email: member.email },
+      const data = await loyaltyAdminAction({
+        data: { action: action as "reset_password" | "toggle_active", member_id: member.id, user_id: member.user_id, email: member.email },
       });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
 
       if (action === "reset_password") {
         toast({ title: t("loyalty.resetPasswordSent") });

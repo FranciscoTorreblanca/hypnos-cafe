@@ -1,10 +1,6 @@
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
+import type { supabaseAdmin } from "@/integrations/supabase/client.server";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
-};
+type Admin = typeof supabaseAdmin;
 
 interface PushPayload {
   title: string;
@@ -107,9 +103,7 @@ async function sendWebPush(
   });
   if (!res.ok) {
     const text = await res.text();
-    const err: any = new Error(`Push ${res.status}: ${text}`);
-    err.statusCode = res.status;
-    throw err;
+    throw Object.assign(new Error(`Push ${res.status}: ${text}`), { statusCode: res.status });
   }
   await res.text();
 }
@@ -119,7 +113,8 @@ function fmtTime(iso?: string) {
   return d.toLocaleTimeString("es-MX", { hour: "2-digit", minute: "2-digit" });
 }
 
-function buildPayload(type: string, data: any): PushPayload {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function buildPayload(type: string, data: any): PushPayload {
   switch (type) {
     case "order_paid": {
       const { amount, tip, payment_method, waiter_name, table_number, order_id, paid_at } = data;
@@ -177,115 +172,63 @@ function buildPayload(type: string, data: any): PushPayload {
   }
 }
 
+export interface PushRequest {
+  type: string;
+  data?: Record<string, unknown> | undefined;
+  business_id: string;
+  target_user_id?: string | null | undefined;
+}
+export interface PushResult { ok: true; sent: number; total: number; cleaned: number; message?: string }
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+const none = (message: string): PushResult => ({ ok: true, sent: 0, total: 0, cleaned: 0, message });
 
-  try {
-    const { type, data, business_id, target_user_id } = await req.json();
-    if (!business_id) {
-      return new Response(JSON.stringify({ error: "business_id required" }), {
-        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+/** Delivers one event to the subscribed devices of a business. Callers must already be verified. */
+export async function deliverPush(admin: Admin, req: PushRequest): Promise<PushResult> {
+  const vapidPub = process.env["VAPID_PUBLIC_KEY"];
+  const vapidPriv = process.env["VAPID_PRIVATE_KEY"];
+  if (!vapidPub || !vapidPriv) throw new Error("Push keys are not configured");
+  const { type, business_id, target_user_id } = req;
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-    const vapidPub = Deno.env.get("VAPID_PUBLIC_KEY")!;
-    const vapidPriv = Deno.env.get("VAPID_PRIVATE_KEY")!;
-    const supabase = createClient(supabaseUrl, serviceRoleKey);
-
-    // Per-business push enabled flag (default ON if no setting exists). Test always sends.
-    if (type !== "test") {
-      const { data: setting } = await supabase
-        .from("restaurant_settings")
-        .select("value")
-        .eq("business_id", business_id)
-        .eq("key", "push_enabled")
-        .maybeSingle();
-      if (setting?.value === "false") {
-        return new Response(JSON.stringify({ ok: true, message: "Push disabled for business" }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-    }
-
-    // Determine recipient user IDs: a specific target, or all admins of the business.
-    let recipientIds: string[];
-    if (target_user_id) {
-      // Verify they belong to the business
-      const { data: m } = await supabase
-        .from("business_members")
-        .select("user_id")
-        .eq("business_id", business_id)
-        .eq("user_id", target_user_id)
-        .maybeSingle();
-      if (!m) {
-        return new Response(JSON.stringify({ ok: true, message: "User is not a member of business" }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-      recipientIds = [target_user_id];
-    } else {
-      const { data: members } = await supabase
-        .from("business_members")
-        .select("user_id")
-        .eq("business_id", business_id)
-        .in("role", ["admin", "business_admin"]);
-      recipientIds = (members ?? []).map((m: any) => m.user_id);
-      if (recipientIds.length === 0) {
-        return new Response(JSON.stringify({ ok: true, message: "No admins for business" }), {
-          headers: { ...corsHeaders, "Content-Type": "application/json" },
-        });
-      }
-    }
-
-    let subsQuery = supabase
-      .from("push_subscriptions")
-      .select("endpoint, p256dh, auth, user_id, enabled_events")
-      .eq("business_id", business_id)
-      .in("user_id", recipientIds);
-
-    // For real (non-test) events, only deliver to subscriptions that opted-in to this event type.
-    if (type !== "test") {
-      subsQuery = subsQuery.contains("enabled_events", [type]);
-    }
-
-    const { data: subs } = await subsQuery;
-
-    if (!subs?.length) {
-      return new Response(JSON.stringify({ ok: true, message: "No subscriptions" }), {
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
-
-    const payload = buildPayload(type, data ?? {});
-
-    const results = await Promise.allSettled(
-      subs.map((s) => sendWebPush(s, payload, vapidPub, vapidPriv)),
-    );
-
-    const invalidEndpoints: string[] = [];
-    results.forEach((r, i) => {
-      if (r.status === "rejected") {
-        console.error(`Push failed sub ${i}:`, (r.reason as any)?.message);
-        const sc = (r.reason as any)?.statusCode;
-        if (sc === 410 || sc === 404) invalidEndpoints.push(subs[i].endpoint);
-      }
-    });
-    if (invalidEndpoints.length) {
-      await supabase.from("push_subscriptions").delete().in("endpoint", invalidEndpoints);
-    }
-
-    const sent = results.filter((r) => r.status === "fulfilled").length;
-    return new Response(JSON.stringify({ ok: true, sent, total: subs.length, cleaned: invalidEndpoints.length }), {
-      headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
-  } catch (error) {
-    console.error("Push error:", error);
-    return new Response(JSON.stringify({ error: (error as Error).message }), {
-      status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" },
-    });
+  // Per-business switch (on unless set to "false"). Tests always send.
+  if (type !== "test") {
+    const { data: setting } = await admin.from("restaurant_settings").select("value")
+      .eq("business_id", business_id).eq("key", "push_enabled").maybeSingle();
+    if (setting?.value === "false") return none("Push disabled for business");
   }
-});
+
+  // Recipients: one specific member, or every admin of the business.
+  let recipientIds: string[];
+  if (target_user_id) {
+    const { data: m } = await admin.from("business_members").select("user_id")
+      .eq("business_id", business_id).eq("user_id", target_user_id).limit(1);
+    if (!m?.length) return none("User is not a member of business");
+    recipientIds = [target_user_id];
+  } else {
+    const { data: members } = await admin.from("business_members").select("user_id")
+      .eq("business_id", business_id).in("role", ["admin", "business_admin"]);
+    recipientIds = [...new Set((members ?? []).map((m) => m.user_id))];
+    if (recipientIds.length === 0) return none("No admins for business");
+  }
+
+  let subsQuery = admin.from("push_subscriptions").select("endpoint, p256dh, auth, user_id, enabled_events")
+    .eq("business_id", business_id).in("user_id", recipientIds);
+  // Real events only reach devices that opted in to that event.
+  if (type !== "test") subsQuery = subsQuery.contains("enabled_events", [type]);
+  const { data: subs } = await subsQuery;
+  if (!subs?.length) return none("No subscriptions");
+
+  const payload = buildPayload(type, req.data ?? {});
+  const results = await Promise.allSettled(subs.map((s) => sendWebPush(s, payload, vapidPub, vapidPriv)));
+
+  const invalidEndpoints: string[] = [];
+  results.forEach((r, i) => {
+    if (r.status !== "rejected") return;
+    const reason = r.reason as { message?: string; statusCode?: number };
+    console.error(`Push failed sub ${i}:`, reason?.message);
+    const endpoint = subs[i]?.endpoint;
+    if (endpoint && (reason?.statusCode === 410 || reason?.statusCode === 404)) invalidEndpoints.push(endpoint);
+  });
+  if (invalidEndpoints.length) await admin.from("push_subscriptions").delete().in("endpoint", invalidEndpoints);
+
+  return { ok: true, sent: results.filter((r) => r.status === "fulfilled").length, total: subs.length, cleaned: invalidEndpoints.length };
+}

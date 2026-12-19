@@ -19,7 +19,10 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Checkbox } from "@/components/ui/checkbox";
 import { useToast } from "@/hooks/use-toast";
 import { ArrowLeft, KeyRound, Trash2, UserPlus, Bell, Pencil } from "lucide-react";
-import { extractEdgeError } from "@/lib/edgeError";
+import { manageUser } from "@/lib/users.functions";
+import { sendPushNotification } from "@/lib/push.functions";
+
+type PushTestType = Parameters<typeof sendPushNotification>[0]["data"]["type"];
 
 interface Business {
   id: string; name: string; slug: string; legal_name: string | null; tax_id: string | null;
@@ -94,18 +97,13 @@ const BusinessDetailPage = () => {
           : testType === "out_of_stock"
           ? { item_name: "Producto de prueba", item_id: "test" }
           : { body: "Notificación de prueba desde Back-office" };
-      const { data: res, error } = await supabase.functions.invoke("send-push-notification", {
-        body: {
-          type: testType,
-          data,
-          business_id: id,
-          target_user_id: testUserId === "all" ? null : testUserId,
-        },
+      if (!id) throw new Error("Missing business");
+      const res = await sendPushNotification({
+        data: { type: testType as PushTestType, data, business_id: id, target_user_id: testUserId === "all" ? null : testUserId },
       });
-      if (error) throw error;
       toast({
         title: "Test sent",
-        description: `Delivered to ${(res as any)?.sent ?? 0} of ${(res as any)?.total ?? 0} subscriptions. ${(res as any)?.message ?? ""}`,
+        description: `Delivered to ${res.sent} of ${res.total} subscriptions. ${res.message ?? ""}`,
       });
     } catch (e: any) {
       toast({ title: "Failed", description: e.message, variant: "destructive" });
@@ -173,11 +171,7 @@ const BusinessDetailPage = () => {
     if (!memberForm.email || !memberForm.full_name || memberForm.roles.length === 0) return;
     setCreatingMember(true);
     try {
-      const res = await supabase.functions.invoke("create-user", {
-        body: { ...memberForm, business_id: id },
-      });
-      const errMsg = await extractEdgeError(res);
-      if (errMsg) throw new Error(errMsg);
+      await manageUser({ data: { ...memberForm, business_id: id } });
       toast({ title: "User invited" });
       setMemberDialog(false);
       setMemberForm({ email: "", full_name: "", roles: ["business_admin"] });
@@ -196,11 +190,7 @@ const BusinessDetailPage = () => {
     if (!editMember) return;
     setSavingRoles(true);
     try {
-      const res = await supabase.functions.invoke("create-user", {
-        body: { action: "update_roles", user_id: editMember.user_id, business_id: id, roles: editRoles },
-      });
-      const errMsg = await extractEdgeError(res);
-      if (errMsg) throw new Error(errMsg);
+      await manageUser({ data: { action: "update_roles", user_id: editMember.user_id, business_id: id, roles: editRoles } });
       toast({ title: "Roles updated" });
       setEditMember(null);
       await fetchAll();
@@ -227,11 +217,7 @@ const BusinessDetailPage = () => {
   const handleSendReset = async (email: string) => {
     if (!confirm(`Send password reset email to ${email}?`)) return;
     try {
-      const res = await supabase.functions.invoke("create-user", {
-        body: { action: "reset_password", email },
-      });
-      const errMsg = await extractEdgeError(res);
-      if (errMsg) throw new Error(errMsg);
+      await manageUser({ data: { action: "reset_password", email } });
       toast({ title: "Success", description: "Password reset email sent" });
     } catch (e: any) {
       toast({ title: "Error", description: e.message, variant: "destructive" });
