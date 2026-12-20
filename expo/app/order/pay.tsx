@@ -63,7 +63,7 @@ export default function PayScreen() {
       closeOrder(number, order.id);
       void tablesStore.refresh();
       success();
-      toast.show({ message: t("paid", { table: label }) });
+      toast.show({ message: wasSub ? t("paidSub") : t("paid", { table: label }) });
       // A sub-check returns to the table's main check; the main check returns to the room.
       if (wasSub) router.dismissTo({ pathname: "/order/[table]", params: { table: String(number) } });
       else router.dismissTo("/");
