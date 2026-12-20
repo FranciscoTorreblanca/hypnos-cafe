@@ -36,3 +36,30 @@ export function applyBusinessBudget<T extends { businessId: string }>(budget: T,
   apply(budget);
   return true;
 }
+
+const two = (n: number) => String(n).padStart(2, "0");
+
+/** The calendar day a date picker shows, as the server stores it. */
+export function isoDay(date: Date): string {
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`;
+}
+
+/** A stored calendar day as a date the picker can show; today when there is none. */
+export function fromIsoDay(day: string | null | undefined, now = new Date()): Date {
+  const [y, m, d] = (day ?? "").split("-").map(Number);
+  if (!y || !m || !d) return new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12);
+  return new Date(y, m - 1, d, 12);
+}
+
+/** The day an expense is filed under: never after today, and left out when it is today. */
+export function paidOnDay(picked: Date, now = new Date()): string | undefined {
+  const day = isoDay(picked);
+  return day < isoDay(now) ? day : undefined;
+}
+
+/** What an adjustment will do to a balance: add, take away, or nothing. */
+export function adjustmentPreview(current: number, targetText: string, target: number): { delta: number; kind: "up" | "down" | "same" } | null {
+  if (targetText.trim() === "") return null;
+  const delta = Math.round((target - current) * 100) / 100;
+  return { delta: Math.abs(delta), kind: delta > 0 ? "up" : delta < 0 ? "down" : "same" };
+}

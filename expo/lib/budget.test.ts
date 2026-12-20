@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { applyBusinessBudget, asSource, barShare, costMoney, coverageShare, signedMoney } from "./budgetRules";
+import { adjustmentPreview, applyBusinessBudget, asSource, barShare, costMoney, coverageShare, fromIsoDay, isoDay, paidOnDay, signedMoney } from "./budgetRules";
 
 test("a bar fills by its share of the largest value, and any spend shows", () => {
   expect(barShare(500, 1000)).toBe(0.5);
@@ -39,4 +39,23 @@ test("a late write or Undo cannot apply another business's balances", () => {
   expect(balance.total).toBe(150);
   expect(applyBusinessBudget({ businessId: "B", total: 0 }, null, (next) => { balance = next; })).toBe(false);
   expect(balance.total).toBe(150);
+});
+
+test("an expense dated before today keeps its day; today or later is paid now", () => {
+  const now = new Date(2026, 11, 20, 14);
+  expect(paidOnDay(new Date(2026, 11, 15, 12), now)).toBe("2026-12-15");
+  expect(paidOnDay(new Date(2026, 11, 20, 9), now)).toBeUndefined();
+  expect(paidOnDay(new Date(2026, 11, 22, 9), now)).toBeUndefined();
+});
+
+test("a calendar day survives the trip through the date picker", () => {
+  expect(isoDay(fromIsoDay("2027-01-31"))).toBe("2027-01-31");
+  expect(isoDay(fromIsoDay(null, new Date(2026, 11, 20, 23, 30)))).toBe("2026-12-20");
+});
+
+test("an adjustment says what it will add or take away", () => {
+  expect(adjustmentPreview(853, "900", 900)).toEqual({ delta: 47, kind: "up" });
+  expect(adjustmentPreview(853, "800.50", 800.5)).toEqual({ delta: 52.5, kind: "down" });
+  expect(adjustmentPreview(853, "853", 853)).toEqual({ delta: 0, kind: "same" });
+  expect(adjustmentPreview(853, "", 0)).toBeNull();
 });

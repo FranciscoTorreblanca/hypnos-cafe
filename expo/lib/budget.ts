@@ -1,11 +1,11 @@
-import { getBudget, type GetBudgetOutput, type ListBudgetExpensesOutput } from "@/lib/api.gen";
+import { getBudget, listBudgetDebts, type GetBudgetOutput, type ListBudgetDebtsOutput, type ListBudgetExpensesOutput } from "@/lib/api.gen";
 
 import { t, type TextKey } from "./i18n";
 import { applyBusinessBudget } from "./budgetRules";
 import { createResource } from "./resource";
 import { currentBusinessId, onSessionReset } from "./session";
 
-export { asSource, barShare, costMoney, coverageShare, signedMoney, type Source } from "./budgetRules";
+export { adjustmentPreview, asSource, barShare, costMoney, coverageShare, fromIsoDay, isoDay, paidOnDay, signedMoney, type Source } from "./budgetRules";
 
 export type Budget = GetBudgetOutput;
 export type FixedExpense = Budget["fixed"][number];
@@ -14,7 +14,21 @@ export type BudgetExpense = ListBudgetExpensesOutput["expenses"][number];
 /** The business's balances and month, shared by the Budget screen and its forms. */
 export const budgetStore = createResource(getBudget);
 
-onSessionReset(() => budgetStore.reset());
+export type Debts = ListBudgetDebtsOutput;
+export type Debt = Debts["pending"][number];
+
+/** What the business owes its suppliers, shared by the Debts screen and its forms. */
+export const debtsStore = createResource(listBudgetDebts);
+
+onSessionReset(() => {
+  budgetStore.reset();
+  debtsStore.reset();
+});
+
+/** Late answers after switching business never put another business's debts on screen. */
+export function applyDebts(debts: Debts): boolean {
+  return applyBusinessBudget(debts, currentBusinessId(), (value) => debtsStore.mutate(() => value));
+}
 
 export function applyBudget(budget: Budget): boolean {
   return applyBusinessBudget(budget, currentBusinessId(), (value) => budgetStore.mutate(() => value));

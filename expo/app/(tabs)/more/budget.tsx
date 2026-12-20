@@ -1,4 +1,5 @@
 import { useFocusEffect, useRouter } from "expo-router";
+import { SymbolView } from "expo-symbols";
 import { useCallback, useState } from "react";
 import { FlatList, Pressable, RefreshControl, View } from "react-native";
 
@@ -16,6 +17,7 @@ import { barShare, budgetStore, costMoney, coverageShare, dueText, frequencyText
 import { pick, t, whenText } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
 import { money } from "@/lib/money";
+import { symbolProps } from "@/lib/symbols";
 import { tabular } from "@/lib/text";
 import { space, useThemeColors } from "@/lib/theme";
 import { cn } from "@/lib/utils";
@@ -107,9 +109,14 @@ function Summary({ budget }: { budget: Budget }) {
 
       <View className="pt-group">
         <NavRow icon="list.bullet" label={t("expenses")} onPress={() => router.push("/more/budget-expenses")} />
+        <NavRow icon="doc.text" label={t("debts")} onPress={() => router.push("/more/budget-debts")} />
+        <NavRow icon="slider.horizontal.3" label={t("adjustBalance")} onPress={() => router.push("/budget-adjust")} />
       </View>
 
-      {budget.fixed.length > 0 ? <SectionTitle>{t("fixedExpenses")}</SectionTitle> : null}
+      <SectionTitle>{t("fixedExpenses")}</SectionTitle>
+      <View className="px-margin pb-stack">
+        <ActionButton label={t("newFixed")} variant="quiet" onPress={() => router.push("/budget-fixed")} />
+      </View>
     </View>
   );
 }
@@ -170,24 +177,34 @@ export default function BudgetScreen() {
         const late = !fixed.paid && fixed.tone === "overdue";
         const cycle = frequencyText(fixed.frequency);
         return (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={[fixed.name, cycle, due, money(fixed.amount)].filter(Boolean).join(", ")}
-            accessibilityHint={t("payFixed")}
-            onPress={() => router.push({ pathname: "/budget-expense", params: { fixed: fixed.id } })}
-            className="min-h-[64px] flex-row items-center gap-item px-margin py-item active:bg-secondary"
-          >
-            <View className="flex-1 gap-inline">
-              <Text className="text-[17px] leading-[22px]">{fixed.name}</Text>
-              <Text className={cn("text-[15px] leading-[20px]", late ? "font-semibold text-destructive" : "text-muted-foreground")}>{due}</Text>
-            </View>
-            <View className="items-end gap-inline">
-              <Text className="text-[17px] font-semibold leading-[22px]" style={tabular}>
-                {money(fixed.amount)}
-              </Text>
-              {cycle ? <Text className="text-[15px] leading-[20px] text-muted-foreground">{cycle}</Text> : null}
-            </View>
-          </Pressable>
+          <View className="flex-row items-center">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={[fixed.name, cycle, due, money(fixed.amount)].filter(Boolean).join(", ")}
+              accessibilityHint={t("payFixed")}
+              onPress={() => router.push({ pathname: "/budget-expense", params: { fixed: fixed.id } })}
+              className="min-h-[64px] flex-1 flex-row items-center gap-item py-item pl-margin active:bg-secondary"
+            >
+              <View className="flex-1 gap-inline">
+                <Text className="text-[17px] leading-[22px]">{fixed.name}</Text>
+                <Text className={cn("text-[15px] leading-[20px]", late ? "font-semibold text-destructive" : "text-muted-foreground")}>{due}</Text>
+              </View>
+              <View className="items-end gap-inline">
+                <Text className="text-[17px] font-semibold leading-[22px]" style={tabular}>
+                  {money(fixed.amount)}
+                </Text>
+                {cycle ? <Text className="text-[15px] leading-[20px] text-muted-foreground">{cycle}</Text> : null}
+              </View>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t("editNamed", { name: fixed.name })}
+              onPress={() => router.push({ pathname: "/budget-fixed", params: { id: fixed.id } })}
+              className="min-h-[64px] min-w-[56px] items-center justify-center pr-inline active:bg-secondary"
+            >
+              <SymbolView {...symbolProps("pencil")} size={20} tintColor={c.mutedForeground} />
+            </Pressable>
+          </View>
         );
       }}
     />

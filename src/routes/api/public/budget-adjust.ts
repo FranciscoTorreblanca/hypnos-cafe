@@ -20,7 +20,8 @@ export const Route = createFileRoute("/api/public/budget-adjust")({
         output: BudgetSchema,
         handler: async ({ input, supabase, userId }) => {
           const { loadCaller } = await import("@/lib/mobileApi.server");
-          const { adjustBalance, loadBudget } = await import("@/lib/mobileBudgetMore.server");
+          const { loadBudget } = await import("@/lib/mobileBudget.server");
+          const { adjustBalance } = await import("@/lib/mobileBudgetMore.server");
           const caller = await loadCaller(supabase, userId);
           await adjustBalance(supabase, caller, input);
           return loadBudget(supabase, caller);

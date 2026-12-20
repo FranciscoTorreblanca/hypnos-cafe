@@ -52,6 +52,10 @@ export function AppStack() {
         <Stack.Screen name="till-close" options={{ title: t("closeTill") }} />
         <Stack.Screen name="budget-expense" options={{ title: t("addExpense") }} />
         <Stack.Screen name="budget-transfer" options={{ title: t("transferTitle") }} />
+        <Stack.Screen name="budget-adjust" options={{ title: t("adjustBalance") }} />
+        <Stack.Screen name="budget-fixed" options={{ title: t("newFixed") }} />
+        <Stack.Screen name="budget-debt" options={{ title: t("newDebt") }} />
+        <Stack.Screen name="budget-debt-pay" options={{ title: t("payDebt") }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />

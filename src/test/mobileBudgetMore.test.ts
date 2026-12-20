@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { adjustmentDelta, debtPayment, debtSettled, debtStatus, debtTotals, expensePaidAt } from "@/lib/mobileBudget";
+import { adjustmentDelta, debtSettled, debtStatus, debtTotals, expensePaidAt } from "@/lib/mobileBudget";
 
 describe("phone budget: expenses with an earlier date", () => {
   const now = new Date("2026-12-20T20:00:00.000Z");
@@ -49,15 +49,6 @@ describe("phone budget: supplier debts", () => {
         { outstanding: 250.5, tone: "pending" },
       ]),
     ).toEqual({ total: 1850.5, overdue: 600 });
-  });
-
-  it("a partial payment leaves the rest owed, and paying it all settles the debt", () => {
-    expect(debtPayment(1000, 400, 250)).toEqual({ applied: 250, paid: 650, settled: false });
-    expect(debtPayment(1000, 650, 350)).toEqual({ applied: 350, paid: 1000, settled: true });
-  });
-
-  it("a payment never covers more than what is owed", () => {
-    expect(debtPayment(1000, 400, 5000)).toEqual({ applied: 600, paid: 1000, settled: true });
   });
 
   it("editing the amount settles the debt only when what was paid covers it", () => {

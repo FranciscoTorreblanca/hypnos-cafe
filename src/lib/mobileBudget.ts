@@ -157,13 +157,6 @@ export function debtTotals(debts: { outstanding: number; tone: string }[]) {
   return { total: round2(total), overdue: round2(overdue) };
 }
 
-/** A payment never covers more than what is still owed. */
-export function debtPayment(amount: number, paid: number, pay: number) {
-  const applied = round2(Math.min(Math.max(0, pay), Math.max(0, amount - paid)));
-  const nextPaid = round2(paid + applied);
-  return { applied, paid: nextPaid, settled: nextPaid >= amount - 0.001 };
-}
-
 /** A debt whose amount is edited is settled exactly when what was paid already covers it. */
 export function debtSettled(amount: number, paid: number): boolean {
   return amount > 0 && paid >= amount - 0.001;

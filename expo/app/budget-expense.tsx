@@ -6,11 +6,12 @@ import { ActionButton } from "@/components/app/ActionButton";
 import { BottomBar } from "@/components/app/BottomBar";
 import { Chip } from "@/components/app/Chip";
 import { Field } from "@/components/app/Field";
+import { DateField } from "@/components/native/DateField";
 import { SegmentedControl } from "@/components/native/SegmentedControl";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { addBudgetExpense, deleteBudgetExpense } from "@/lib/api.gen";
-import { applyBudget, asSource, budgetStore, type Source } from "@/lib/budget";
+import { applyBudget, asSource, budgetStore, fromIsoDay, paidOnDay, type Source } from "@/lib/budget";
 import { errorText } from "@/lib/errors";
 import { success } from "@/lib/haptics";
 import { pick, t } from "@/lib/i18n";
@@ -33,6 +34,7 @@ export default function BudgetExpenseScreen() {
   const [source, setSource] = useState<Source>(fixed ? asSource(fixed.source) : "card");
   const [categoryId, setCategoryId] = useState<string | null>(fixed?.categoryId ?? null);
   const [note, setNote] = useState(fixed?.name ?? "");
+  const [paidDay, setPaidDay] = useState(() => fromIsoDay(null));
   const [busy, setBusy] = useState(false);
   // One id for this expense, so a retry after a lost answer never records it twice.
   const expenseId = useRef(uuid());
@@ -59,7 +61,8 @@ export default function BudgetExpenseScreen() {
     setBusy(true);
     const id = expenseId.current;
     try {
-      const budget = await addBudgetExpense({ id, categoryId: chosen, amount, source, note: note.trim(), ...(fixed ? { fixedId: fixed.id } : {}) });
+      const paidOn = paidOnDay(paidDay);
+      const budget = await addBudgetExpense({ id, categoryId: chosen, amount, source, note: note.trim(), ...(fixed ? { fixedId: fixed.id } : {}), ...(paidOn ? { paidOn } : {}) });
       if (!applyBudget(budget)) return;
       success();
       // A payment of a fixed expense also moves its due date, so it is taken back in the web app.
@@ -104,6 +107,8 @@ export default function BudgetExpenseScreen() {
               </View>
             </View>
           ) : null}
+          {/* An expense is never dated after today: a later day reads as today. */}
+          <DateField label={t("expenseDate")} value={paidDay} onChange={(day) => setPaidDay(day.getTime() > Date.now() ? fromIsoDay(null) : day)} />
           <Field label={t("expenseNote")} value={note} onChangeText={setNote} maxLength={200} placeholder={t("expenseNotePlaceholder")} />
         </ScrollView>
         <BottomBar>
