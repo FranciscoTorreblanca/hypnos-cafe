@@ -1,9 +1,11 @@
+import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 
 import { ActionButton } from "@/components/app/ActionButton";
+import { NavRow } from "@/components/app/NavRow";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { errorText } from "@/lib/errors";
@@ -18,6 +20,7 @@ export default function AccountScreen() {
   const clearance = useTabBarClearance();
   const c = useThemeColors();
   const toast = useToast();
+  const router = useRouter();
   const [switching, setSwitching] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
   if (state.status !== "ready") return null;
@@ -47,6 +50,20 @@ export default function AccountScreen() {
         </Text>
         {session.fullName ? <Text className="text-[17px] leading-[22px] text-muted-foreground">{session.email}</Text> : null}
       </View>
+
+      {session.isStaff && session.currentBusinessId ? (
+        <View className="mt-group">
+          {session.isAdmin ? (
+            <>
+              <NavRow icon="chart.bar" label={t("panel")} onPress={() => router.push("/more/dashboard")} />
+              <View className="ml-margin h-hairline bg-border" />
+              <NavRow icon="arrow.counterclockwise" label={t("history")} onPress={() => router.push("/more/history")} />
+              <View className="ml-margin h-hairline bg-border" />
+            </>
+          ) : null}
+          <NavRow icon="calendar" label={t("schedule")} onPress={() => router.push("/more/schedule")} />
+        </View>
+      ) : null}
 
       {session.businesses.length > 1 ? (
         <View className="mt-group" accessibilityRole="radiogroup" accessibilityLabel={t("business")}>

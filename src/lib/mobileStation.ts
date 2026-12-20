@@ -51,3 +51,28 @@ export function clampDiscount(percent: number): number {
   if (!Number.isFinite(percent)) return 0;
   return Math.min(100, Math.max(0, Math.round(percent * 100) / 100));
 }
+
+/** A fixed general discount never takes more than what is left after the percentage. */
+export function clampDiscountAmount(amount: number, subtotal: number, percent: number): number {
+  if (!Number.isFinite(amount) || amount <= 0) return 0;
+  const left = Math.max(0, subtotal * (1 - clampDiscount(percent) / 100));
+  return Math.round(Math.min(amount, left) * 100) / 100;
+}
+
+/** Bills and coins counted at closing: only known face values with a whole, positive count. */
+export const DENOMINATIONS = [1000, 500, 200, 100, 50, 20, 10, 5, 2, 1] as const;
+
+export function cleanDenominations(counts: Record<string, number> | undefined): Record<string, number> | null {
+  const kept: Record<string, number> = {};
+  for (const face of DENOMINATIONS) {
+    const count = counts?.[String(face)];
+    if (typeof count === "number" && Number.isInteger(count) && count > 0) kept[String(face)] = count;
+  }
+  return Object.keys(kept).length > 0 ? kept : null;
+}
+
+export function denominationTotal(counts: Record<string, number> | null | undefined): number {
+  let total = 0;
+  for (const [face, count] of Object.entries(counts ?? {})) total += Number(face) * count;
+  return Math.round(total * 100) / 100;
+}

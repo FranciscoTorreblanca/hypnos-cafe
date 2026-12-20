@@ -28,3 +28,4 @@
 - The iOS/Android app lives in `expo/` and reaches data only through zod-declared operations under `src/routes/api/public/` via the generated `expo/lib/api.gen.ts`; installed builds depend on those schemas, so change them additively.
 - Phone kitchen and till rules are pure functions in `src/lib/mobileStation.ts` with unit tests; the till operations reuse the existing till database functions so phone and web share one balance.
 - Phone order, payment and table rules are pure functions in `src/lib/mobileOrders.ts` with unit tests; the `/api/public` operations compute prices and permissions on the server and take client-chosen ids so a retried request repeats nothing.
+- Phone report rules (sales panel, order history paging) are pure functions in `src/lib/mobileReports.ts`; totals come from the business-scoped database aggregates, and schedule rules shared with the web live in `src/lib/scheduleRules.ts`.

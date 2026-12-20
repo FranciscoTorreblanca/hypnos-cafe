@@ -169,6 +169,55 @@ const es = {
   resetFailed: "No se pudo enviar. Revisa tu internet e inténtalo de nuevo.",
   emailMissing: "Escribe tu correo.",
   today: "Hoy",
+  panel: "Panel",
+  history: "Historial",
+  schedule: "Horario",
+  pastCuts: "Cortes anteriores",
+  yesterday: "Ayer",
+  last7: "7 días",
+  last30: "30 días",
+  thisMonth: "Este mes",
+  period: "Periodo",
+  sales: "Ventas",
+  netRevenue: "Ingreso neto",
+  netHint: "Después de comisiones e impuestos",
+  tickets: "Cobros",
+  avgTicket: "Cobro promedio",
+  ordersCount: "Órdenes pagadas",
+  itemsSold: "Productos vendidos",
+  byMethod: "Por forma de pago",
+  topProducts: "Más vendidos",
+  noSales: "Sin ventas en este periodo.",
+  units: "{n} uds",
+  chargesCount: "{n} cobros",
+  chargeOne: "1 cobro",
+  noOrders: "No hay órdenes en este periodo.",
+  hs_paid: "Pagada",
+  hs_cancelled: "Cancelada",
+  hs_open: "Abierta",
+  loadMore: "Cargar más",
+  waiter: "Atendió",
+  cancelReason: "Motivo de cancelación",
+  payments: "Pagos",
+  order: "Orden",
+  subAccountOne: "Subcuenta",
+  productsTitle: "Productos",
+  noCuts: "Aún no hay cortes cerrados.",
+  closedBy: "Cerró {name}",
+  cutOf: "Corte del {date}",
+  countBills: "Contar billetes y monedas",
+  typeTotal: "Escribir el total",
+  howToCount: "Forma de contar",
+  closedDay: "Cerrado",
+  openHours: "Abierto de {open} a {close}",
+  noShifts: "Sin turnos",
+  you: "Tú",
+  opensDay: "abre",
+  closesDay: "cierra",
+  oneOff: "cambio de ese día",
+  notLinked: "Tu cuenta no está ligada a un empleado del horario. Pide a un administrador que te agregue para ver tus turnos.",
+  amountOff: "Monto fijo a descontar",
+  amountOffHint: "Se resta después del porcentaje.",
 };
 
 const en: typeof es = {
@@ -341,6 +390,55 @@ const en: typeof es = {
   resetFailed: "Could not send. Check your connection and try again.",
   emailMissing: "Enter your email.",
   today: "Today",
+  panel: "Dashboard",
+  history: "History",
+  schedule: "Schedule",
+  pastCuts: "Past shifts",
+  yesterday: "Yesterday",
+  last7: "7 days",
+  last30: "30 days",
+  thisMonth: "This month",
+  period: "Period",
+  sales: "Sales",
+  netRevenue: "Net revenue",
+  netHint: "After fees and taxes",
+  tickets: "Charges",
+  avgTicket: "Average charge",
+  ordersCount: "Paid orders",
+  itemsSold: "Products sold",
+  byMethod: "By payment method",
+  topProducts: "Best sellers",
+  noSales: "No sales in this period.",
+  units: "{n} units",
+  chargesCount: "{n} charges",
+  chargeOne: "1 charge",
+  noOrders: "No orders in this period.",
+  hs_paid: "Paid",
+  hs_cancelled: "Cancelled",
+  hs_open: "Open",
+  loadMore: "Load more",
+  waiter: "Served by",
+  cancelReason: "Cancellation reason",
+  payments: "Payments",
+  order: "Order",
+  subAccountOne: "Sub-check",
+  productsTitle: "Products",
+  noCuts: "No closed shifts yet.",
+  closedBy: "Closed by {name}",
+  cutOf: "Shift of {date}",
+  countBills: "Count bills and coins",
+  typeTotal: "Type the total",
+  howToCount: "How to count",
+  closedDay: "Closed",
+  openHours: "Open {open} to {close}",
+  noShifts: "No shifts",
+  you: "You",
+  opensDay: "opens",
+  closesDay: "closes",
+  oneOff: "change for that day",
+  notLinked: "Your account is not tied to a schedule employee. Ask an administrator to add you to see your shifts.",
+  amountOff: "Fixed amount off",
+  amountOffHint: "Taken off after the percentage.",
 };
 
 function deviceLanguage(): "es" | "en" {
@@ -367,6 +465,10 @@ export function pick(name: string, nameEn: string | null | undefined): string {
   return language === "en" ? nameEn || name : name;
 }
 
+export function countCharges(n: number): string {
+  return n === 1 ? t("chargeOne") : t("chargesCount", { n });
+}
+
 export function countProducts(n: number): string {
   return n === 1 ? t("product") : t("products", { n });
 }
@@ -383,4 +485,12 @@ export function whenText(iso: string): string {
   if (date.toDateString() === new Date().toDateString()) return time;
   const day = date.toLocaleDateString(language === "en" ? "en-US" : "es-MX", { day: "numeric", month: "short" });
   return `${day}, ${time}`;
+}
+
+const locale = language === "en" ? "en-US" : "es-MX";
+
+/** A calendar day as staff say it: "lunes 21 dic". Takes a YYYY-MM-DD date in the phone's own calendar. */
+export function dayText(isoDate: string): string {
+  const [y = 1970, m = 1, d = 1] = isoDate.split("-").map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "short" });
 }

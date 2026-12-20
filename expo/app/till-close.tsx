@@ -4,7 +4,9 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 
 import { ActionButton } from "@/components/app/ActionButton";
 import { BottomBar } from "@/components/app/BottomBar";
+import { Chip } from "@/components/app/Chip";
 import { Field } from "@/components/app/Field";
+import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { closeTill } from "@/lib/api.gen";
@@ -14,6 +16,7 @@ import { t } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
 import { money, parseAmount } from "@/lib/money";
 import { keyboardScrollProps } from "@/lib/motion";
+import { countedTotal, DENOMINATIONS } from "@/lib/periods";
 import { tillStore } from "@/lib/station";
 import { tabular } from "@/lib/text";
 import { space } from "@/lib/theme";
@@ -25,13 +28,20 @@ export default function TillCloseScreen() {
   const { data } = tillStore.use();
   const [countedText, setCountedText] = useState("");
   const [notes, setNotes] = useState("");
+  const [byFace, setByFace] = useState(false);
+  const [faces, setFaces] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const session = data?.session ?? null;
 
   if (!session) return <View className="flex-1 bg-background" />;
 
-  const typed = countedText.trim().length > 0;
-  const counted = parseAmount(countedText);
+  const counts: Record<string, number> = {};
+  for (const [face, text] of Object.entries(faces)) {
+    const count = Number.parseInt(text, 10);
+    if (Number.isFinite(count) && count > 0) counts[face] = count;
+  }
+  const typed = byFace ? Object.keys(counts).length > 0 : countedText.trim().length > 0;
+  const counted = byFace ? countedTotal(counts) : parseAmount(countedText);
   const difference = Math.round((counted - session.expectedCash) * 100) / 100;
   const verdict = difference === 0 ? t("balanced") : difference > 0 ? t("over") : t("missing");
 
@@ -39,7 +49,7 @@ export default function TillCloseScreen() {
     if (!session || busy || !typed) return;
     setBusy(true);
     try {
-      const result = await closeTill({ sessionId: session.id, counted, ...(notes.trim() ? { notes: notes.trim() } : {}) });
+      const result = await closeTill({ sessionId: session.id, counted, ...(notes.trim() ? { notes: notes.trim() } : {}), ...(byFace ? { denominations: counts } : {}) });
       success();
       toast.show({ message: t("tillClosedToast", { diff: money(result.difference) }) });
       void tillStore.refresh();
@@ -66,14 +76,44 @@ export default function TillCloseScreen() {
               {money(session.expectedCash)}
             </Text>
           </View>
-          <Field
-            label={t("counted")}
-            hint={t("countedHint")}
-            value={countedText}
-            onChangeText={setCountedText}
-            keyboardType="decimal-pad"
-            placeholder="$0"
-          />
+          <View accessibilityRole="radiogroup" accessibilityLabel={t("howToCount")} className="flex-row flex-wrap gap-stack">
+            <Chip label={t("typeTotal")} selected={!byFace} onPress={() => setByFace(false)} />
+            <Chip label={t("countBills")} selected={byFace} onPress={() => setByFace(true)} />
+          </View>
+          {byFace ? (
+            <View className="gap-stack">
+              {DENOMINATIONS.map((face) => (
+                <View key={face} className="min-h-[52px] flex-row items-center gap-item">
+                  <Text className="flex-1 text-[17px] leading-[22px]" style={tabular}>
+                    {money(face)}
+                  </Text>
+                  <Input
+                    accessibilityLabel={`${t("counted")} ${money(face)}`}
+                    value={faces[String(face)] ?? ""}
+                    onChangeText={(text) => setFaces((f) => ({ ...f, [String(face)]: text.replace(/[^0-9]/g, "").slice(0, 5) }))}
+                    keyboardType="number-pad"
+                    placeholder="0"
+                    className="min-h-[48px] w-[96px] text-right text-[17px]"
+                  />
+                </View>
+              ))}
+              <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`${t("counted")} ${money(counted)}`} className="flex-row items-baseline justify-between pt-stack">
+                <Text className="text-[17px] font-semibold leading-[22px]">{t("counted")}</Text>
+                <Text className="text-[22px] font-semibold leading-[28px]" style={tabular}>
+                  {money(counted)}
+                </Text>
+              </View>
+            </View>
+          ) : (
+            <Field
+              label={t("counted")}
+              hint={t("countedHint")}
+              value={countedText}
+              onChangeText={setCountedText}
+              keyboardType="decimal-pad"
+              placeholder="$0"
+            />
+          )}
           {typed ? (
             <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`${verdict} ${difference === 0 ? "" : money(Math.abs(difference))}`} className="flex-row items-baseline justify-between">
               <Text className="text-[17px] leading-[22px] text-muted-foreground">{verdict}</Text>

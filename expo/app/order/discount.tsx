@@ -28,20 +28,24 @@ export default function DiscountScreen() {
   const order = findOrder(findTable(data, Number(params.table)), params.orderId);
   const [percent, setPercent] = useState<number | null>(order ? (OPTIONS.includes(order.generalDiscountPct) ? order.generalDiscountPct : null) : 0);
   const [custom, setCustom] = useState(order && !OPTIONS.includes(order.generalDiscountPct) ? String(order.generalDiscountPct) : "");
+  const [amountText, setAmountText] = useState(order && order.generalDiscountAmount > 0 ? String(order.generalDiscountAmount) : "");
   const [busy, setBusy] = useState(false);
 
   if (!order) return <View className="flex-1 bg-background" />;
 
   const chosen = Math.min(100, percent ?? parseAmount(custom));
-  const total = Math.max(0, Math.round((order.subtotal * (1 - chosen / 100) - order.generalDiscountAmount) * 100) / 100);
+  // The fixed part comes off after the percentage and never takes more than what is left.
+  const afterPercent = order.subtotal * (1 - chosen / 100);
+  const amount = Math.min(parseAmount(amountText), Math.round(afterPercent * 100) / 100);
+  const total = Math.max(0, Math.round((afterPercent - amount) * 100) / 100);
 
   async function submit() {
     if (!order || busy) return;
     setBusy(true);
     try {
-      const result = await setOrderDiscount({ orderId: order.id, percent: chosen });
+      const result = await setOrderDiscount({ orderId: order.id, percent: chosen, amount });
       putOrder(result.order);
-      toast.show({ message: chosen > 0 ? t("discountApplied") : t("discountRemoved") });
+      toast.show({ message: chosen > 0 || amount > 0 ? t("discountApplied") : t("discountRemoved") });
       router.back();
     } catch (error) {
       setBusy(false);
@@ -88,6 +92,7 @@ export default function DiscountScreen() {
             keyboardType="decimal-pad"
             placeholder="%"
           />
+          <Field label={t("amountOff")} hint={t("amountOffHint")} value={amountText} onChangeText={setAmountText} keyboardType="decimal-pad" placeholder="$0" />
         </ScrollView>
         <BottomBar>
           <View style={readable}>

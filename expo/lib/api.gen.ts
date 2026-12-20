@@ -125,6 +125,9 @@ export interface CloseTillInput {
   sessionId: string;
   counted: number;
   notes?: string;
+  denominations?: {
+    [k: string]: number | undefined;
+  };
 }
 export interface CloseTillOutput {
   sessionId: string;
@@ -182,6 +185,64 @@ export interface GetMenuOutput {
 }
 export function getMenu(): Promise<GetMenuOutput> {
   return api.get<GetMenuOutput>(`/api/public/menu`);
+}
+
+export interface GetSalesSummaryInput {
+  start: string;
+  end: string;
+}
+export interface GetSalesSummaryOutput {
+  grossSales: number;
+  netRevenue: number;
+  tips: number;
+  payments: number;
+  orders: number;
+  itemsSold: number;
+  averageTicket: number;
+  methods: {
+    method: string;
+    count: number;
+    gross: number;
+    net: number;
+  }[];
+  topItems: {
+    id: string;
+    name: string;
+    nameEn: string;
+    quantity: number;
+    revenue: number;
+  }[];
+}
+export function getSalesSummary(input: GetSalesSummaryInput): Promise<GetSalesSummaryOutput> {
+  return api.get<GetSalesSummaryOutput>(`/api/public/summary` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetScheduleInput {
+  from: string;
+  days?: number;
+}
+export interface GetScheduleOutput {
+  linked: boolean;
+  days: {
+    date: string;
+    closed: boolean;
+    open: string;
+    close: string;
+    shifts: {
+      id: string;
+      name: string;
+      mine: boolean;
+      start: string;
+      end: string;
+      notes: string;
+      opens: boolean;
+      closes: boolean;
+      exception: boolean;
+    }[];
+  }[];
+}
+export function getSchedule(input: GetScheduleInput): Promise<GetScheduleOutput> {
+  return api.get<GetScheduleOutput>(`/api/public/schedule` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetSessionOutput {
@@ -269,6 +330,49 @@ export function listKitchenItems(): Promise<ListKitchenItemsOutput> {
   return api.get<ListKitchenItemsOutput>(`/api/public/kitchen`);
 }
 
+export interface ListOrderHistoryInput {
+  from: string;
+  to: string;
+  offset?: number;
+}
+export interface ListOrderHistoryOutput {
+  orders: {
+    id: string;
+    tableNumber: number;
+    tableLabel: string;
+    status: string;
+    isDelivery: boolean;
+    isSubOrder: boolean;
+    subtotal: number;
+    discount: number;
+    total: number;
+    paid: number;
+    tip: number;
+    createdAt: string;
+    waiter: string;
+    cancelReason: string;
+    items: {
+      id: string;
+      name: string;
+      nameEn: string;
+      quantity: number;
+      lineTotal: number;
+      notes: string;
+    }[];
+    payments: {
+      id: string;
+      method: string;
+      amount: number;
+      tip: number;
+      createdAt: string;
+    }[];
+  }[];
+  nextOffset: number | null;
+}
+export function listOrderHistory(input: ListOrderHistoryInput): Promise<ListOrderHistoryOutput> {
+  return api.get<ListOrderHistoryOutput>(`/api/public/order-history` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface ListTablesOutput {
   tables: {
     number: number;
@@ -345,6 +449,32 @@ export interface ListTablesOutput {
 }
 export function listTables(): Promise<ListTablesOutput> {
   return api.get<ListTablesOutput>(`/api/public/tables`);
+}
+
+export interface ListTillSessionsOutput {
+  sessions: {
+    id: string;
+    openedAt: string;
+    closedAt: string;
+    openingFloat: number;
+    cashSales: number;
+    cashIn: number;
+    cashOut: number;
+    expected: number;
+    counted: number;
+    difference: number;
+    notes: string;
+    closedBy: string;
+    methods: {
+      method: string;
+      count: number;
+      amount: number;
+      tip: number;
+    }[];
+  }[];
+}
+export function listTillSessions(): Promise<ListTillSessionsOutput> {
+  return api.get<ListTillSessionsOutput>(`/api/public/till-sessions`);
 }
 
 export interface OpenTillInput {
@@ -516,6 +646,7 @@ export function setKitchenItemStatus(input: SetKitchenItemStatusInput): Promise<
 export interface SetOrderDiscountInput {
   orderId: string;
   percent: number;
+  amount?: number;
 }
 export interface SetOrderDiscountOutput {
   order: {

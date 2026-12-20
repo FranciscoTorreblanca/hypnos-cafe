@@ -523,6 +523,17 @@
           "notes": {
             "type": "string",
             "maxLength": 300
+          },
+          "denominations": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string"
+            },
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            }
           }
         },
         "required": [
@@ -751,6 +762,245 @@
         "required": [
           "categories",
           "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getSalesSummary",
+      "method": "GET",
+      "path": "/api/public/summary",
+      "file": "src/routes/api/public/summary.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+          },
+          "end": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "grossSales": {
+            "type": "number"
+          },
+          "netRevenue": {
+            "type": "number"
+          },
+          "tips": {
+            "type": "number"
+          },
+          "payments": {
+            "type": "number"
+          },
+          "orders": {
+            "type": "number"
+          },
+          "itemsSold": {
+            "type": "number"
+          },
+          "averageTicket": {
+            "type": "number"
+          },
+          "methods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "method": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                },
+                "gross": {
+                  "type": "number"
+                },
+                "net": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "method",
+                "count",
+                "gross",
+                "net"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "topItems": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "nameEn": {
+                  "type": "string"
+                },
+                "quantity": {
+                  "type": "number"
+                },
+                "revenue": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "nameEn",
+                "quantity",
+                "revenue"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "grossSales",
+          "netRevenue",
+          "tips",
+          "payments",
+          "orders",
+          "itemsSold",
+          "averageTicket",
+          "methods",
+          "topItems"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getSchedule",
+      "method": "GET",
+      "path": "/api/public/schedule",
+      "file": "src/routes/api/public/schedule.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 14
+          }
+        },
+        "required": [
+          "from"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "linked": {
+            "type": "boolean"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "closed": {
+                  "type": "boolean"
+                },
+                "open": {
+                  "type": "string"
+                },
+                "close": {
+                  "type": "string"
+                },
+                "shifts": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "mine": {
+                        "type": "boolean"
+                      },
+                      "start": {
+                        "type": "string"
+                      },
+                      "end": {
+                        "type": "string"
+                      },
+                      "notes": {
+                        "type": "string"
+                      },
+                      "opens": {
+                        "type": "boolean"
+                      },
+                      "closes": {
+                        "type": "boolean"
+                      },
+                      "exception": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "mine",
+                      "start",
+                      "end",
+                      "notes",
+                      "opens",
+                      "closes",
+                      "exception"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "date",
+                "closed",
+                "open",
+                "close",
+                "shifts"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "linked",
+          "days"
         ],
         "additionalProperties": false
       }
@@ -1112,6 +1362,194 @@
         "required": [
           "items",
           "now"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listOrderHistory",
+      "method": "GET",
+      "path": "/api/public/order-history",
+      "file": "src/routes/api/public/order-history.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-]\\d{2}:\\d{2})))$"
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "orders": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "tableNumber": {
+                  "type": "number"
+                },
+                "tableLabel": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string"
+                },
+                "isDelivery": {
+                  "type": "boolean"
+                },
+                "isSubOrder": {
+                  "type": "boolean"
+                },
+                "subtotal": {
+                  "type": "number"
+                },
+                "discount": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "paid": {
+                  "type": "number"
+                },
+                "tip": {
+                  "type": "number"
+                },
+                "createdAt": {
+                  "type": "string"
+                },
+                "waiter": {
+                  "type": "string"
+                },
+                "cancelReason": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "nameEn": {
+                        "type": "string"
+                      },
+                      "quantity": {
+                        "type": "number"
+                      },
+                      "lineTotal": {
+                        "type": "number"
+                      },
+                      "notes": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "nameEn",
+                      "quantity",
+                      "lineTotal",
+                      "notes"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "payments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "method": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "tip": {
+                        "type": "number"
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "method",
+                      "amount",
+                      "tip",
+                      "createdAt"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "tableNumber",
+                "tableLabel",
+                "status",
+                "isDelivery",
+                "isSubOrder",
+                "subtotal",
+                "discount",
+                "total",
+                "paid",
+                "tip",
+                "createdAt",
+                "waiter",
+                "cancelReason",
+                "items",
+                "payments"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "nextOffset": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "orders",
+          "nextOffset"
         ],
         "additionalProperties": false
       }
@@ -1497,6 +1935,111 @@
         },
         "required": [
           "tables"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listTillSessions",
+      "method": "GET",
+      "path": "/api/public/till-sessions",
+      "file": "src/routes/api/public/till-sessions.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "sessions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "openedAt": {
+                  "type": "string"
+                },
+                "closedAt": {
+                  "type": "string"
+                },
+                "openingFloat": {
+                  "type": "number"
+                },
+                "cashSales": {
+                  "type": "number"
+                },
+                "cashIn": {
+                  "type": "number"
+                },
+                "cashOut": {
+                  "type": "number"
+                },
+                "expected": {
+                  "type": "number"
+                },
+                "counted": {
+                  "type": "number"
+                },
+                "difference": {
+                  "type": "number"
+                },
+                "notes": {
+                  "type": "string"
+                },
+                "closedBy": {
+                  "type": "string"
+                },
+                "methods": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "method": {
+                        "type": "string"
+                      },
+                      "count": {
+                        "type": "number"
+                      },
+                      "amount": {
+                        "type": "number"
+                      },
+                      "tip": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "method",
+                      "count",
+                      "amount",
+                      "tip"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "openedAt",
+                "closedAt",
+                "openingFloat",
+                "cashSales",
+                "cashIn",
+                "cashOut",
+                "expected",
+                "counted",
+                "difference",
+                "notes",
+                "closedBy",
+                "methods"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "sessions"
         ],
         "additionalProperties": false
       }
@@ -2248,6 +2791,11 @@
             "type": "number",
             "minimum": 0,
             "maximum": 100
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000
           }
         },
         "required": [
@@ -2925,28 +3473,35 @@
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/orders.ts": "sha256:0b9ccd8f97576b1dd88e2e15651ca5abd01744ce95ffd46ec3eba70884122633",
+    "src/lib/api-schemas/reports.ts": "sha256:6745bfc2e846644b893cb2810c73e82cf9f3f5443ab9ae0747ca53c5b96041bc",
     "src/lib/api-schemas/station.ts": "sha256:be8cb95efd720b6e248344de2e9c91df17033cadcf7dccfa47ed8367c6a5adc9",
     "src/lib/itemName.ts": "sha256:86d29bdfb9304580fd6b20838c34db89e84449ad6863998e055b10556e21d3fd",
     "src/lib/mobileApi.server.ts": "sha256:4ea7803488f3655e732e0bf3547c1a877b149c267ac099562c74bc5ce44ae3e9",
     "src/lib/mobileOrders.ts": "sha256:16e084de99b4de91d1649e198eb5da21a103436b27595c9e8f9b381f99300a1f",
+    "src/lib/mobileReports.server.ts": "sha256:1e01da8138474c0c5515d1e426f485c4e64c635ab4bb97a6f23a58f1f7cab2da",
+    "src/lib/mobileReports.ts": "sha256:51f1f0a054a7a36c68a46bb4cb44ee75fae5ae754777cd876547039b712c96f7",
     "src/lib/mobileStation.server.ts": "sha256:b2a427f890aa987fe90186da1c5543baf35a92d9ff50a4bece427fd202b571a0",
-    "src/lib/mobileStation.ts": "sha256:901abb67981c500f1e3f3631906bacb9b4e3573e766fd9cb5ea1d8b97b1fddc9",
+    "src/lib/mobileStation.ts": "sha256:5db7bbd59ff19f0cba2d1ff7457c20588459d269f6549a901ac42328e2b6999d",
     "src/lib/push.server.ts": "sha256:45e482c170cbcf4dbdaa3fafcb0b927c17348230f526059ac7071d591ee14891",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/kitchen.ts": "sha256:fc1ab22c6c75d5fbdc6cb4f52216dba9496aa49a5ade9540696b2e2df07d576d",
     "src/routes/api/public/links.ts": "sha256:a7b206108972cdc1de46fcd9a658eb1cec35227e296aa743f24c85d4809c57ba",
     "src/routes/api/public/menu.ts": "sha256:91d8cf49a202b3b016ba11cf950ea97e37aed906cf8adeb227129681e824d57a",
     "src/routes/api/public/order-cancel.ts": "sha256:047438502e08f13d19e2555d4ebb5a594c24004b5cc35c2e0d45dde010ac7840",
-    "src/routes/api/public/order-discount.ts": "sha256:94b015f7a7a2e4e1307301df899d86ae4c156d2a9a18fe29f870d982d8b742e9",
+    "src/routes/api/public/order-discount.ts": "sha256:9fbd5c688be2b23306a0f8d56c878207215613a1a59741fb122fecd8721888cf",
+    "src/routes/api/public/order-history.ts": "sha256:bd3c4d7fe5f1badc8607c6212ef918a8a30115b4434d689bf400ba30c478813e",
     "src/routes/api/public/order-items.ts": "sha256:2c928e11f9b11df807320f2d6bcd87c6e42bc4687102aa5673f18eaba5cc24bc",
     "src/routes/api/public/order-pay.ts": "sha256:3470accfb36f0bd98c0bfd9761d5bb890df76b71cbfcbbd1fd7b0ee19485a22b",
     "src/routes/api/public/order-send.ts": "sha256:53e45332930a2a0063dd13699571ac16b7f5d7354240efb9588a94ce242c3362",
     "src/routes/api/public/order-split.ts": "sha256:b30f312eaf3c2fa525a901f4b9d1cb822f522280fb852054ff02272890cb9dbd",
     "src/routes/api/public/push.ts": "sha256:b9aefeb36e23dc134b4c81a0861a9de29c9bfb59598ef42d378155d5872ad468",
+    "src/routes/api/public/schedule.ts": "sha256:189b5649059aeb398a21a3dd29bad338abe845992ca898ba03e77f803ad6cd5f",
     "src/routes/api/public/session.ts": "sha256:514408ad368f92cced8edc5f40641018fa9734e1bae4db8630afd0aa43dde02f",
+    "src/routes/api/public/summary.ts": "sha256:72afa9a7db698f738936720b13c2b193edadb2365949413fc881c2a463a29c85",
     "src/routes/api/public/tables.ts": "sha256:4b6bf63be573df502e0a7afacd82f82df579b3a66fd6d83a6ecee0415169a8e6",
-    "src/routes/api/public/till-close.ts": "sha256:d2302d164bb7daebb1eec0f8fb68051a29310c29abbc2e3d21af7cb8e1d3fa8b",
+    "src/routes/api/public/till-close.ts": "sha256:29f93f145cfe3a076d0542caa10040deee72b58c116c0130f19babec30e631d4",
     "src/routes/api/public/till-open.ts": "sha256:08d23c6762e47b2b9db884ccd1a80c1a4c44f2914626815de67a720df3b95f72",
+    "src/routes/api/public/till-sessions.ts": "sha256:17787bda6c3415fd04a1b8361e581edecc87c5586e51a0ea02f0a6e16d79cd81",
     "src/routes/api/public/till.ts": "sha256:6e05ce2c19a88181dc428b945a52f39427191c0ea037c6d6ee5b80746960a66a",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }

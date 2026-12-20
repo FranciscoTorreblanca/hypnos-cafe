@@ -30,11 +30,15 @@
 - [x] Descuento general por porcentaje y pago repartido entre dos métodos
 - [x] Recuperar contraseña desde el teléfono (el enlace abre la página web)
 - [x] Revisión de accesibilidad y diseño de la app móvil: etiquetas visibles en los campos, nombres para lector de pantalla, contraste, tamaños de letra y de toque
-- [ ] Órdenes, pendiente en el teléfono: combos, descuento por producto o por monto, pedidos de delivery y reordenar mesas
+- [x] Panel de ventas en el teléfono (admins): hoy, ayer, 7 días y mes; ventas, ingreso neto, propinas, por forma de pago y más vendidos
+- [x] Historial de órdenes en el teléfono (admins) por periodo, con detalle de productos, pagos y motivo de cancelación
+- [x] Horario en el teléfono: próximos 7 días, horas de apertura, turnos propios y del equipo
+- [x] Caja en el teléfono: cortes anteriores y conteo por denominaciones al cerrar
+- [x] Descuento general por monto fijo en el teléfono
+- [x] Registro de entrada/salida: decidido, solo en el reloj checador; el teléfono solo avisa
+- [ ] Órdenes, pendiente en el teléfono: combos, descuento por producto, pedidos de delivery y reordenar mesas
 - [ ] Cobro, pendiente en el teléfono: foto de evidencia de transferencia, envío del cobro a la terminal de Mercado Pago, ticket de pre-cuenta
-- [ ] Caja, pendiente en el teléfono: conteo por denominaciones al cerrar e historial de cortes anteriores
-- [ ] Registro de entrada/salida en el teléfono: hoy depende del lector de huella; falta decidir cómo se registraría desde un teléfono
 - [ ] Uso sin conexión en el teléfono
 - [ ] Notificaciones en el teléfono
-- [ ] Resto de secciones (panel, menú, inventario, presupuesto, horarios, historial, reportes, configuración)
+- [ ] Resto de secciones en el teléfono (menú, inventario, presupuesto, gestión de horarios, reportes, configuración)
 - [ ] No eliminar las funciones antiguas del backend hasta que el usuario lo pida (hay usuarios con versiones anteriores)

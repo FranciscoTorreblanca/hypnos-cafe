@@ -8,6 +8,7 @@ export default function Layout() {
   return (
     <Stack screenOptions={options}>
       <Stack.Screen name="index" options={{ title: t("till"), headerLargeTitleEnabled: true }} />
+      <Stack.Screen name="sessions" options={{ title: t("pastCuts") }} />
     </Stack>
   );
 }

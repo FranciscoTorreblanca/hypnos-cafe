@@ -7,7 +7,11 @@ export default function Layout() {
   const options = useStackOptions();
   return (
     <Stack screenOptions={options}>
-      <Stack.Screen name="index" options={{ title: t("account"), headerLargeTitleEnabled: true }} />
+      <Stack.Screen name="index" options={{ title: t("more"), headerLargeTitleEnabled: true }} />
+      <Stack.Screen name="dashboard" options={{ title: t("panel") }} />
+      <Stack.Screen name="history" options={{ title: t("history") }} />
+      <Stack.Screen name="history-order" options={{ title: t("order") }} />
+      <Stack.Screen name="schedule" options={{ title: t("schedule") }} />
     </Stack>
   );
 }

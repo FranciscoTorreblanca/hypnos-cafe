@@ -4,6 +4,7 @@ import { FlatList, RefreshControl, View } from "react-native";
 
 import { ActionButton } from "@/components/app/ActionButton";
 import { Line, SectionTitle } from "@/components/app/Line";
+import { NavRow } from "@/components/app/NavRow";
 import { Notice } from "@/components/app/Notice";
 import { SkeletonRows } from "@/components/app/Skeleton";
 import { StaffGate, useCanWork } from "@/components/app/StaffGate";
@@ -89,6 +90,9 @@ function Summary({ till }: { till: Till }) {
           ) : null}
         </>
       ) : null}
+      <View className="pt-group">
+        <NavRow icon="arrow.counterclockwise" label={t("pastCuts")} onPress={() => router.push("/till/sessions")} />
+      </View>
       <SectionTitle>{t("movements")}</SectionTitle>
     </View>
   );
