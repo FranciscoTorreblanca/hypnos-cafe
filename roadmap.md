@@ -43,6 +43,7 @@
 - [x] Presupuesto: guardar gasto fijo y vencimiento juntos; impedir que respuestas tardías al guardar o deshacer sustituyan saldos de otro negocio; pruebas y Quick view con datos simulados.
 - [ ] Presupuesto, pendiente en el teléfono: deudas con proveedores, crear y editar gastos fijos, ajustes de saldo y gastos con fecha anterior
 - [x] Órdenes en el teléfono: combos con sus opciones, descuento por producto (admins), órdenes de delivery (plataforma, precios propios, lista, entregada, cancelar) y ordenar mesas; recorrido en Quick view con un negocio de prueba
+- [x] Revisión de combos móviles: ids estables por producto y guardado sin duplicados; pruebas de solicitudes simultáneas y reintentos posteriores sin duplicar el precio del combo.
 - [ ] Órdenes, pendiente en el teléfono: quitar un combo completo de una sola vez y extras o notas en productos de delivery ya agregados
 - [ ] Cobro, pendiente en el teléfono: foto de evidencia de transferencia, envío del cobro a la terminal de Mercado Pago, ticket de pre-cuenta
 - [ ] Uso sin conexión en el teléfono

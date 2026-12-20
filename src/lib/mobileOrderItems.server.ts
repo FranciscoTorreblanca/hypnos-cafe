@@ -4,7 +4,7 @@ import type { Database } from "@/integrations/supabase/types";
 
 import { apiError } from "./api-route";
 import { loadOrder, type ApiCaller } from "./mobileApi.server";
-import { ACTIVE_ORDER_STATUSES, comboChoicesValid, comboLines, composeNotes } from "./mobileOrders";
+import { ACTIVE_ORDER_STATUSES, comboChoicesValid, comboLineId, comboLines, composeNotes } from "./mobileOrders";
 
 type Db = SupabaseClient<Database>;
 
@@ -147,17 +147,8 @@ export async function addItems(supabase: Db, caller: ApiCaller, input: AddItemsI
   }
 
   if (combos.length > 0) {
-    // A combo already on the order under this id was added by an earlier try of the same request.
-    const { data: placed, error: placedError } = await supabase
-      .from("order_items")
-      .select("combo_group_id")
-      .eq("order_id", input.orderId)
-      .in("combo_group_id", combos.map((c) => c.groupId));
-    if (placedError) throw placedError;
-    const done = new Set((placed ?? []).map((r) => r.combo_group_id));
     const comboItems: Database["public"]["Tables"]["order_items"]["Insert"][] = [];
     for (const combo of combos) {
-      if (done.has(combo.groupId)) continue;
       const row = comboRows.find((c) => c.id === combo.comboId);
       if (!row) continue;
       for (const choice of combo.choices) if (!menuOf(choice.menuItemId).is_available) throw apiError(409, "Menu item unavailable");
@@ -166,8 +157,11 @@ export async function addItems(supabase: Db, caller: ApiCaller, input: AddItemsI
         ...combo.choices.map((choice) => ({ menuItemId: choice.menuItemId, quantity: 1, price: priceOf(choice.menuItemId) })),
       ];
       if (parts.length === 0) throw apiError(409, "Combo unavailable");
-      for (const line of comboLines(Number(row.price), parts)) {
+      // Relation ordering is not guaranteed; keep line indexes stable between requests.
+      parts.sort((a, b) => a.menuItemId.localeCompare(b.menuItemId) || a.quantity - b.quantity);
+      for (const [index, line] of comboLines(Number(row.price), parts).entries()) {
         comboItems.push({
+          id: await comboLineId(input.orderId, combo.groupId, index),
           order_id: input.orderId,
           menu_item_id: line.menuItemId,
           quantity: line.quantity,
@@ -179,7 +173,7 @@ export async function addItems(supabase: Db, caller: ApiCaller, input: AddItemsI
       }
     }
     if (comboItems.length > 0) {
-      const { error } = await supabase.from("order_items").insert(comboItems);
+      const { error } = await supabase.from("order_items").upsert(comboItems, { onConflict: "id", ignoreDuplicates: true });
       if (error) throw error;
     }
   }

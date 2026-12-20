@@ -140,6 +140,16 @@ export interface ComboPart {
   price: number;
 }
 
+/** Stable row identity lets the database ignore overlapping retries of one phone combo. */
+export async function comboLineId(orderId: string, groupId: string, index: number): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(["mobile-combo", orderId, groupId, index])));
+  const bytes = new Uint8Array(hash).slice(0, 16);
+  bytes[6] = ((bytes[6] ?? 0) & 0x0f) | 0x80;
+  bytes[8] = ((bytes[8] ?? 0) & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
 /** A combo's price is shared out over its products by what each costs alone, as the web app does. */
 export function comboLines(comboPrice: number, parts: ComboPart[]): { menuItemId: string; quantity: number; unitPrice: number }[] {
   const alone = parts.reduce((s, p) => s + p.price * p.quantity, 0);
