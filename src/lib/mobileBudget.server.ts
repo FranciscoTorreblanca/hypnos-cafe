@@ -4,7 +4,17 @@ import type { Database } from "@/integrations/supabase/types";
 
 import { apiError } from "./api-route";
 import type { ApiCaller } from "./mobileApi.server";
-import { EXPENSE_PAGE, daysBetween, dueTone, expensePaidAt, monthPicture, monthlyAmount, nextDueAfterPayment, paidThisCycle, transferLegs } from "./mobileBudget";
+import {
+  EXPENSE_PAGE,
+  daysBetween,
+  dueTone,
+  expensePaidAt,
+  monthPicture,
+  monthlyAmount,
+  nextDueAfterPayment,
+  paidThisCycle,
+  transferLegs,
+} from "./mobileBudget";
 import { dayKey } from "./mobileDashboard";
 import { nextOffset } from "./mobileReports";
 import { requireAdmin } from "./mobileReports.server";
@@ -23,18 +33,35 @@ interface Summary {
   month_spent?: number;
   month_fixed_spent?: number;
   month_variable_spent?: number;
-  by_category?: { id: string; label: string; label_en: string | null; color: string | null; amount: number }[];
+  by_category?: {
+    id: string;
+    label: string;
+    label_en: string | null;
+    color: string | null;
+    amount: number;
+  }[];
   last_paid?: { recurring_id: string; paid_at: string }[];
 }
 
-async function businessTimeZone(supabase: Db, businessId: string): Promise<string> {
-  const { data, error } = await supabase.from("businesses").select("timezone").eq("id", businessId).maybeSingle();
+async function businessTimeZone(
+  supabase: Db,
+  businessId: string,
+): Promise<string> {
+  const { data, error } = await supabase
+    .from("businesses")
+    .select("timezone")
+    .eq("id", businessId)
+    .maybeSingle();
   if (error) throw error;
   return data?.timezone || "America/Mexico_City";
 }
 
 /** The money the business has and how the month is going. Balances come from the database's own totals, never from a page of rows. */
-export async function loadBudget(supabase: Db, caller: ApiCaller, now = new Date()) {
+export async function loadBudget(
+  supabase: Db,
+  caller: ApiCaller,
+  now = new Date(),
+) {
   requireAdmin(caller);
   const [summaryRes, timeZone, categoriesRes, fixedRes] = await Promise.all([
     supabase.rpc("budget_summary", { _business_id: caller.businessId }),
@@ -49,7 +76,9 @@ export async function loadBudget(supabase: Db, caller: ApiCaller, now = new Date
       .limit(100),
     supabase
       .from("recurring_expenses")
-      .select("id, name, category_id, amount, frequency, payment_source, next_due_date")
+      .select(
+        "id, name, category_id, amount, frequency, payment_source, next_due_date",
+      )
       .eq("business_id", caller.businessId)
       .eq("is_active", true)
       .order("next_due_date", { ascending: true, nullsFirst: false })
@@ -60,10 +89,16 @@ export async function loadBudget(supabase: Db, caller: ApiCaller, now = new Date
   if (categoriesRes.error) throw categoriesRes.error;
   if (fixedRes.error) throw fixedRes.error;
   const summary = (summaryRes.data ?? {}) as Summary;
-  if (summary.business_id !== caller.businessId) throw apiError(409, "Business changed");
+  if (summary.business_id !== caller.businessId)
+    throw apiError(409, "Business changed");
 
   const today = dayKey(now, timeZone);
-  const lastPaid = new Map((summary.last_paid ?? []).map((entry) => [entry.recurring_id, dayKey(entry.paid_at, timeZone)]));
+  const lastPaid = new Map(
+    (summary.last_paid ?? []).map((entry) => [
+      entry.recurring_id,
+      dayKey(entry.paid_at, timeZone),
+    ]),
+  );
   const income = Number(summary.month_income ?? 0);
   const fixedPlan = Number(summary.monthly_fixed ?? 0);
   const variableSpent = Number(summary.month_variable_spent ?? 0);
@@ -71,7 +106,9 @@ export async function loadBudget(supabase: Db, caller: ApiCaller, now = new Date
 
   const fixed = (fixedRes.data ?? []).map((row) => {
     const amount = Number(row.amount);
-    const days = row.next_due_date ? daysBetween(today, row.next_due_date) : null;
+    const days = row.next_due_date
+      ? daysBetween(today, row.next_due_date)
+      : null;
     return {
       id: row.id,
       name: row.name,
@@ -83,7 +120,11 @@ export async function loadBudget(supabase: Db, caller: ApiCaller, now = new Date
       nextDue: row.next_due_date,
       daysUntilDue: days,
       tone: dueTone(days),
-      paid: paidThisCycle(lastPaid.get(row.id) ?? null, row.next_due_date, row.frequency),
+      paid: paidThisCycle(
+        lastPaid.get(row.id) ?? null,
+        row.next_due_date,
+        row.frequency,
+      ),
     };
   });
   // What is still owed comes first; the order by due date is kept inside each group.
@@ -106,10 +147,21 @@ export async function loadBudget(supabase: Db, caller: ApiCaller, now = new Date
       coverage: picture.coverage,
     },
     spending: (summary.by_category ?? [])
-      .map((c) => ({ id: c.id, name: c.label, nameEn: c.label_en || c.label, color: c.color || "", amount: Number(c.amount) }))
+      .map((c) => ({
+        id: c.id,
+        name: c.label,
+        nameEn: c.label_en || c.label,
+        color: c.color || "",
+        amount: Number(c.amount),
+      }))
       .filter((c) => c.amount > 0)
       .sort((a, b) => b.amount - a.amount),
-    categories: (categoriesRes.data ?? []).map((c) => ({ id: c.id, name: c.label, nameEn: c.label_en || c.label, kind: c.kind })),
+    categories: (categoriesRes.data ?? []).map((c) => ({
+      id: c.id,
+      name: c.label,
+      nameEn: c.label_en || c.label,
+      kind: c.kind,
+    })),
     fixed,
   };
 }
@@ -126,9 +178,19 @@ export interface ExpenseInput {
 }
 
 /** Records an expense once: a retried request with the same id changes nothing. A cash expense leaves the till through the database's own rule. */
-export async function addExpense(supabase: Db, caller: ApiCaller, input: ExpenseInput, now = new Date()) {
+export async function addExpense(
+  supabase: Db,
+  caller: ApiCaller,
+  input: ExpenseInput,
+  now = new Date(),
+) {
   requireAdmin(caller);
-  const { data: existing, error: readError } = await supabase.from("expense_entries").select("id").eq("id", input.id).eq("business_id", caller.businessId).maybeSingle();
+  const { data: existing, error: readError } = await supabase
+    .from("expense_entries")
+    .select("id")
+    .eq("id", input.id)
+    .eq("business_id", caller.businessId)
+    .maybeSingle();
   if (readError) throw readError;
   if (existing) return;
 
@@ -141,7 +203,11 @@ export async function addExpense(supabase: Db, caller: ApiCaller, input: Expense
   if (categoryError) throw categoryError;
   if (!category) throw apiError(400, "Unknown category");
 
-  let fixed: { id: string; frequency: string; next_due_date: string | null } | null = null;
+  let fixed: {
+    id: string;
+    frequency: string;
+    next_due_date: string | null;
+  } | null = null;
   if (input.fixedId) {
     const { data, error } = await supabase
       .from("recurring_expenses")
@@ -155,10 +221,17 @@ export async function addExpense(supabase: Db, caller: ApiCaller, input: Expense
   }
 
   // Resolve the dates before writing anything; the RPC commits both changes together.
-  const today = dayKey(now, await businessTimeZone(supabase, caller.businessId));
-  const paidAt = expensePaidAt(input.paidOn, today, now);
+  const timeZone = await businessTimeZone(supabase, caller.businessId);
+  const today = dayKey(now, timeZone);
+  const paidAt = expensePaidAt(input.paidOn, today, now, timeZone);
   if (!paidAt) throw apiError(400, "The expense date cannot be after today");
-  const next = fixed ? nextDueAfterPayment(fixed.frequency, fixed.next_due_date, input.paidOn && input.paidOn < today ? input.paidOn : today) : null;
+  const next = fixed
+    ? nextDueAfterPayment(
+        fixed.frequency,
+        fixed.next_due_date,
+        input.paidOn && input.paidOn < today ? input.paidOn : today,
+      )
+    : null;
   const { error } = await supabase.rpc("mobile_budget_add_expense", {
     _id: input.id,
     _business_id: caller.businessId,
@@ -175,14 +248,30 @@ export async function addExpense(supabase: Db, caller: ApiCaller, input: Expense
 }
 
 /** Takes back an expense that is not tied to a fixed one; its till movement goes with it. */
-export async function removeExpense(supabase: Db, caller: ApiCaller, id: string) {
+export async function removeExpense(
+  supabase: Db,
+  caller: ApiCaller,
+  id: string,
+) {
   requireAdmin(caller);
-  const { data, error } = await supabase.from("expense_entries").select("id, recurring_id").eq("id", id).eq("business_id", caller.businessId).maybeSingle();
+  const { data, error } = await supabase
+    .from("expense_entries")
+    .select("id, recurring_id")
+    .eq("id", id)
+    .eq("business_id", caller.businessId)
+    .maybeSingle();
   if (error) throw error;
   if (!data) return;
-  if (data.recurring_id) throw apiError(409, "Fixed expense payments are removed in the web app");
-  const { error: deleteError } = await supabase.from("expense_entries").delete().eq("id", id).eq("business_id", caller.businessId);
+  if (data.recurring_id)
+    throw apiError(409, "Fixed expense payments are removed in the web app");
+  const { data: removed, error: deleteError } = await supabase
+    .from("expense_entries")
+    .delete()
+    .eq("id", id)
+    .eq("business_id", caller.businessId)
+    .select("id");
   if (deleteError) throw deleteError;
+  if (!removed?.length) throw apiError(403, "Not allowed");
 }
 
 interface ExpenseRow {
@@ -196,11 +285,17 @@ interface ExpenseRow {
 }
 
 /** One page of recorded expenses, newest first. Pages never decide a balance. */
-export async function loadExpenses(supabase: Db, caller: ApiCaller, offset: number) {
+export async function loadExpenses(
+  supabase: Db,
+  caller: ApiCaller,
+  offset: number,
+) {
   requireAdmin(caller);
   const { data, error } = await supabase
     .from("expense_entries")
-    .select("id, amount, payment_source, note, paid_at, recurring_id, budget_categories(label, label_en)")
+    .select(
+      "id, amount, payment_source, note, paid_at, recurring_id, budget_categories(label, label_en)",
+    )
     .eq("business_id", caller.businessId)
     .order("paid_at", { ascending: false })
     .order("id")
@@ -215,7 +310,8 @@ export async function loadExpenses(supabase: Db, caller: ApiCaller, offset: numb
       note: row.note ?? "",
       paidAt: row.paid_at,
       categoryName: row.budget_categories?.label ?? "",
-      categoryNameEn: row.budget_categories?.label_en || row.budget_categories?.label || "",
+      categoryNameEn:
+        row.budget_categories?.label_en || row.budget_categories?.label || "",
       fixed: Boolean(row.recurring_id),
     })),
     nextOffset: nextOffset(offset, rows.length, EXPENSE_PAGE),
@@ -225,7 +321,11 @@ export async function loadExpenses(supabase: Db, caller: ApiCaller, offset: numb
 const SOURCE_ES = { cash: "Efectivo", card: "Tarjeta" } as const;
 
 /** Moves money between cash and card. The cash side is a till movement, which the database mirrors into Budget; only the card side is written here. */
-export async function transferBalance(supabase: Db, caller: ApiCaller, input: { id: string; from: "cash" | "card"; amount: number; note: string }) {
+export async function transferBalance(
+  supabase: Db,
+  caller: ApiCaller,
+  input: { id: string; from: "cash" | "card"; amount: number; note: string },
+) {
   requireAdmin(caller);
   const to = input.from === "cash" ? "card" : "cash";
   const legs = transferLegs(input.from, input.amount);
@@ -235,7 +335,11 @@ export async function transferBalance(supabase: Db, caller: ApiCaller, input: { 
   const toNote = `${base} ← ${SOURCE_ES[input.from]} ${tag}`;
 
   // The phone chose the id, so each side is written once even when the request is sent again.
-  const { data: tillRow, error: tillRead } = await supabase.from("till_transactions").select("id").eq("id", input.id).maybeSingle();
+  const { data: tillRow, error: tillRead } = await supabase
+    .from("till_transactions")
+    .select("id")
+    .eq("id", input.id)
+    .maybeSingle();
   if (tillRead) throw tillRead;
   if (!tillRow) {
     const { error } = await supabase.from("till_transactions").insert({
@@ -248,7 +352,11 @@ export async function transferBalance(supabase: Db, caller: ApiCaller, input: { 
     });
     if (error) throw error;
   }
-  const { data: cardRow, error: cardRead } = await supabase.from("balance_adjustments").select("id").eq("id", input.id).maybeSingle();
+  const { data: cardRow, error: cardRead } = await supabase
+    .from("balance_adjustments")
+    .select("id")
+    .eq("id", input.id)
+    .maybeSingle();
   if (cardRead) throw cardRead;
   if (!cardRow) {
     const { error } = await supabase.from("balance_adjustments").insert({

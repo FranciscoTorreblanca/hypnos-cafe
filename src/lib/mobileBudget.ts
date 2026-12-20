@@ -1,6 +1,14 @@
 // Budget rules the phone app and its server share. Pure, so they can be tested without a database.
 
-export const FREQUENCIES = ["daily", "weekly", "biweekly", "monthly", "quarterly", "yearly", "one_time"] as const;
+export const FREQUENCIES = [
+  "daily",
+  "weekly",
+  "biweekly",
+  "monthly",
+  "quarterly",
+  "yearly",
+  "one_time",
+] as const;
 export type Frequency = (typeof FREQUENCIES)[number];
 
 /** How many times a fixed expense falls in an average month; the same factors the web Budget uses. */
@@ -15,7 +23,9 @@ export const MONTHLY_FACTOR: Record<Frequency, number> = {
 };
 
 export function asFrequency(value: string): Frequency {
-  return (FREQUENCIES as readonly string[]).includes(value) ? (value as Frequency) : "one_time";
+  return (FREQUENCIES as readonly string[]).includes(value)
+    ? (value as Frequency)
+    : "one_time";
 }
 
 export function monthlyAmount(amount: number, frequency: string): number {
@@ -32,13 +42,27 @@ function isoDay(date: Date): string {
 }
 
 /** A calendar day moved by whole cycles of a frequency; the 31st of a short month lands on its last day. */
-export function shiftDay(day: string, frequency: string, cycles: number): string {
+export function shiftDay(
+  day: string,
+  frequency: string,
+  cycles: number,
+): string {
   const [y, m, d] = dayParts(day);
   const byDays = (n: number) => isoDay(new Date(Date.UTC(y, m - 1, d + n)));
   const byMonths = (n: number) => {
     const first = new Date(Date.UTC(y, m - 1 + n, 1));
-    const lastDay = new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0)).getUTCDate();
-    return isoDay(new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth(), Math.min(d, lastDay))));
+    const lastDay = new Date(
+      Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + 1, 0),
+    ).getUTCDate();
+    return isoDay(
+      new Date(
+        Date.UTC(
+          first.getUTCFullYear(),
+          first.getUTCMonth(),
+          Math.min(d, lastDay),
+        ),
+      ),
+    );
   };
   switch (asFrequency(frequency)) {
     case "daily":
@@ -62,7 +86,9 @@ export function shiftDay(day: string, frequency: string, cycles: number): string
 export function daysBetween(from: string, to: string): number {
   const [fy, fm, fd] = dayParts(from);
   const [ty, tm, td] = dayParts(to);
-  return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000);
+  return Math.round(
+    (Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000,
+  );
 }
 
 export type DueTone = "none" | "overdue" | "soon" | "upcoming" | "ok";
@@ -77,21 +103,33 @@ export function dueTone(days: number | null): DueTone {
 }
 
 /** A fixed expense counts as paid when its last payment falls inside the cycle that ends on its next due date. */
-export function paidThisCycle(lastPaidDay: string | null, nextDue: string | null, frequency: string): boolean {
+export function paidThisCycle(
+  lastPaidDay: string | null,
+  nextDue: string | null,
+  frequency: string,
+): boolean {
   if (!lastPaidDay || !nextDue) return false;
   if (asFrequency(frequency) === "one_time") return true;
   return lastPaidDay >= shiftDay(nextDue, frequency, -1);
 }
 
 /** The due date after a payment: one cycle on from the due date or the payment day, whichever is later. Null leaves it alone. */
-export function nextDueAfterPayment(frequency: string, nextDue: string | null, paidDay: string): string | null {
+export function nextDueAfterPayment(
+  frequency: string,
+  nextDue: string | null,
+  paidDay: string,
+): string | null {
   if (asFrequency(frequency) === "one_time") return null;
   const base = nextDue && nextDue > paidDay ? nextDue : paidDay;
   return shiftDay(base, frequency, 1);
 }
 
 /** The month at a glance: income against the fixed plan plus what was really spent on variable costs. */
-export function monthPicture(income: number, fixedPlan: number, variableSpent: number) {
+export function monthPicture(
+  income: number,
+  fixedPlan: number,
+  variableSpent: number,
+) {
   const commitments = fixedPlan + variableSpent;
   return {
     commitments,
@@ -101,7 +139,10 @@ export function monthPicture(income: number, fixedPlan: number, variableSpent: n
 }
 
 /** Why an expense or a transfer cannot be recorded, or null when it can. */
-export function budgetWriteProblem(isAdmin: boolean, amount: number): "forbidden" | "amount" | null {
+export function budgetWriteProblem(
+  isAdmin: boolean,
+  amount: number,
+): "forbidden" | "amount" | null {
   if (!isAdmin) return "forbidden";
   if (!Number.isFinite(amount) || amount <= 0) return "amount";
   return null;
@@ -111,7 +152,10 @@ export function budgetWriteProblem(isAdmin: boolean, amount: number): "forbidden
 export function transferLegs(from: "cash" | "card", amount: number) {
   const value = Math.round(Math.abs(amount) * 100) / 100;
   return {
-    tillType: from === "cash" ? ("adjustment_out" as const) : ("adjustment_in" as const),
+    tillType:
+      from === "cash"
+        ? ("adjustment_out" as const)
+        : ("adjustment_in" as const),
     tillAmount: value,
     cardAmount: from === "card" ? -value : value,
   };
@@ -123,12 +167,43 @@ const round2 = (value: number) => Math.round(value * 100) / 100;
 
 /**
  * When an expense counts as paid. Today (or no day) is the moment it was recorded; an earlier day is filed at
- * 12:00 UTC of that day, which is still that calendar day in every business time zone. A day after today is refused.
+ * local noon in the business's time zone. A day after today is refused.
  */
-export function expensePaidAt(paidOn: string | undefined, today: string, now: Date): string | null {
+export function expensePaidAt(
+  paidOn: string | undefined,
+  today: string,
+  now: Date,
+  timeZone = "UTC",
+): string | null {
   if (!paidOn || paidOn === today) return now.toISOString();
   if (paidOn > today) return null;
-  return `${paidOn}T12:00:00.000Z`;
+  const target = new Date(`${paidOn}T12:00:00.000Z`).getTime();
+  const format = new Intl.DateTimeFormat("en-GB", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23",
+  });
+  let instant = target;
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const parts = format.formatToParts(new Date(instant));
+    const value = (type: Intl.DateTimeFormatPartTypes) =>
+      Number(parts.find((part) => part.type === type)?.value);
+    const local = Date.UTC(
+      value("year"),
+      value("month") - 1,
+      value("day"),
+      value("hour"),
+      value("minute"),
+      value("second"),
+    );
+    instant += target - local;
+  }
+  return new Date(instant).toISOString();
 }
 
 /** What a balance has to move by to read the amount the owner counted; 0 when it already does. */
@@ -139,10 +214,28 @@ export function adjustmentDelta(current: number, target: number): number {
 export type DebtTone = "settled" | "overdue" | "soon" | "pending";
 
 /** What is still owed on a debt and how urgent it is: late, due within a week, or simply pending. */
-export function debtStatus(debt: { amount: number; paid: number; settled: boolean; dueOn: string | null }, today: string) {
-  const outstanding = debt.settled ? 0 : round2(Math.max(0, debt.amount - debt.paid));
+export function debtStatus(
+  debt: {
+    amount: number;
+    paid: number;
+    settled: boolean;
+    dueOn: string | null;
+  },
+  today: string,
+) {
+  const outstanding = debt.settled
+    ? 0
+    : round2(Math.max(0, debt.amount - debt.paid));
   const days = debt.dueOn ? daysBetween(today, debt.dueOn) : null;
-  const tone: DebtTone = debt.settled ? "settled" : days === null ? "pending" : days < 0 ? "overdue" : days <= 7 ? "soon" : "pending";
+  const tone: DebtTone = debt.settled
+    ? "settled"
+    : days === null
+      ? "pending"
+      : days < 0
+        ? "overdue"
+        : days <= 7
+          ? "soon"
+          : "pending";
   return { outstanding, daysUntilDue: debt.settled ? null : days, tone };
 }
 

@@ -42,6 +42,7 @@
 - [x] Presupuesto en el teléfono (admins): disponible, efectivo y tarjeta, delivery por cobrar, el mes (ingresos, costos fijos y variables, resultado), gasto por categoría, gastos fijos con vencimiento, registrar gasto (con deshacer), pagar gasto fijo, transferir entre efectivo y tarjeta, y gastos registrados
 - [x] Presupuesto: guardar gasto fijo y vencimiento juntos; impedir que respuestas tardías al guardar o deshacer sustituyan saldos de otro negocio; pruebas y Quick view con datos simulados.
 - [x] Presupuesto en el teléfono, completo: deudas con proveedores (alta, edición, borrado, pagos parciales, contar como gasto), crear/editar/eliminar gastos fijos, ajustar saldo al monto real y gastos con fecha anterior; recorrido en Quick view con un negocio de prueba
+- [x] Revisión de Presupuesto: confirmar que ediciones/borrados realmente modifican registros; conservar la fecha elegida en la zona horaria del negocio.
 - [x] Órdenes en el teléfono: combos con sus opciones, descuento por producto (admins), órdenes de delivery (plataforma, precios propios, lista, entregada, cancelar) y ordenar mesas; recorrido en Quick view con un negocio de prueba
 - [x] Revisión de combos móviles: ids estables por producto y guardado sin duplicados; pruebas de solicitudes simultáneas y reintentos posteriores sin duplicar el precio del combo.
 - [ ] Órdenes, pendiente en el teléfono: quitar un combo completo de una sola vez y extras o notas en productos de delivery ya agregados
