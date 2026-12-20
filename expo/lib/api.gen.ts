@@ -65,7 +65,6 @@ export interface AddOrderItemsInput {
   orderId: string;
   tableNumber: number;
   /**
-   * @minItems 1
    * @maxItems 100
    */
   items: {
@@ -77,6 +76,20 @@ export interface AddOrderItemsInput {
      * @maxItems 20
      */
     addonIds?: string[];
+  }[];
+  /**
+   * @maxItems 30
+   */
+  combos?: {
+    groupId: string;
+    comboId: string;
+    /**
+     * @maxItems 20
+     */
+    choices: {
+      groupId: string;
+      menuItemId: string;
+    }[];
   }[];
 }
 export interface AddOrderItemsOutput {
@@ -101,6 +114,7 @@ export interface AddOrderItemsOutput {
       comboName: string | null;
       comboNameEn: string | null;
       canRemove: boolean;
+      canDiscount: boolean;
       createdAt: string;
     }[];
     subtotal: number;
@@ -193,6 +207,69 @@ export interface CloseTillOutput {
 }
 export function closeTill(input: CloseTillInput): Promise<CloseTillOutput> {
   return api.post<CloseTillOutput>(`/api/public/till-close`, input);
+}
+
+export interface CreateDeliveryOrderInput {
+  id: string;
+  platformId: string;
+  externalRef: string;
+}
+export interface CreateDeliveryOrderOutput {
+  platforms: {
+    id: string;
+    name: string;
+    commissionPct: number;
+  }[];
+  orders: {
+    order: {
+      id: string;
+      tableNumber: number;
+      parentOrderId: string | null;
+      status: string;
+      items: {
+        id: string;
+        menuItemId: string;
+        name: string;
+        nameEn: string;
+        quantity: number;
+        unitPrice: number;
+        discountPct: number;
+        discountAmount: number;
+        lineTotal: number;
+        notes: string;
+        status: string;
+        comboGroupId: string | null;
+        comboName: string | null;
+        comboNameEn: string | null;
+        canRemove: boolean;
+        canDiscount: boolean;
+        createdAt: string;
+      }[];
+      subtotal: number;
+      generalDiscountPct: number;
+      generalDiscountAmount: number;
+      total: number;
+      createdAt: string;
+      canAddItems: boolean;
+      canSend: boolean;
+      canPay: boolean;
+      canCancel: boolean;
+      canSplit: boolean;
+    };
+    platformId: string | null;
+    platformName: string;
+    externalRef: string;
+    deliveryStatus: string;
+    commissionPct: number;
+    commission: number;
+    net: number;
+    canAddItems: boolean;
+    canMarkReady: boolean;
+    canDeliver: boolean;
+  }[];
+}
+export function createDeliveryOrder(input: CreateDeliveryOrderInput): Promise<CreateDeliveryOrderOutput> {
+  return api.post<CreateDeliveryOrderOutput>(`/api/public/delivery`, input);
 }
 
 export interface CreateTableInput {
@@ -355,6 +432,34 @@ export interface GetMenuOutput {
       nameEn: string;
       extraPrice: number;
     }[];
+    platformPrices: {
+      platformId: string;
+      price: number;
+      isAvailable: boolean;
+    }[];
+  }[];
+  combos: {
+    id: string;
+    name: string;
+    nameEn: string;
+    price: number;
+    items: {
+      menuItemId: string;
+      name: string;
+      nameEn: string;
+      quantity: number;
+    }[];
+    groups: {
+      id: string;
+      label: string;
+      labelEn: string;
+      options: {
+        menuItemId: string;
+        name: string;
+        nameEn: string;
+        isAvailable: boolean;
+      }[];
+    }[];
   }[];
 }
 export function getMenu(): Promise<GetMenuOutput> {
@@ -434,6 +539,7 @@ export interface GetSessionOutput {
   features: {
     wifi: boolean;
     kitchen: boolean;
+    delivery: boolean;
   };
   canUseTill: boolean;
 }
@@ -513,6 +619,64 @@ export interface ListBudgetExpensesOutput {
 }
 export function listBudgetExpenses(input: ListBudgetExpensesInput = {}): Promise<ListBudgetExpensesOutput> {
   return api.get<ListBudgetExpensesOutput>(`/api/public/budget-expenses` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListDeliveryOrdersOutput {
+  platforms: {
+    id: string;
+    name: string;
+    commissionPct: number;
+  }[];
+  orders: {
+    order: {
+      id: string;
+      tableNumber: number;
+      parentOrderId: string | null;
+      status: string;
+      items: {
+        id: string;
+        menuItemId: string;
+        name: string;
+        nameEn: string;
+        quantity: number;
+        unitPrice: number;
+        discountPct: number;
+        discountAmount: number;
+        lineTotal: number;
+        notes: string;
+        status: string;
+        comboGroupId: string | null;
+        comboName: string | null;
+        comboNameEn: string | null;
+        canRemove: boolean;
+        canDiscount: boolean;
+        createdAt: string;
+      }[];
+      subtotal: number;
+      generalDiscountPct: number;
+      generalDiscountAmount: number;
+      total: number;
+      createdAt: string;
+      canAddItems: boolean;
+      canSend: boolean;
+      canPay: boolean;
+      canCancel: boolean;
+      canSplit: boolean;
+    };
+    platformId: string | null;
+    platformName: string;
+    externalRef: string;
+    deliveryStatus: string;
+    commissionPct: number;
+    commission: number;
+    net: number;
+    canAddItems: boolean;
+    canMarkReady: boolean;
+    canDeliver: boolean;
+  }[];
+}
+export function listDeliveryOrders(): Promise<ListDeliveryOrdersOutput> {
+  return api.get<ListDeliveryOrdersOutput>(`/api/public/delivery`);
 }
 
 export interface ListKitchenItemsOutput {
@@ -606,6 +770,7 @@ export interface ListTablesOutput {
         comboName: string | null;
         comboNameEn: string | null;
         canRemove: boolean;
+        canDiscount: boolean;
         createdAt: string;
       }[];
       subtotal: number;
@@ -640,6 +805,7 @@ export interface ListTablesOutput {
         comboName: string | null;
         comboNameEn: string | null;
         canRemove: boolean;
+        canDiscount: boolean;
         createdAt: string;
       }[];
       subtotal: number;
@@ -778,6 +944,7 @@ export interface RemoveOrderItemOutput {
       comboName: string | null;
       comboNameEn: string | null;
       canRemove: boolean;
+      canDiscount: boolean;
       createdAt: string;
     }[];
     subtotal: number;
@@ -794,6 +961,92 @@ export interface RemoveOrderItemOutput {
 }
 export function removeOrderItem(input: RemoveOrderItemInput): Promise<RemoveOrderItemOutput> {
   return api.delete<RemoveOrderItemOutput>(`/api/public/order-items` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ReorderTablesInput {
+  /**
+   * @maxItems 500
+   */
+  numbers: number[];
+}
+export interface ReorderTablesOutput {
+  tables: {
+    number: number;
+    label: string;
+    order: {
+      id: string;
+      tableNumber: number;
+      parentOrderId: string | null;
+      status: string;
+      items: {
+        id: string;
+        menuItemId: string;
+        name: string;
+        nameEn: string;
+        quantity: number;
+        unitPrice: number;
+        discountPct: number;
+        discountAmount: number;
+        lineTotal: number;
+        notes: string;
+        status: string;
+        comboGroupId: string | null;
+        comboName: string | null;
+        comboNameEn: string | null;
+        canRemove: boolean;
+        canDiscount: boolean;
+        createdAt: string;
+      }[];
+      subtotal: number;
+      generalDiscountPct: number;
+      generalDiscountAmount: number;
+      total: number;
+      createdAt: string;
+      canAddItems: boolean;
+      canSend: boolean;
+      canPay: boolean;
+      canCancel: boolean;
+      canSplit: boolean;
+    } | null;
+    subOrders: {
+      id: string;
+      tableNumber: number;
+      parentOrderId: string | null;
+      status: string;
+      items: {
+        id: string;
+        menuItemId: string;
+        name: string;
+        nameEn: string;
+        quantity: number;
+        unitPrice: number;
+        discountPct: number;
+        discountAmount: number;
+        lineTotal: number;
+        notes: string;
+        status: string;
+        comboGroupId: string | null;
+        comboName: string | null;
+        comboNameEn: string | null;
+        canRemove: boolean;
+        canDiscount: boolean;
+        createdAt: string;
+      }[];
+      subtotal: number;
+      generalDiscountPct: number;
+      generalDiscountAmount: number;
+      total: number;
+      createdAt: string;
+      canAddItems: boolean;
+      canSend: boolean;
+      canPay: boolean;
+      canCancel: boolean;
+      canSplit: boolean;
+    }[];
+  }[];
+}
+export function reorderTables(input: ReorderTablesInput): Promise<ReorderTablesOutput> {
+  return api.put<ReorderTablesOutput>(`/api/public/tables`, input);
 }
 
 export interface SendOrderToKitchenInput {
@@ -821,6 +1074,7 @@ export interface SendOrderToKitchenOutput {
       comboName: string | null;
       comboNameEn: string | null;
       canRemove: boolean;
+      canDiscount: boolean;
       createdAt: string;
     }[];
     subtotal: number;
@@ -837,6 +1091,69 @@ export interface SendOrderToKitchenOutput {
 }
 export function sendOrderToKitchen(input: SendOrderToKitchenInput): Promise<SendOrderToKitchenOutput> {
   return api.post<SendOrderToKitchenOutput>(`/api/public/order-send`, input);
+}
+
+export interface SetDeliveryStatusInput {
+  orderId: string;
+  status: "ready" | "delivered";
+  paymentId?: string;
+}
+export interface SetDeliveryStatusOutput {
+  platforms: {
+    id: string;
+    name: string;
+    commissionPct: number;
+  }[];
+  orders: {
+    order: {
+      id: string;
+      tableNumber: number;
+      parentOrderId: string | null;
+      status: string;
+      items: {
+        id: string;
+        menuItemId: string;
+        name: string;
+        nameEn: string;
+        quantity: number;
+        unitPrice: number;
+        discountPct: number;
+        discountAmount: number;
+        lineTotal: number;
+        notes: string;
+        status: string;
+        comboGroupId: string | null;
+        comboName: string | null;
+        comboNameEn: string | null;
+        canRemove: boolean;
+        canDiscount: boolean;
+        createdAt: string;
+      }[];
+      subtotal: number;
+      generalDiscountPct: number;
+      generalDiscountAmount: number;
+      total: number;
+      createdAt: string;
+      canAddItems: boolean;
+      canSend: boolean;
+      canPay: boolean;
+      canCancel: boolean;
+      canSplit: boolean;
+    };
+    platformId: string | null;
+    platformName: string;
+    externalRef: string;
+    deliveryStatus: string;
+    commissionPct: number;
+    commission: number;
+    net: number;
+    canAddItems: boolean;
+    canMarkReady: boolean;
+    canDeliver: boolean;
+  }[];
+}
+export function setDeliveryStatus(input: SetDeliveryStatusInput): Promise<SetDeliveryStatusOutput> {
+  return api.post<SetDeliveryStatusOutput>(`/api/public/delivery-status`, input);
 }
 
 export interface SetKitchenItemStatusInput {
@@ -878,6 +1195,7 @@ export interface SetOrderDiscountOutput {
       comboName: string | null;
       comboNameEn: string | null;
       canRemove: boolean;
+      canDiscount: boolean;
       createdAt: string;
     }[];
     subtotal: number;
@@ -894,6 +1212,53 @@ export interface SetOrderDiscountOutput {
 }
 export function setOrderDiscount(input: SetOrderDiscountInput): Promise<SetOrderDiscountOutput> {
   return api.post<SetOrderDiscountOutput>(`/api/public/order-discount`, input);
+}
+
+export interface SetOrderItemDiscountInput {
+  orderId: string;
+  itemId: string;
+  percent: number;
+  amount: number;
+}
+export interface SetOrderItemDiscountOutput {
+  order: {
+    id: string;
+    tableNumber: number;
+    parentOrderId: string | null;
+    status: string;
+    items: {
+      id: string;
+      menuItemId: string;
+      name: string;
+      nameEn: string;
+      quantity: number;
+      unitPrice: number;
+      discountPct: number;
+      discountAmount: number;
+      lineTotal: number;
+      notes: string;
+      status: string;
+      comboGroupId: string | null;
+      comboName: string | null;
+      comboNameEn: string | null;
+      canRemove: boolean;
+      canDiscount: boolean;
+      createdAt: string;
+    }[];
+    subtotal: number;
+    generalDiscountPct: number;
+    generalDiscountAmount: number;
+    total: number;
+    createdAt: string;
+    canAddItems: boolean;
+    canSend: boolean;
+    canPay: boolean;
+    canCancel: boolean;
+    canSplit: boolean;
+  };
+}
+export function setOrderItemDiscount(input: SetOrderItemDiscountInput): Promise<SetOrderItemDiscountOutput> {
+  return api.post<SetOrderItemDiscountOutput>(`/api/public/order-item-discount`, input);
 }
 
 export interface SplitOrderInput {
@@ -930,6 +1295,7 @@ export interface SplitOrderOutput {
       comboName: string | null;
       comboNameEn: string | null;
       canRemove: boolean;
+      canDiscount: boolean;
       createdAt: string;
     }[];
     subtotal: number;
@@ -964,6 +1330,7 @@ export interface SplitOrderOutput {
       comboName: string | null;
       comboNameEn: string | null;
       canRemove: boolean;
+      canDiscount: boolean;
       createdAt: string;
     }[];
     subtotal: number;
@@ -1000,6 +1367,7 @@ export interface SwitchBusinessOutput {
   features: {
     wifi: boolean;
     kitchen: boolean;
+    delivery: boolean;
   };
   canUseTill: boolean;
 }

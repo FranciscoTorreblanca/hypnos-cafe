@@ -4,7 +4,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { itemDisplayName } from "@/lib/itemName";
 
 import { apiError } from "./api-route";
-import { ACTIVE_ORDER_STATUSES, canRemoveItem, finalAmount, lineTotal, orderFlags, round2, type Caller } from "./mobileOrders";
+import { ACTIVE_ORDER_STATUSES, canDiscountItem, canRemoveItem, finalAmount, lineTotal, orderFlags, round2, type Caller } from "./mobileOrders";
 
 type Db = SupabaseClient<Database>;
 
@@ -32,7 +32,7 @@ export async function loadCaller(supabase: Db, userId: string): Promise<ApiCalle
   return { userId, businessId, roles, isAdmin };
 }
 
-const ORDER_SELECT =
+export const ORDER_SELECT =
   "id, table_number, status, created_by, parent_order_id, general_discount, general_discount_amount, created_at, order_items(id, menu_item_id, quantity, unit_price, discount, discount_amount, notes, status, created_at, combo_group_id, menu_items(name, name_en, beer_brewery), combos(name, name_en))";
 
 interface ItemRow {
@@ -90,6 +90,7 @@ export function toApiOrder(row: OrderRow, caller: Caller) {
       comboName: i.combos?.name ?? null,
       comboNameEn: i.combos?.name_en || i.combos?.name || null,
       canRemove: canRemoveItem(facts, i.status, caller),
+      canDiscount: canDiscountItem(caller.isAdmin, row.status, i.combo_group_id),
       createdAt: i.created_at,
     };
   });

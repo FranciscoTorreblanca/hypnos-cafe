@@ -7,6 +7,7 @@ export type Table = ListTablesOutput["tables"][number];
 export type Order = NonNullable<Table["order"]>;
 export type OrderItem = Order["items"][number];
 export type MenuItem = GetMenuOutput["items"][number];
+export type Combo = GetMenuOutput["combos"][number];
 
 export const tablesStore = createResource(async () => (await listTables()).tables);
 export const menuStore = createResource(getMenu);

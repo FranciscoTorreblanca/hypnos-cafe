@@ -11,6 +11,7 @@ import { SkeletonRows } from "@/components/app/Skeleton";
 import { EmptyState } from "@/components/native/EmptyState";
 import { HeaderActions } from "@/components/native/HeaderActions";
 import { Text } from "@/components/ui/Text";
+import { deliveryCount, deliveryStore } from "@/lib/delivery";
 import { countProducts, t, tableTitle } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
 import { money } from "@/lib/money";
@@ -37,20 +38,26 @@ export default function TablesScreen() {
   const clearance = useTabBarClearance();
   const c = useThemeColors();
   const { data, error } = tablesStore.use();
+  const delivery = deliveryStore.use();
   const [pulling, setPulling] = useState(false);
 
   const session = state.status === "ready" ? state.session : null;
   const usable = Boolean(session && session.isStaff && session.currentBusinessId && !session.attendanceRequired);
   const businessId = session?.currentBusinessId;
+  const hasDelivery = Boolean(usable && session?.features.delivery);
 
   useFocusEffect(
     useCallback(() => {
       if (!usable) return;
-      void tablesStore.refresh();
+      const look = () => {
+        void tablesStore.refresh();
+        if (hasDelivery) void deliveryStore.refresh();
+      };
+      look();
       // Other phones and the web app change the room too: look again every half minute while this screen is shown.
-      const timer = setInterval(() => void tablesStore.refresh(), 30_000);
+      const timer = setInterval(look, 30_000);
       return () => clearInterval(timer);
-    }, [usable, businessId]),
+    }, [usable, businessId, hasDelivery]),
   );
 
   const rows = useMemo<Row[]>(
@@ -71,7 +78,14 @@ export default function TablesScreen() {
 
   if (!session) return null;
 
-  const actions = <HeaderActions actions={usable ? [{ icon: "plus", label: t("newTable"), onPress: () => router.push("/new-table") }] : []} />;
+  const actions = <HeaderActions actions={
+        usable
+          ? [
+              ...(rows.length > 1 ? [{ icon: "arrow.up.arrow.down" as const, label: t("reorderTables"), onPress: () => router.push("/reorder-tables") }] : []),
+              { icon: "plus" as const, label: t("newTable"), onPress: () => router.push("/new-table") },
+            ]
+          : []
+      } />;
 
   if (!usable) return <StaffGate>{null}</StaffGate>;
 
@@ -97,8 +111,27 @@ export default function TablesScreen() {
           />
         }
         ListHeaderComponent={
-          session.businesses.length > 1 && business ? (
-            <Text className="px-margin pb-stack text-[15px] leading-[20px] text-muted-foreground">{business.name}</Text>
+          (session.businesses.length > 1 && business) || hasDelivery ? (
+            <View>
+              {session.businesses.length > 1 && business ? (
+                <Text className="px-margin pb-stack text-[15px] leading-[20px] text-muted-foreground">{business.name}</Text>
+              ) : null}
+              {hasDelivery ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`${t("delivery")}, ${deliveryCount(delivery.data?.orders.length ?? 0)}`}
+                  onPress={() => router.push("/delivery")}
+                  className="min-h-[68px] flex-row items-center gap-item border-b border-border px-margin py-item active:bg-secondary"
+                >
+                  <SymbolView {...symbolProps("bicycle")} size={22} tintColor={c.foreground} />
+                  <View className="flex-1 gap-inline">
+                    <Text className="text-[17px] font-semibold leading-[22px]">{t("delivery")}</Text>
+                    <Text className="text-[15px] leading-[20px] text-muted-foreground">{deliveryCount(delivery.data?.orders.length ?? 0)}</Text>
+                  </View>
+                  <SymbolView {...symbolProps("chevron.right")} size={14} tintColor={c.mutedForeground} />
+                </Pressable>
+              ) : null}
+            </View>
           ) : undefined
         }
         ItemSeparatorComponent={() => <View className="ml-[48px] h-hairline bg-border" />}

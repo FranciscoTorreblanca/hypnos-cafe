@@ -2,8 +2,8 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { TableSchema } from "@/lib/api-schemas/orders";
-import { apiDelete, apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
-import { buildTables, nextTableNumber } from "@/lib/mobileOrders";
+import { apiDelete, apiError, apiGet, apiHandlers, apiPost, apiPut } from "@/lib/api-route";
+import { arrangeTables, buildTables, nextTableNumber } from "@/lib/mobileOrders";
 
 const TablesOutput = z.object({ tables: z.array(TableSchema) });
 
@@ -22,6 +22,25 @@ export const Route = createFileRoute("/api/public/tables")({
           ]);
           const orders = rows.map((row) => toApiOrder(row, caller));
           return { tables: buildTables(orders, settings.names, settings.order) };
+        },
+      }),
+      apiPut({
+        name: "reorderTables",
+        // The table numbers in the order the room should list them.
+        input: z.object({ numbers: z.array(z.number().int().min(1)).max(500) }),
+        output: TablesOutput,
+        handler: async ({ input, supabase, userId }) => {
+          const { loadCaller, loadActiveOrders, loadTableSettings, toApiOrder, writeSetting } = await import("@/lib/mobileApi.server");
+          const caller = await loadCaller(supabase, userId);
+          const [rows, settings] = await Promise.all([
+            loadActiveOrders(supabase, caller),
+            loadTableSettings(supabase, caller.businessId),
+          ]);
+          const orders = rows.map((row) => toApiOrder(row, caller));
+          const known = buildTables(orders, settings.names, settings.order).map((table) => table.number);
+          const order = arrangeTables(input.numbers, known);
+          await writeSetting(supabase, caller.businessId, "table_order", JSON.stringify(order));
+          return { tables: buildTables(orders, settings.names, order) };
         },
       }),
       apiPost({

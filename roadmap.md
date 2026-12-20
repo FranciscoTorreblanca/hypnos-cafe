@@ -42,7 +42,8 @@
 - [x] Presupuesto en el teléfono (admins): disponible, efectivo y tarjeta, delivery por cobrar, el mes (ingresos, costos fijos y variables, resultado), gasto por categoría, gastos fijos con vencimiento, registrar gasto (con deshacer), pagar gasto fijo, transferir entre efectivo y tarjeta, y gastos registrados
 - [x] Presupuesto: guardar gasto fijo y vencimiento juntos; impedir que respuestas tardías al guardar o deshacer sustituyan saldos de otro negocio; pruebas y Quick view con datos simulados.
 - [ ] Presupuesto, pendiente en el teléfono: deudas con proveedores, crear y editar gastos fijos, ajustes de saldo y gastos con fecha anterior
-- [ ] Órdenes, pendiente en el teléfono: combos, descuento por producto, pedidos de delivery y reordenar mesas
+- [x] Órdenes en el teléfono: combos con sus opciones, descuento por producto (admins), órdenes de delivery (plataforma, precios propios, lista, entregada, cancelar) y ordenar mesas; recorrido en Quick view con un negocio de prueba
+- [ ] Órdenes, pendiente en el teléfono: quitar un combo completo de una sola vez y extras o notas en productos de delivery ya agregados
 - [ ] Cobro, pendiente en el teléfono: foto de evidencia de transferencia, envío del cobro a la terminal de Mercado Pago, ticket de pre-cuenta
 - [ ] Uso sin conexión en el teléfono
 - [ ] Notificaciones en el teléfono

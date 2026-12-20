@@ -42,6 +42,11 @@ export function AppStack() {
         <Stack.Screen name="order/split" options={{ title: t("split") }} />
         <Stack.Screen name="order/discount" options={{ title: t("discount") }} />
         <Stack.Screen name="order/cancel" options={{ title: t("cancelOrder") }} />
+        <Stack.Screen name="reorder-tables" options={{ title: t("reorderTables") }} />
+        <Stack.Screen name="delivery/index" options={{ title: t("deliveryOrders") }} />
+        <Stack.Screen name="delivery/new" options={{ title: t("newDelivery") }} />
+        <Stack.Screen name="delivery/[id]" options={{ title: t("delivery") }} />
+        <Stack.Screen name="delivery/cancel" options={{ title: t("cancelOrder") }} />
         <Stack.Screen name="till-move" options={{ title: t("addMovement") }} />
         <Stack.Screen name="till-open" options={{ title: t("openTill") }} />
         <Stack.Screen name="till-close" options={{ title: t("closeTill") }} />

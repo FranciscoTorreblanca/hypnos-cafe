@@ -8,12 +8,13 @@ import { Chip } from "@/components/app/Chip";
 import { Field } from "@/components/app/Field";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
-import { setOrderDiscount } from "@/lib/api.gen";
+import { setOrderDiscount, setOrderItemDiscount } from "@/lib/api.gen";
 import { errorText } from "@/lib/errors";
-import { t } from "@/lib/i18n";
+import { pick, t } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
 import { money, parseAmount } from "@/lib/money";
 import { keyboardScrollProps } from "@/lib/motion";
+import { discountPreview } from "@/lib/orderRules";
 import { findOrder, findTable, putOrder, tablesStore } from "@/lib/tables";
 import { tabular } from "@/lib/text";
 import { space } from "@/lib/theme";
@@ -21,29 +22,35 @@ import { space } from "@/lib/theme";
 const OPTIONS = [0, 5, 10, 15, 20, 50];
 
 export default function DiscountScreen() {
-  const params = useLocalSearchParams<{ table: string; orderId?: string }>();
+  // With `item`, the discount is for that one product instead of the whole order.
+  const params = useLocalSearchParams<{ table: string; orderId?: string; item?: string }>();
   const router = useRouter();
   const toast = useToast();
   const { data } = tablesStore.use();
   const order = findOrder(findTable(data, Number(params.table)), params.orderId);
-  const [percent, setPercent] = useState<number | null>(order ? (OPTIONS.includes(order.generalDiscountPct) ? order.generalDiscountPct : null) : 0);
-  const [custom, setCustom] = useState(order && !OPTIONS.includes(order.generalDiscountPct) ? String(order.generalDiscountPct) : "");
-  const [amountText, setAmountText] = useState(order && order.generalDiscountAmount > 0 ? String(order.generalDiscountAmount) : "");
+  const item = params.item ? (order?.items.find((i) => i.id === params.item) ?? null) : null;
+  const savedPct = item ? item.discountPct : (order?.generalDiscountPct ?? 0);
+  const savedAmount = item ? item.discountAmount : (order?.generalDiscountAmount ?? 0);
+  const [percent, setPercent] = useState<number | null>(OPTIONS.includes(savedPct) ? savedPct : null);
+  const [custom, setCustom] = useState(OPTIONS.includes(savedPct) ? "" : String(savedPct));
+  const [amountText, setAmountText] = useState(savedAmount > 0 ? String(savedAmount) : "");
   const [busy, setBusy] = useState(false);
 
-  if (!order) return <View className="flex-1 bg-background" />;
+  if (!order || (params.item && !item)) return <View className="flex-1 bg-background" />;
 
-  const chosen = Math.min(100, percent ?? parseAmount(custom));
   // The fixed part comes off after the percentage and never takes more than what is left.
-  const afterPercent = order.subtotal * (1 - chosen / 100);
-  const amount = Math.min(parseAmount(amountText), Math.round(afterPercent * 100) / 100);
-  const total = Math.max(0, Math.round((afterPercent - amount) * 100) / 100);
+  const base = item ? item.quantity * item.unitPrice : order.subtotal;
+  const { percent: chosen, amount, total } = discountPreview(base, percent ?? parseAmount(custom), parseAmount(amountText));
+
+  const heading = item ? `${item.quantity}× ${pick(item.name, item.nameEn)}` : t("newTotal");
 
   async function submit() {
     if (!order || busy) return;
     setBusy(true);
     try {
-      const result = await setOrderDiscount({ orderId: order.id, percent: chosen, amount });
+      const result = item
+        ? await setOrderItemDiscount({ orderId: order.id, itemId: item.id, percent: chosen, amount })
+        : await setOrderDiscount({ orderId: order.id, percent: chosen, amount });
       putOrder(result.order);
       toast.show({ message: chosen > 0 || amount > 0 ? t("discountApplied") : t("discountRemoved") });
       router.back();
@@ -63,8 +70,8 @@ export default function DiscountScreen() {
           contentContainerStyle={{ padding: space.margin, paddingBottom: space.group, gap: space.inset, ...readable }}
           {...keyboardScrollProps}
         >
-          <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`${t("newTotal")} ${money(total)}`} className="gap-inline">
-            <Text className="text-[15px] leading-[20px] text-muted-foreground">{t("newTotal")}</Text>
+          <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`${heading} ${money(total)}`} className="gap-inline">
+            <Text className="text-[15px] leading-[20px] text-muted-foreground">{heading}</Text>
             <Text className="text-[34px] font-bold leading-[41px] tracking-tight" style={tabular}>
               {money(total)}
             </Text>

@@ -132,3 +132,67 @@ export function composeNotes(addonNames: string[], notes: string): string {
   const extras = addonNames.map((n) => `+ ${n}`).join(", ");
   return [extras, notes.trim()].filter((p) => p.length > 0).join(" — ");
 }
+
+export interface ComboPart {
+  menuItemId: string;
+  quantity: number;
+  /** What the product costs on its own today. */
+  price: number;
+}
+
+/** A combo's price is shared out over its products by what each costs alone, as the web app does. */
+export function comboLines(comboPrice: number, parts: ComboPart[]): { menuItemId: string; quantity: number; unitPrice: number }[] {
+  const alone = parts.reduce((s, p) => s + p.price * p.quantity, 0);
+  return parts.map((p) => ({
+    menuItemId: p.menuItemId,
+    quantity: p.quantity,
+    unitPrice: alone > 0 ? Math.round(((p.price * p.quantity) / alone) * comboPrice * 100) / 100 / p.quantity : comboPrice / parts.length,
+  }));
+}
+
+/** Every choice group of a combo takes exactly one of its own options. */
+export function comboChoicesValid(groups: { id: string; optionIds: string[] }[], choices: { groupId: string; menuItemId: string }[]): boolean {
+  if (choices.length !== groups.length) return false;
+  return groups.every((group) => {
+    const picked = choices.filter((c) => c.groupId === group.id);
+    return picked.length === 1 && group.optionIds.includes(picked[0]?.menuItemId ?? "");
+  });
+}
+
+/** Only admins discount a single product, on an open order, and never a product that came inside a combo. */
+export function canDiscountItem(isAdmin: boolean, orderStatus: string, comboGroupId: string | null): boolean {
+  return isAdmin && !comboGroupId && ADDABLE.includes(orderStatus);
+}
+
+/** The fixed part of a product's discount never takes more than what is left after the percentage. */
+export function clampItemDiscount(quantity: number, unitPrice: number, percent: number, amount: number): { percent: number; amount: number } {
+  const pct = Number.isFinite(percent) ? Math.min(100, Math.max(0, round2(percent))) : 0;
+  const left = Math.max(0, quantity * unitPrice * (1 - pct / 100));
+  const fixed = Number.isFinite(amount) && amount > 0 ? round2(Math.min(amount, left)) : 0;
+  return { percent: pct, amount: fixed };
+}
+
+/** The room's order as someone arranged it: known tables only, each once, and any table left out keeps its place at the end. */
+export function arrangeTables(requested: number[], known: number[]): number[] {
+  const left = new Set(known);
+  const result: number[] = [];
+  for (const n of requested) if (left.delete(n)) result.push(n);
+  for (const n of known) if (left.delete(n)) result.push(n);
+  return result;
+}
+
+/** What a delivery order can do next: it is marked ready once, and handed over only with products on it. */
+export function deliverySteps(orderStatus: string, deliveryStatus: string | null, itemCount: number) {
+  const open = orderStatus !== "cancelled" && orderStatus !== "paid" && deliveryStatus !== "delivered";
+  return {
+    canAddItems: open && deliveryStatus === "accepted",
+    canMarkReady: open && deliveryStatus === "accepted" && itemCount > 0,
+    canDeliver: open && itemCount > 0,
+  };
+}
+
+/** What the platform keeps of a delivery sale and what reaches the business. */
+export function deliveryMoney(gross: number, commissionPct: number) {
+  const commission = round2((gross * Math.max(0, commissionPct)) / 100);
+  return { commission, net: round2(gross - commission) };
+}

@@ -33,7 +33,7 @@ function resetData() {
 /** A server published before sections were per business answers without them: keep what that version showed. */
 function complete(session: AppSession): AppSession {
   const partial = session as Partial<AppSession>;
-  return { ...session, features: partial.features ?? { wifi: false, kitchen: true }, canUseTill: partial.canUseTill ?? true };
+  return { ...session, features: { wifi: false, kitchen: true, delivery: false, ...partial.features }, canUseTill: partial.canUseTill ?? true };
 }
 
 export async function loadSession(): Promise<void> {

@@ -48,12 +48,15 @@ import { Route as ApiPublicBudgetRouteImport } from './routes/api/public/budget'
 import { Route as ApiPublicBudgetExpensesRouteImport } from './routes/api/public/budget-expenses'
 import { Route as ApiPublicBudgetTransferRouteImport } from './routes/api/public/budget-transfer'
 import { Route as ApiPublicDashboardRouteImport } from './routes/api/public/dashboard'
+import { Route as ApiPublicDeliveryRouteImport } from './routes/api/public/delivery'
+import { Route as ApiPublicDeliveryStatusRouteImport } from './routes/api/public/delivery-status'
 import { Route as ApiPublicKitchenRouteImport } from './routes/api/public/kitchen'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
 import { Route as ApiPublicMenuRouteImport } from './routes/api/public/menu'
 import { Route as ApiPublicOrderCancelRouteImport } from './routes/api/public/order-cancel'
 import { Route as ApiPublicOrderDiscountRouteImport } from './routes/api/public/order-discount'
 import { Route as ApiPublicOrderHistoryRouteImport } from './routes/api/public/order-history'
+import { Route as ApiPublicOrderItemDiscountRouteImport } from './routes/api/public/order-item-discount'
 import { Route as ApiPublicOrderItemsRouteImport } from './routes/api/public/order-items'
 import { Route as ApiPublicOrderPayRouteImport } from './routes/api/public/order-pay'
 import { Route as ApiPublicOrderSendRouteImport } from './routes/api/public/order-send'
@@ -266,6 +269,16 @@ const ApiPublicDashboardRoute = ApiPublicDashboardRouteImport.update({
   path: '/api/public/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicDeliveryRoute = ApiPublicDeliveryRouteImport.update({
+  id: '/api/public/delivery',
+  path: '/api/public/delivery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicDeliveryStatusRoute = ApiPublicDeliveryStatusRouteImport.update({
+  id: '/api/public/delivery-status',
+  path: '/api/public/delivery-status',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicKitchenRoute = ApiPublicKitchenRouteImport.update({
   id: '/api/public/kitchen',
   path: '/api/public/kitchen',
@@ -296,6 +309,12 @@ const ApiPublicOrderHistoryRoute = ApiPublicOrderHistoryRouteImport.update({
   path: '/api/public/order-history',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicOrderItemDiscountRoute =
+  ApiPublicOrderItemDiscountRouteImport.update({
+    id: '/api/public/order-item-discount',
+    path: '/api/public/order-item-discount',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicOrderItemsRoute = ApiPublicOrderItemsRouteImport.update({
   id: '/api/public/order-items',
   path: '/api/public/order-items',
@@ -422,12 +441,15 @@ export interface FileRoutesByFullPath {
   '/api/public/budget-expenses': typeof ApiPublicBudgetExpensesRoute
   '/api/public/budget-transfer': typeof ApiPublicBudgetTransferRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
+  '/api/public/delivery': typeof ApiPublicDeliveryRoute
+  '/api/public/delivery-status': typeof ApiPublicDeliveryStatusRoute
   '/api/public/kitchen': typeof ApiPublicKitchenRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/menu': typeof ApiPublicMenuRoute
   '/api/public/order-cancel': typeof ApiPublicOrderCancelRoute
   '/api/public/order-discount': typeof ApiPublicOrderDiscountRoute
   '/api/public/order-history': typeof ApiPublicOrderHistoryRoute
+  '/api/public/order-item-discount': typeof ApiPublicOrderItemDiscountRoute
   '/api/public/order-items': typeof ApiPublicOrderItemsRoute
   '/api/public/order-pay': typeof ApiPublicOrderPayRoute
   '/api/public/order-send': typeof ApiPublicOrderSendRoute
@@ -484,12 +506,15 @@ export interface FileRoutesByTo {
   '/api/public/budget-expenses': typeof ApiPublicBudgetExpensesRoute
   '/api/public/budget-transfer': typeof ApiPublicBudgetTransferRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
+  '/api/public/delivery': typeof ApiPublicDeliveryRoute
+  '/api/public/delivery-status': typeof ApiPublicDeliveryStatusRoute
   '/api/public/kitchen': typeof ApiPublicKitchenRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/menu': typeof ApiPublicMenuRoute
   '/api/public/order-cancel': typeof ApiPublicOrderCancelRoute
   '/api/public/order-discount': typeof ApiPublicOrderDiscountRoute
   '/api/public/order-history': typeof ApiPublicOrderHistoryRoute
+  '/api/public/order-item-discount': typeof ApiPublicOrderItemDiscountRoute
   '/api/public/order-items': typeof ApiPublicOrderItemsRoute
   '/api/public/order-pay': typeof ApiPublicOrderPayRoute
   '/api/public/order-send': typeof ApiPublicOrderSendRoute
@@ -549,12 +574,15 @@ export interface FileRoutesById {
   '/api/public/budget-expenses': typeof ApiPublicBudgetExpensesRoute
   '/api/public/budget-transfer': typeof ApiPublicBudgetTransferRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
+  '/api/public/delivery': typeof ApiPublicDeliveryRoute
+  '/api/public/delivery-status': typeof ApiPublicDeliveryStatusRoute
   '/api/public/kitchen': typeof ApiPublicKitchenRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/menu': typeof ApiPublicMenuRoute
   '/api/public/order-cancel': typeof ApiPublicOrderCancelRoute
   '/api/public/order-discount': typeof ApiPublicOrderDiscountRoute
   '/api/public/order-history': typeof ApiPublicOrderHistoryRoute
+  '/api/public/order-item-discount': typeof ApiPublicOrderItemDiscountRoute
   '/api/public/order-items': typeof ApiPublicOrderItemsRoute
   '/api/public/order-pay': typeof ApiPublicOrderPayRoute
   '/api/public/order-send': typeof ApiPublicOrderSendRoute
@@ -614,12 +642,15 @@ export interface FileRouteTypes {
     | '/api/public/budget-expenses'
     | '/api/public/budget-transfer'
     | '/api/public/dashboard'
+    | '/api/public/delivery'
+    | '/api/public/delivery-status'
     | '/api/public/kitchen'
     | '/api/public/links'
     | '/api/public/menu'
     | '/api/public/order-cancel'
     | '/api/public/order-discount'
     | '/api/public/order-history'
+    | '/api/public/order-item-discount'
     | '/api/public/order-items'
     | '/api/public/order-pay'
     | '/api/public/order-send'
@@ -676,12 +707,15 @@ export interface FileRouteTypes {
     | '/api/public/budget-expenses'
     | '/api/public/budget-transfer'
     | '/api/public/dashboard'
+    | '/api/public/delivery'
+    | '/api/public/delivery-status'
     | '/api/public/kitchen'
     | '/api/public/links'
     | '/api/public/menu'
     | '/api/public/order-cancel'
     | '/api/public/order-discount'
     | '/api/public/order-history'
+    | '/api/public/order-item-discount'
     | '/api/public/order-items'
     | '/api/public/order-pay'
     | '/api/public/order-send'
@@ -740,12 +774,15 @@ export interface FileRouteTypes {
     | '/api/public/budget-expenses'
     | '/api/public/budget-transfer'
     | '/api/public/dashboard'
+    | '/api/public/delivery'
+    | '/api/public/delivery-status'
     | '/api/public/kitchen'
     | '/api/public/links'
     | '/api/public/menu'
     | '/api/public/order-cancel'
     | '/api/public/order-discount'
     | '/api/public/order-history'
+    | '/api/public/order-item-discount'
     | '/api/public/order-items'
     | '/api/public/order-pay'
     | '/api/public/order-send'
@@ -780,12 +817,15 @@ export interface RootRouteChildren {
   ApiPublicBudgetExpensesRoute: typeof ApiPublicBudgetExpensesRoute
   ApiPublicBudgetTransferRoute: typeof ApiPublicBudgetTransferRoute
   ApiPublicDashboardRoute: typeof ApiPublicDashboardRoute
+  ApiPublicDeliveryRoute: typeof ApiPublicDeliveryRoute
+  ApiPublicDeliveryStatusRoute: typeof ApiPublicDeliveryStatusRoute
   ApiPublicKitchenRoute: typeof ApiPublicKitchenRoute
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
   ApiPublicMenuRoute: typeof ApiPublicMenuRoute
   ApiPublicOrderCancelRoute: typeof ApiPublicOrderCancelRoute
   ApiPublicOrderDiscountRoute: typeof ApiPublicOrderDiscountRoute
   ApiPublicOrderHistoryRoute: typeof ApiPublicOrderHistoryRoute
+  ApiPublicOrderItemDiscountRoute: typeof ApiPublicOrderItemDiscountRoute
   ApiPublicOrderItemsRoute: typeof ApiPublicOrderItemsRoute
   ApiPublicOrderPayRoute: typeof ApiPublicOrderPayRoute
   ApiPublicOrderSendRoute: typeof ApiPublicOrderSendRoute
@@ -1078,6 +1118,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicDashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/delivery': {
+      id: '/api/public/delivery'
+      path: '/api/public/delivery'
+      fullPath: '/api/public/delivery'
+      preLoaderRoute: typeof ApiPublicDeliveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/delivery-status': {
+      id: '/api/public/delivery-status'
+      path: '/api/public/delivery-status'
+      fullPath: '/api/public/delivery-status'
+      preLoaderRoute: typeof ApiPublicDeliveryStatusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/kitchen': {
       id: '/api/public/kitchen'
       path: '/api/public/kitchen'
@@ -1118,6 +1172,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/order-history'
       fullPath: '/api/public/order-history'
       preLoaderRoute: typeof ApiPublicOrderHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/order-item-discount': {
+      id: '/api/public/order-item-discount'
+      path: '/api/public/order-item-discount'
+      fullPath: '/api/public/order-item-discount'
+      preLoaderRoute: typeof ApiPublicOrderItemDiscountRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/order-items': {
@@ -1329,12 +1390,15 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicBudgetExpensesRoute: ApiPublicBudgetExpensesRoute,
   ApiPublicBudgetTransferRoute: ApiPublicBudgetTransferRoute,
   ApiPublicDashboardRoute: ApiPublicDashboardRoute,
+  ApiPublicDeliveryRoute: ApiPublicDeliveryRoute,
+  ApiPublicDeliveryStatusRoute: ApiPublicDeliveryStatusRoute,
   ApiPublicKitchenRoute: ApiPublicKitchenRoute,
   ApiPublicLinksRoute: ApiPublicLinksRoute,
   ApiPublicMenuRoute: ApiPublicMenuRoute,
   ApiPublicOrderCancelRoute: ApiPublicOrderCancelRoute,
   ApiPublicOrderDiscountRoute: ApiPublicOrderDiscountRoute,
   ApiPublicOrderHistoryRoute: ApiPublicOrderHistoryRoute,
+  ApiPublicOrderItemDiscountRoute: ApiPublicOrderItemDiscountRoute,
   ApiPublicOrderItemsRoute: ApiPublicOrderItemsRoute,
   ApiPublicOrderPayRoute: ApiPublicOrderPayRoute,
   ApiPublicOrderSendRoute: ApiPublicOrderSendRoute,

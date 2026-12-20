@@ -135,6 +135,7 @@ export default function OrderScreen() {
             const name = pick(item.name, item.nameEn);
             const statusKey = STATUS_KEYS[item.status];
             const combo = item.comboName ? pick(item.comboName, item.comboNameEn) : null;
+            const off = [item.discountPct > 0 ? `−${item.discountPct}%` : null, item.discountAmount > 0 ? `−${money(item.discountAmount)}` : null].filter(Boolean).join(" ");
             return (
               <View className="min-h-[56px] flex-row items-start gap-item py-item pl-margin pr-stack">
                 <Text className="w-[36px] text-[17px] leading-[22px] text-muted-foreground" style={tabular}>
@@ -143,6 +144,7 @@ export default function OrderScreen() {
                 <View className="flex-1 gap-inline">
                   {combo ? <Text className="text-[13px] font-semibold leading-[18px] text-muted-foreground">{combo}</Text> : null}
                   <Text className="text-[17px] leading-[22px]">{name}</Text>
+                  {off ? <Text className="text-[15px] leading-[20px] text-emerald-700 dark:text-emerald-300">{off}</Text> : null}
                   {item.notes ? <Text className="text-[15px] leading-[20px] text-muted-foreground">{item.notes}</Text> : null}
                   {order.status !== "pending" && statusKey ? (
                     <Text
@@ -158,6 +160,16 @@ export default function OrderScreen() {
                 <Text className="text-[17px] leading-[22px]" style={tabular}>
                   {money(item.lineTotal)}
                 </Text>
+                {item.canDiscount ? (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={t("itemDiscountFor", { name })}
+                    onPress={() => router.push({ pathname: "/order/discount", params: { ...route, item: item.id } })}
+                    className="-mt-[11px] min-h-[44px] min-w-[44px] items-center justify-center rounded-full active:bg-secondary"
+                  >
+                    <SymbolView {...symbolProps("tag")} size={18} tintColor={off ? c.primary : c.mutedForeground} />
+                  </Pressable>
+                ) : null}
                 {item.canRemove ? (
                   <Pressable
                     accessibilityRole="button"
