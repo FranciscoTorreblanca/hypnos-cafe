@@ -118,3 +118,55 @@ export function transferLegs(from: "cash" | "card", amount: number) {
 }
 
 export const EXPENSE_PAGE = 30;
+
+const round2 = (value: number) => Math.round(value * 100) / 100;
+
+/**
+ * When an expense counts as paid. Today (or no day) is the moment it was recorded; an earlier day is filed at
+ * 12:00 UTC of that day, which is still that calendar day in every business time zone. A day after today is refused.
+ */
+export function expensePaidAt(paidOn: string | undefined, today: string, now: Date): string | null {
+  if (!paidOn || paidOn === today) return now.toISOString();
+  if (paidOn > today) return null;
+  return `${paidOn}T12:00:00.000Z`;
+}
+
+/** What a balance has to move by to read the amount the owner counted; 0 when it already does. */
+export function adjustmentDelta(current: number, target: number): number {
+  return round2(target - current);
+}
+
+export type DebtTone = "settled" | "overdue" | "soon" | "pending";
+
+/** What is still owed on a debt and how urgent it is: late, due within a week, or simply pending. */
+export function debtStatus(debt: { amount: number; paid: number; settled: boolean; dueOn: string | null }, today: string) {
+  const outstanding = debt.settled ? 0 : round2(Math.max(0, debt.amount - debt.paid));
+  const days = debt.dueOn ? daysBetween(today, debt.dueOn) : null;
+  const tone: DebtTone = debt.settled ? "settled" : days === null ? "pending" : days < 0 ? "overdue" : days <= 7 ? "soon" : "pending";
+  return { outstanding, daysUntilDue: debt.settled ? null : days, tone };
+}
+
+/** What the business owes in all, and how much of it is already late. */
+export function debtTotals(debts: { outstanding: number; tone: string }[]) {
+  let total = 0;
+  let overdue = 0;
+  for (const debt of debts) {
+    total += debt.outstanding;
+    if (debt.tone === "overdue") overdue += debt.outstanding;
+  }
+  return { total: round2(total), overdue: round2(overdue) };
+}
+
+/** A payment never covers more than what is still owed. */
+export function debtPayment(amount: number, paid: number, pay: number) {
+  const applied = round2(Math.min(Math.max(0, pay), Math.max(0, amount - paid)));
+  const nextPaid = round2(paid + applied);
+  return { applied, paid: nextPaid, settled: nextPaid >= amount - 0.001 };
+}
+
+/** A debt whose amount is edited is settled exactly when what was paid already covers it. */
+export function debtSettled(amount: number, paid: number): boolean {
+  return amount > 0 && paid >= amount - 0.001;
+}
+
+export const SETTLED_DEBTS_SHOWN = 50;

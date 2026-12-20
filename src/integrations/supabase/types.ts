@@ -2452,6 +2452,55 @@ export type Database = {
           },
         ]
       }
+      supplier_debt_payments: {
+        Row: {
+          amount: number
+          as_expense: boolean
+          business_id: string
+          created_at: string
+          created_by: string
+          debt_id: string
+          id: string
+          payment_source: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount: number
+          as_expense?: boolean
+          business_id: string
+          created_at?: string
+          created_by?: string
+          debt_id: string
+          id: string
+          payment_source: string
+        }
+        Update: {
+          amount?: number
+          as_expense?: boolean
+          business_id?: string
+          created_at?: string
+          created_by?: string
+          debt_id?: string
+          id?: string
+          payment_source?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplier_debt_payments_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "supplier_debt_payments_debt_id_fkey"
+            columns: ["debt_id"]
+            isOneToOne: false
+            referencedRelation: "supplier_debts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       supplier_debts: {
         Row: {
           amount: number
@@ -3287,6 +3336,18 @@ export type Database = {
           _id: string
           _next_due?: string
           _note: string
+          _paid_at: string
+          _source: string
+        }
+        Returns: undefined
+      }
+      mobile_budget_pay_debt: {
+        Args: {
+          _amount: number
+          _as_expense: boolean
+          _business_id: string
+          _debt_id: string
+          _id: string
           _paid_at: string
           _source: string
         }

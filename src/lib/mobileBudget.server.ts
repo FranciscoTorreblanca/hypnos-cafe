@@ -4,7 +4,7 @@ import type { Database } from "@/integrations/supabase/types";
 
 import { apiError } from "./api-route";
 import type { ApiCaller } from "./mobileApi.server";
-import { EXPENSE_PAGE, daysBetween, dueTone, monthPicture, monthlyAmount, nextDueAfterPayment, paidThisCycle, transferLegs } from "./mobileBudget";
+import { EXPENSE_PAGE, daysBetween, dueTone, expensePaidAt, monthPicture, monthlyAmount, nextDueAfterPayment, paidThisCycle, transferLegs } from "./mobileBudget";
 import { dayKey } from "./mobileDashboard";
 import { nextOffset } from "./mobileReports";
 import { requireAdmin } from "./mobileReports.server";
@@ -121,6 +121,8 @@ export interface ExpenseInput {
   source: "cash" | "card" | "other";
   note: string;
   fixedId?: string | undefined;
+  /** The calendar day it was paid, when that was before today. */
+  paidOn?: string | undefined;
 }
 
 /** Records an expense once: a retried request with the same id changes nothing. A cash expense leaves the till through the database's own rule. */
@@ -152,10 +154,11 @@ export async function addExpense(supabase: Db, caller: ApiCaller, input: Expense
     fixed = data;
   }
 
-  // Resolve the date before writing anything; the RPC commits both changes together.
-  const next = fixed
-    ? nextDueAfterPayment(fixed.frequency, fixed.next_due_date, dayKey(now, await businessTimeZone(supabase, caller.businessId)))
-    : null;
+  // Resolve the dates before writing anything; the RPC commits both changes together.
+  const today = dayKey(now, await businessTimeZone(supabase, caller.businessId));
+  const paidAt = expensePaidAt(input.paidOn, today, now);
+  if (!paidAt) throw apiError(400, "The expense date cannot be after today");
+  const next = fixed ? nextDueAfterPayment(fixed.frequency, fixed.next_due_date, input.paidOn && input.paidOn < today ? input.paidOn : today) : null;
   const { error } = await supabase.rpc("mobile_budget_add_expense", {
     _id: input.id,
     _business_id: caller.businessId,
@@ -163,7 +166,7 @@ export async function addExpense(supabase: Db, caller: ApiCaller, input: Expense
     _amount: Math.round(input.amount * 100) / 100,
     _source: input.source,
     _note: input.note,
-    _paid_at: now.toISOString(),
+    _paid_at: paidAt,
     ...(fixed ? { _fixed_id: fixed.id } : {}),
     ...(fixed?.next_due_date ? { _expected_due: fixed.next_due_date } : {}),
     ...(next ? { _next_due: next } : {}),

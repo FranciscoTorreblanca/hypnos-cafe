@@ -13,6 +13,7 @@ export interface AddBudgetExpenseInput {
   source: "cash" | "card" | "other";
   note: string;
   fixedId?: string;
+  paidOn?: string;
 }
 export interface AddBudgetExpenseOutput {
   businessId: string;
@@ -178,6 +179,59 @@ export function addTillMovement(input: AddTillMovementInput): Promise<AddTillMov
   return api.post<AddTillMovementOutput>(`/api/public/till`, input);
 }
 
+export interface AdjustBudgetBalanceInput {
+  id: string;
+  source: "cash" | "card";
+  target: number;
+  note: string;
+}
+export interface AdjustBudgetBalanceOutput {
+  businessId: string;
+  confirmedAt: string;
+  cash: number;
+  card: number;
+  total: number;
+  deliveryPending: number;
+  month: {
+    income: number;
+    fixedPlan: number;
+    fixedPaid: number;
+    variableSpent: number;
+    spent: number;
+    result: number;
+    coverage: number;
+  };
+  spending: {
+    id: string;
+    name: string;
+    nameEn: string;
+    color: string;
+    amount: number;
+  }[];
+  categories: {
+    id: string;
+    name: string;
+    nameEn: string;
+    kind: string;
+  }[];
+  fixed: {
+    id: string;
+    name: string;
+    categoryId: string | null;
+    amount: number;
+    monthly: number;
+    frequency: string;
+    source: string;
+    nextDue: string | null;
+    daysUntilDue: number | null;
+    tone: string;
+    paid: boolean;
+  }[];
+}
+export function adjustBudgetBalance(input: AdjustBudgetBalanceInput): Promise<AdjustBudgetBalanceOutput> {
+  return api.post<AdjustBudgetBalanceOutput>(`/api/public/budget-adjust`, input);
+}
+
 export interface CancelOrderInput {
   orderId: string;
   reason: string;
@@ -283,6 +337,48 @@ export function createTable(input: CreateTableInput): Promise<CreateTableOutput>
   return api.post<CreateTableOutput>(`/api/public/tables`, input);
 }
 
+export interface DeleteBudgetDebtInput {
+  id: string;
+}
+export interface DeleteBudgetDebtOutput {
+  businessId: string;
+  total: number;
+  overdue: number;
+  pending: {
+    id: string;
+    provider: string;
+    description: string;
+    amount: number;
+    paid: number;
+    outstanding: number;
+    issuedOn: string;
+    dueOn: string | null;
+    daysUntilDue: number | null;
+    tone: string;
+    source: string;
+    notes: string;
+    settled: boolean;
+  }[];
+  settled: {
+    id: string;
+    provider: string;
+    description: string;
+    amount: number;
+    paid: number;
+    outstanding: number;
+    issuedOn: string;
+    dueOn: string | null;
+    daysUntilDue: number | null;
+    tone: string;
+    source: string;
+    notes: string;
+    settled: boolean;
+  }[];
+}
+export function deleteBudgetDebt(input: DeleteBudgetDebtInput): Promise<DeleteBudgetDebtOutput> {
+  return api.delete<DeleteBudgetDebtOutput>(`/api/public/budget-debts` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface DeleteBudgetExpenseInput {
   id: string;
 }
@@ -331,6 +427,56 @@ export interface DeleteBudgetExpenseOutput {
 }
 export function deleteBudgetExpense(input: DeleteBudgetExpenseInput): Promise<DeleteBudgetExpenseOutput> {
   return api.delete<DeleteBudgetExpenseOutput>(`/api/public/budget-expenses` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface DeleteBudgetFixedInput {
+  id: string;
+}
+export interface DeleteBudgetFixedOutput {
+  businessId: string;
+  confirmedAt: string;
+  cash: number;
+  card: number;
+  total: number;
+  deliveryPending: number;
+  month: {
+    income: number;
+    fixedPlan: number;
+    fixedPaid: number;
+    variableSpent: number;
+    spent: number;
+    result: number;
+    coverage: number;
+  };
+  spending: {
+    id: string;
+    name: string;
+    nameEn: string;
+    color: string;
+    amount: number;
+  }[];
+  categories: {
+    id: string;
+    name: string;
+    nameEn: string;
+    kind: string;
+  }[];
+  fixed: {
+    id: string;
+    name: string;
+    categoryId: string | null;
+    amount: number;
+    monthly: number;
+    frequency: string;
+    source: string;
+    nextDue: string | null;
+    daysUntilDue: number | null;
+    tone: string;
+    paid: boolean;
+  }[];
+}
+export function deleteBudgetFixed(input: DeleteBudgetFixedInput): Promise<DeleteBudgetFixedOutput> {
+  return api.delete<DeleteBudgetFixedOutput>(`/api/public/budget-fixed` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface DeleteTableInput {
@@ -599,6 +745,45 @@ export interface GetWifiOutput {
 }
 export function getWifi(): Promise<GetWifiOutput> {
   return api.get<GetWifiOutput>(`/api/public/wifi`);
+}
+
+export interface ListBudgetDebtsOutput {
+  businessId: string;
+  total: number;
+  overdue: number;
+  pending: {
+    id: string;
+    provider: string;
+    description: string;
+    amount: number;
+    paid: number;
+    outstanding: number;
+    issuedOn: string;
+    dueOn: string | null;
+    daysUntilDue: number | null;
+    tone: string;
+    source: string;
+    notes: string;
+    settled: boolean;
+  }[];
+  settled: {
+    id: string;
+    provider: string;
+    description: string;
+    amount: number;
+    paid: number;
+    outstanding: number;
+    issuedOn: string;
+    dueOn: string | null;
+    daysUntilDue: number | null;
+    tone: string;
+    source: string;
+    notes: string;
+    settled: boolean;
+  }[];
+}
+export function listBudgetDebts(): Promise<ListBudgetDebtsOutput> {
+  return api.get<ListBudgetDebtsOutput>(`/api/public/budget-debts`);
 }
 
 export interface ListBudgetExpensesInput {
@@ -894,6 +1079,97 @@ export function openTill(input: OpenTillInput): Promise<OpenTillOutput> {
   return api.post<OpenTillOutput>(`/api/public/till-open`, input);
 }
 
+export interface PayBudgetDebtInput {
+  id: string;
+  debtId: string;
+  amount: number;
+  source: "cash" | "card" | "other";
+  asExpense: boolean;
+}
+export interface PayBudgetDebtOutput {
+  debts: {
+    businessId: string;
+    total: number;
+    overdue: number;
+    pending: {
+      id: string;
+      provider: string;
+      description: string;
+      amount: number;
+      paid: number;
+      outstanding: number;
+      issuedOn: string;
+      dueOn: string | null;
+      daysUntilDue: number | null;
+      tone: string;
+      source: string;
+      notes: string;
+      settled: boolean;
+    }[];
+    settled: {
+      id: string;
+      provider: string;
+      description: string;
+      amount: number;
+      paid: number;
+      outstanding: number;
+      issuedOn: string;
+      dueOn: string | null;
+      daysUntilDue: number | null;
+      tone: string;
+      source: string;
+      notes: string;
+      settled: boolean;
+    }[];
+  };
+  budget: {
+    businessId: string;
+    confirmedAt: string;
+    cash: number;
+    card: number;
+    total: number;
+    deliveryPending: number;
+    month: {
+      income: number;
+      fixedPlan: number;
+      fixedPaid: number;
+      variableSpent: number;
+      spent: number;
+      result: number;
+      coverage: number;
+    };
+    spending: {
+      id: string;
+      name: string;
+      nameEn: string;
+      color: string;
+      amount: number;
+    }[];
+    categories: {
+      id: string;
+      name: string;
+      nameEn: string;
+      kind: string;
+    }[];
+    fixed: {
+      id: string;
+      name: string;
+      categoryId: string | null;
+      amount: number;
+      monthly: number;
+      frequency: string;
+      source: string;
+      nextDue: string | null;
+      daysUntilDue: number | null;
+      tone: string;
+      paid: boolean;
+    }[];
+  };
+}
+export function payBudgetDebt(input: PayBudgetDebtInput): Promise<PayBudgetDebtOutput> {
+  return api.post<PayBudgetDebtOutput>(`/api/public/budget-debt-pay`, input);
+}
+
 export interface PayOrderInput {
   orderId: string;
   /**
@@ -1047,6 +1323,110 @@ export interface ReorderTablesOutput {
 }
 export function reorderTables(input: ReorderTablesInput): Promise<ReorderTablesOutput> {
   return api.put<ReorderTablesOutput>(`/api/public/tables`, input);
+}
+
+export interface SaveBudgetDebtInput {
+  id: string;
+  provider: string;
+  description: string;
+  amount: number;
+  dueOn?: string | null;
+  source: "cash" | "card" | "other";
+  notes: string;
+}
+export interface SaveBudgetDebtOutput {
+  businessId: string;
+  total: number;
+  overdue: number;
+  pending: {
+    id: string;
+    provider: string;
+    description: string;
+    amount: number;
+    paid: number;
+    outstanding: number;
+    issuedOn: string;
+    dueOn: string | null;
+    daysUntilDue: number | null;
+    tone: string;
+    source: string;
+    notes: string;
+    settled: boolean;
+  }[];
+  settled: {
+    id: string;
+    provider: string;
+    description: string;
+    amount: number;
+    paid: number;
+    outstanding: number;
+    issuedOn: string;
+    dueOn: string | null;
+    daysUntilDue: number | null;
+    tone: string;
+    source: string;
+    notes: string;
+    settled: boolean;
+  }[];
+}
+export function saveBudgetDebt(input: SaveBudgetDebtInput): Promise<SaveBudgetDebtOutput> {
+  return api.post<SaveBudgetDebtOutput>(`/api/public/budget-debts`, input);
+}
+
+export interface SaveBudgetFixedInput {
+  id: string;
+  name: string;
+  amount: number;
+  frequency: "daily" | "weekly" | "biweekly" | "monthly" | "quarterly" | "yearly" | "one_time";
+  source: "cash" | "card" | "other";
+  categoryId?: string | null;
+  nextDue?: string | null;
+}
+export interface SaveBudgetFixedOutput {
+  businessId: string;
+  confirmedAt: string;
+  cash: number;
+  card: number;
+  total: number;
+  deliveryPending: number;
+  month: {
+    income: number;
+    fixedPlan: number;
+    fixedPaid: number;
+    variableSpent: number;
+    spent: number;
+    result: number;
+    coverage: number;
+  };
+  spending: {
+    id: string;
+    name: string;
+    nameEn: string;
+    color: string;
+    amount: number;
+  }[];
+  categories: {
+    id: string;
+    name: string;
+    nameEn: string;
+    kind: string;
+  }[];
+  fixed: {
+    id: string;
+    name: string;
+    categoryId: string | null;
+    amount: number;
+    monthly: number;
+    frequency: string;
+    source: string;
+    nextDue: string | null;
+    daysUntilDue: number | null;
+    tone: string;
+    paid: boolean;
+  }[];
+}
+export function saveBudgetFixed(input: SaveBudgetFixedInput): Promise<SaveBudgetFixedOutput> {
+  return api.post<SaveBudgetFixedOutput>(`/api/public/budget-fixed`, input);
 }
 
 export interface SendOrderToKitchenInput {

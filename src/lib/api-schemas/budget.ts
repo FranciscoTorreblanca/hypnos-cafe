@@ -55,3 +55,34 @@ export const BudgetExpenseSchema = z.object({
   categoryNameEn: z.string(),
   fixed: z.boolean(),
 });
+
+export const BudgetDebtSchema = z.object({
+  id: z.string(),
+  provider: z.string(),
+  description: z.string(),
+  amount: z.number(),
+  paid: z.number(),
+  // What is still owed; 0 once settled.
+  outstanding: z.number(),
+  // Calendar days, YYYY-MM-DD.
+  issuedOn: z.string(),
+  dueOn: z.string().nullable(),
+  daysUntilDue: z.number().nullable(),
+  // settled, overdue, soon or pending; kept open for new ones.
+  tone: z.string(),
+  // cash, card or other.
+  source: z.string(),
+  notes: z.string(),
+  settled: z.boolean(),
+});
+
+export const BudgetDebtsSchema = z.object({
+  businessId: z.string(),
+  // Owed in all, and the part of it already past its due date; both cover every pending debt.
+  total: z.number(),
+  overdue: z.number(),
+  // Every pending debt, the most urgent first.
+  pending: z.array(BudgetDebtSchema),
+  // The most recently settled ones.
+  settled: z.array(BudgetDebtSchema),
+});

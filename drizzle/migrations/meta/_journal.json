@@ -92,6 +92,13 @@
       "when": 1797793218995,
       "tag": "0012_mobile_budget_expense_optional_dates",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797797366836,
+      "tag": "0013_mobile_budget_debt_payments",
+      "breakpoints": true
     }
   ]
 }

@@ -30,6 +30,8 @@ export const Route = createFileRoute("/api/public/budget-expenses")({
           note: z.string().trim().max(200),
           // The fixed expense this payment covers; its next due date moves on.
           fixedId: z.uuid().optional(),
+          // The calendar day it was paid (YYYY-MM-DD) when that was before today; left out, it is paid now.
+          paidOn: z.iso.date().optional(),
         }),
         output: BudgetSchema,
         handler: async ({ input, supabase, userId }) => {

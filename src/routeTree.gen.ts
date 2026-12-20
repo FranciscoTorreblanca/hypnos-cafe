@@ -45,7 +45,11 @@ import { Route as LoyaltyIndexRouteImport } from './routes/loyalty/index'
 import { Route as LoyaltyMemberCodeRouteImport } from './routes/loyalty/$memberCode'
 import { Route as PublicMenuMenuIdRouteImport } from './routes/public-menu/$menuId'
 import { Route as ApiPublicBudgetRouteImport } from './routes/api/public/budget'
+import { Route as ApiPublicBudgetAdjustRouteImport } from './routes/api/public/budget-adjust'
+import { Route as ApiPublicBudgetDebtPayRouteImport } from './routes/api/public/budget-debt-pay'
+import { Route as ApiPublicBudgetDebtsRouteImport } from './routes/api/public/budget-debts'
 import { Route as ApiPublicBudgetExpensesRouteImport } from './routes/api/public/budget-expenses'
+import { Route as ApiPublicBudgetFixedRouteImport } from './routes/api/public/budget-fixed'
 import { Route as ApiPublicBudgetTransferRouteImport } from './routes/api/public/budget-transfer'
 import { Route as ApiPublicDashboardRouteImport } from './routes/api/public/dashboard'
 import { Route as ApiPublicDeliveryRouteImport } from './routes/api/public/delivery'
@@ -254,9 +258,29 @@ const ApiPublicBudgetRoute = ApiPublicBudgetRouteImport.update({
   path: '/api/public/budget',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicBudgetAdjustRoute = ApiPublicBudgetAdjustRouteImport.update({
+  id: '/api/public/budget-adjust',
+  path: '/api/public/budget-adjust',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicBudgetDebtPayRoute = ApiPublicBudgetDebtPayRouteImport.update({
+  id: '/api/public/budget-debt-pay',
+  path: '/api/public/budget-debt-pay',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicBudgetDebtsRoute = ApiPublicBudgetDebtsRouteImport.update({
+  id: '/api/public/budget-debts',
+  path: '/api/public/budget-debts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicBudgetExpensesRoute = ApiPublicBudgetExpensesRouteImport.update({
   id: '/api/public/budget-expenses',
   path: '/api/public/budget-expenses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicBudgetFixedRoute = ApiPublicBudgetFixedRouteImport.update({
+  id: '/api/public/budget-fixed',
+  path: '/api/public/budget-fixed',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicBudgetTransferRoute = ApiPublicBudgetTransferRouteImport.update({
@@ -438,7 +462,11 @@ export interface FileRoutesByFullPath {
   '/backoffice/': typeof BackofficeIndexRoute
   '/loyalty/': typeof LoyaltyIndexRoute
   '/api/public/budget': typeof ApiPublicBudgetRoute
+  '/api/public/budget-adjust': typeof ApiPublicBudgetAdjustRoute
+  '/api/public/budget-debt-pay': typeof ApiPublicBudgetDebtPayRoute
+  '/api/public/budget-debts': typeof ApiPublicBudgetDebtsRoute
   '/api/public/budget-expenses': typeof ApiPublicBudgetExpensesRoute
+  '/api/public/budget-fixed': typeof ApiPublicBudgetFixedRoute
   '/api/public/budget-transfer': typeof ApiPublicBudgetTransferRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
@@ -503,7 +531,11 @@ export interface FileRoutesByTo {
   '/backoffice': typeof BackofficeIndexRoute
   '/loyalty': typeof LoyaltyIndexRoute
   '/api/public/budget': typeof ApiPublicBudgetRoute
+  '/api/public/budget-adjust': typeof ApiPublicBudgetAdjustRoute
+  '/api/public/budget-debt-pay': typeof ApiPublicBudgetDebtPayRoute
+  '/api/public/budget-debts': typeof ApiPublicBudgetDebtsRoute
   '/api/public/budget-expenses': typeof ApiPublicBudgetExpensesRoute
+  '/api/public/budget-fixed': typeof ApiPublicBudgetFixedRoute
   '/api/public/budget-transfer': typeof ApiPublicBudgetTransferRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
@@ -571,7 +603,11 @@ export interface FileRoutesById {
   '/backoffice/': typeof BackofficeIndexRoute
   '/loyalty/': typeof LoyaltyIndexRoute
   '/api/public/budget': typeof ApiPublicBudgetRoute
+  '/api/public/budget-adjust': typeof ApiPublicBudgetAdjustRoute
+  '/api/public/budget-debt-pay': typeof ApiPublicBudgetDebtPayRoute
+  '/api/public/budget-debts': typeof ApiPublicBudgetDebtsRoute
   '/api/public/budget-expenses': typeof ApiPublicBudgetExpensesRoute
+  '/api/public/budget-fixed': typeof ApiPublicBudgetFixedRoute
   '/api/public/budget-transfer': typeof ApiPublicBudgetTransferRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/delivery': typeof ApiPublicDeliveryRoute
@@ -639,7 +675,11 @@ export interface FileRouteTypes {
     | '/backoffice/'
     | '/loyalty/'
     | '/api/public/budget'
+    | '/api/public/budget-adjust'
+    | '/api/public/budget-debt-pay'
+    | '/api/public/budget-debts'
     | '/api/public/budget-expenses'
+    | '/api/public/budget-fixed'
     | '/api/public/budget-transfer'
     | '/api/public/dashboard'
     | '/api/public/delivery'
@@ -704,7 +744,11 @@ export interface FileRouteTypes {
     | '/backoffice'
     | '/loyalty'
     | '/api/public/budget'
+    | '/api/public/budget-adjust'
+    | '/api/public/budget-debt-pay'
+    | '/api/public/budget-debts'
     | '/api/public/budget-expenses'
+    | '/api/public/budget-fixed'
     | '/api/public/budget-transfer'
     | '/api/public/dashboard'
     | '/api/public/delivery'
@@ -771,7 +815,11 @@ export interface FileRouteTypes {
     | '/backoffice/'
     | '/loyalty/'
     | '/api/public/budget'
+    | '/api/public/budget-adjust'
+    | '/api/public/budget-debt-pay'
+    | '/api/public/budget-debts'
     | '/api/public/budget-expenses'
+    | '/api/public/budget-fixed'
     | '/api/public/budget-transfer'
     | '/api/public/dashboard'
     | '/api/public/delivery'
@@ -814,7 +862,11 @@ export interface RootRouteChildren {
   PublicMenuMenuIdRoute: typeof PublicMenuMenuIdRoute
   LoyaltyIndexRoute: typeof LoyaltyIndexRoute
   ApiPublicBudgetRoute: typeof ApiPublicBudgetRoute
+  ApiPublicBudgetAdjustRoute: typeof ApiPublicBudgetAdjustRoute
+  ApiPublicBudgetDebtPayRoute: typeof ApiPublicBudgetDebtPayRoute
+  ApiPublicBudgetDebtsRoute: typeof ApiPublicBudgetDebtsRoute
   ApiPublicBudgetExpensesRoute: typeof ApiPublicBudgetExpensesRoute
+  ApiPublicBudgetFixedRoute: typeof ApiPublicBudgetFixedRoute
   ApiPublicBudgetTransferRoute: typeof ApiPublicBudgetTransferRoute
   ApiPublicDashboardRoute: typeof ApiPublicDashboardRoute
   ApiPublicDeliveryRoute: typeof ApiPublicDeliveryRoute
@@ -1097,11 +1149,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicBudgetRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/budget-adjust': {
+      id: '/api/public/budget-adjust'
+      path: '/api/public/budget-adjust'
+      fullPath: '/api/public/budget-adjust'
+      preLoaderRoute: typeof ApiPublicBudgetAdjustRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/budget-debt-pay': {
+      id: '/api/public/budget-debt-pay'
+      path: '/api/public/budget-debt-pay'
+      fullPath: '/api/public/budget-debt-pay'
+      preLoaderRoute: typeof ApiPublicBudgetDebtPayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/budget-debts': {
+      id: '/api/public/budget-debts'
+      path: '/api/public/budget-debts'
+      fullPath: '/api/public/budget-debts'
+      preLoaderRoute: typeof ApiPublicBudgetDebtsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/budget-expenses': {
       id: '/api/public/budget-expenses'
       path: '/api/public/budget-expenses'
       fullPath: '/api/public/budget-expenses'
       preLoaderRoute: typeof ApiPublicBudgetExpensesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/budget-fixed': {
+      id: '/api/public/budget-fixed'
+      path: '/api/public/budget-fixed'
+      fullPath: '/api/public/budget-fixed'
+      preLoaderRoute: typeof ApiPublicBudgetFixedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/budget-transfer': {
@@ -1387,7 +1467,11 @@ const rootRouteChildren: RootRouteChildren = {
   PublicMenuMenuIdRoute: PublicMenuMenuIdRoute,
   LoyaltyIndexRoute: LoyaltyIndexRoute,
   ApiPublicBudgetRoute: ApiPublicBudgetRoute,
+  ApiPublicBudgetAdjustRoute: ApiPublicBudgetAdjustRoute,
+  ApiPublicBudgetDebtPayRoute: ApiPublicBudgetDebtPayRoute,
+  ApiPublicBudgetDebtsRoute: ApiPublicBudgetDebtsRoute,
   ApiPublicBudgetExpensesRoute: ApiPublicBudgetExpensesRoute,
+  ApiPublicBudgetFixedRoute: ApiPublicBudgetFixedRoute,
   ApiPublicBudgetTransferRoute: ApiPublicBudgetTransferRoute,
   ApiPublicDashboardRoute: ApiPublicDashboardRoute,
   ApiPublicDeliveryRoute: ApiPublicDeliveryRoute,
