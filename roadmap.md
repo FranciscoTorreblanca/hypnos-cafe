@@ -40,6 +40,7 @@
 - [x] Panel del teléfono rehecho: periodo (hoy, ayer, 7 días, mes) con comparación, números grandes, gráfica de 7 días (ventas/propinas), mapa de calor de 4 semanas con eventos, y el salón ahora
 - [x] WiFi en el teléfono: código QR, red, contraseña oculta y compartir
 - [x] Presupuesto en el teléfono (admins): disponible, efectivo y tarjeta, delivery por cobrar, el mes (ingresos, costos fijos y variables, resultado), gasto por categoría, gastos fijos con vencimiento, registrar gasto (con deshacer), pagar gasto fijo, transferir entre efectivo y tarjeta, y gastos registrados
+- [x] Presupuesto: guardar gasto fijo y vencimiento juntos; impedir que respuestas tardías al guardar o deshacer sustituyan saldos de otro negocio; pruebas y Quick view con datos simulados.
 - [ ] Presupuesto, pendiente en el teléfono: deudas con proveedores, crear y editar gastos fijos, ajustes de saldo y gastos con fecha anterior
 - [ ] Órdenes, pendiente en el teléfono: combos, descuento por producto, pedidos de delivery y reordenar mesas
 - [ ] Cobro, pendiente en el teléfono: foto de evidencia de transferencia, envío del cobro a la terminal de Mercado Pago, ticket de pre-cuenta

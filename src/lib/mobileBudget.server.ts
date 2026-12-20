@@ -126,7 +126,7 @@ export interface ExpenseInput {
 /** Records an expense once: a retried request with the same id changes nothing. A cash expense leaves the till through the database's own rule. */
 export async function addExpense(supabase: Db, caller: ApiCaller, input: ExpenseInput, now = new Date()) {
   requireAdmin(caller);
-  const { data: existing, error: readError } = await supabase.from("expense_entries").select("id").eq("id", input.id).maybeSingle();
+  const { data: existing, error: readError } = await supabase.from("expense_entries").select("id").eq("id", input.id).eq("business_id", caller.businessId).maybeSingle();
   if (readError) throw readError;
   if (existing) return;
 
@@ -152,27 +152,23 @@ export async function addExpense(supabase: Db, caller: ApiCaller, input: Expense
     fixed = data;
   }
 
-  const { error } = await supabase.from("expense_entries").insert({
-    id: input.id,
-    category_id: input.categoryId,
-    amount: Math.round(input.amount * 100) / 100,
-    payment_source: input.source,
-    note: input.note,
-    paid_at: now.toISOString(),
-    recurring_id: fixed?.id ?? null,
-    created_by: caller.userId,
-    business_id: caller.businessId,
+  // Resolve the date before writing anything; the RPC commits both changes together.
+  const next = fixed
+    ? nextDueAfterPayment(fixed.frequency, fixed.next_due_date, dayKey(now, await businessTimeZone(supabase, caller.businessId)))
+    : null;
+  const { error } = await supabase.rpc("mobile_budget_add_expense", {
+    _id: input.id,
+    _business_id: caller.businessId,
+    _category_id: input.categoryId,
+    _amount: Math.round(input.amount * 100) / 100,
+    _source: input.source,
+    _note: input.note,
+    _paid_at: now.toISOString(),
+    ...(fixed ? { _fixed_id: fixed.id } : {}),
+    ...(fixed?.next_due_date ? { _expected_due: fixed.next_due_date } : {}),
+    ...(next ? { _next_due: next } : {}),
   });
   if (error) throw error;
-
-  if (fixed) {
-    const timeZone = await businessTimeZone(supabase, caller.businessId);
-    const next = nextDueAfterPayment(fixed.frequency, fixed.next_due_date, dayKey(now, timeZone));
-    if (next) {
-      const { error: dueError } = await supabase.from("recurring_expenses").update({ next_due_date: next }).eq("id", fixed.id).eq("business_id", caller.businessId);
-      if (dueError) throw dueError;
-    }
-  }
 }
 
 /** Takes back an expense that is not tied to a fixed one; its till movement goes with it. */

@@ -3277,6 +3277,21 @@ export type Database = {
         }
         Returns: Json
       }
+      mobile_budget_add_expense: {
+        Args: {
+          _amount: number
+          _business_id: string
+          _category_id: string
+          _expected_due?: string
+          _fixed_id?: string
+          _id: string
+          _next_due?: string
+          _note: string
+          _paid_at: string
+          _source: string
+        }
+        Returns: undefined
+      }
       open_till_session:
         | {
             Args: { _notes?: string; _opening_float: number }

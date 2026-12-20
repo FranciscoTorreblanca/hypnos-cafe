@@ -10,7 +10,7 @@ import { SegmentedControl } from "@/components/native/SegmentedControl";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { addBudgetExpense, deleteBudgetExpense } from "@/lib/api.gen";
-import { asSource, budgetStore, type Source } from "@/lib/budget";
+import { applyBudget, asSource, budgetStore, type Source } from "@/lib/budget";
 import { errorText } from "@/lib/errors";
 import { success } from "@/lib/haptics";
 import { pick, t } from "@/lib/i18n";
@@ -47,7 +47,7 @@ export default function BudgetExpenseScreen() {
   async function undo(id: string) {
     try {
       const budget = await deleteBudgetExpense({ id });
-      budgetStore.mutate(() => budget);
+      if (!applyBudget(budget)) return;
       toast.show({ message: t("expenseRemoved") });
     } catch (error) {
       toast.show({ message: errorText(error) });
@@ -60,7 +60,7 @@ export default function BudgetExpenseScreen() {
     const id = expenseId.current;
     try {
       const budget = await addBudgetExpense({ id, categoryId: chosen, amount, source, note: note.trim(), ...(fixed ? { fixedId: fixed.id } : {}) });
-      budgetStore.mutate(() => budget);
+      if (!applyBudget(budget)) return;
       success();
       // A payment of a fixed expense also moves its due date, so it is taken back in the web app.
       toast.show({ message: t("expenseSaved"), ...(fixed ? {} : { action: { label: t("undo"), onPress: () => void undo(id) } }) });

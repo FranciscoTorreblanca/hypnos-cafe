@@ -9,7 +9,7 @@ import { SegmentedControl } from "@/components/native/SegmentedControl";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { transferBudgetBalance } from "@/lib/api.gen";
-import { budgetStore } from "@/lib/budget";
+import { applyBudget, budgetStore } from "@/lib/budget";
 import { errorText } from "@/lib/errors";
 import { success } from "@/lib/haptics";
 import { t } from "@/lib/i18n";
@@ -42,7 +42,7 @@ export default function BudgetTransferScreen() {
     setBusy(true);
     try {
       const budget = await transferBudgetBalance({ id: transferId.current, from, amount, note: note.trim() });
-      budgetStore.mutate(() => budget);
+      if (!applyBudget(budget)) return;
       success();
       toast.show({ message: t("transferDone") });
       router.back();

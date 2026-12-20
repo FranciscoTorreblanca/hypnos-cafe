@@ -29,3 +29,10 @@ export function coverageShare(coverage: number): number {
   if (!(coverage > 0)) return 0;
   return Math.min(1, coverage);
 }
+
+/** Late writes and Undo may finish after switching business; never apply their old balances. */
+export function applyBusinessBudget<T extends { businessId: string }>(budget: T, businessId: string | null, apply: (budget: T) => void): boolean {
+  if (budget.businessId !== businessId) return false;
+  apply(budget);
+  return true;
+}

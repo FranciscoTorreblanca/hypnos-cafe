@@ -78,6 +78,20 @@
       "when": 1797701202414,
       "tag": "0010_push_via_app_server",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797793162745,
+      "tag": "0011_mobile_budget_atomic_expense",
+      "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797793218995,
+      "tag": "0012_mobile_budget_expense_optional_dates",
+      "breakpoints": true
     }
   ]
 }

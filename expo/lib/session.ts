@@ -82,6 +82,11 @@ export function useAppSession(): SessionState {
   );
 }
 
+/** The active business at the moment a response arrives, not when its request started. */
+export function currentBusinessId(): string | null {
+  return state.status === "ready" ? state.session.currentBusinessId : null;
+}
+
 export async function switchBusiness(businessId: string): Promise<void> {
   const session = await switchBusinessOnServer({ businessId });
   resetData();

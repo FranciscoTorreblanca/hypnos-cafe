@@ -1,8 +1,9 @@
 import { getBudget, type GetBudgetOutput, type ListBudgetExpensesOutput } from "@/lib/api.gen";
 
 import { t, type TextKey } from "./i18n";
+import { applyBusinessBudget } from "./budgetRules";
 import { createResource } from "./resource";
-import { onSessionReset } from "./session";
+import { currentBusinessId, onSessionReset } from "./session";
 
 export { asSource, barShare, costMoney, coverageShare, signedMoney, type Source } from "./budgetRules";
 
@@ -14,6 +15,10 @@ export type BudgetExpense = ListBudgetExpensesOutput["expenses"][number];
 export const budgetStore = createResource(getBudget);
 
 onSessionReset(() => budgetStore.reset());
+
+export function applyBudget(budget: Budget): boolean {
+  return applyBusinessBudget(budget, currentBusinessId(), (value) => budgetStore.mutate(() => value));
+}
 
 const FREQUENCY: Record<string, TextKey> = {
   daily: "freq_daily",
