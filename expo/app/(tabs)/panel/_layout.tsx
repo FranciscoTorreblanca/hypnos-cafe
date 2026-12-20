@@ -7,7 +7,7 @@ export default function Layout() {
   const options = useStackOptions();
   return (
     <Stack screenOptions={options}>
-      <Stack.Screen name="index" options={{ title: t("kitchen"), headerLargeTitleEnabled: true }} />
+      <Stack.Screen name="index" options={{ title: t("panel"), headerLargeTitleEnabled: true }} />
     </Stack>
   );
 }

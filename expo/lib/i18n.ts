@@ -218,6 +218,45 @@ const es = {
   notLinked: "Tu cuenta no está ligada a un empleado del horario. Pide a un administrador que te agregue para ver tus turnos.",
   amountOff: "Monto fijo a descontar",
   amountOffHint: "Se resta después del porcentaje.",
+  wifi: "WiFi",
+  wifiScan: "Escanea el código con la cámara para conectarte.",
+  wifiNetwork: "Red",
+  showPassword: "Mostrar contraseña",
+  hidePassword: "Ocultar contraseña",
+  wifiShare: "Compartir",
+  wifiShareText: "Conéctate a nuestro WiFi",
+  wifiNone: "Aún no hay red guardada",
+  wifiNoneHint: "Un administrador puede guardarla en Ajustes, en la app web.",
+  shareFailed: "No se pudo compartir.",
+  wifiQr: "Código QR para conectarse a la red {ssid}",
+  wifiOpen: "Red abierta, sin contraseña",
+  salesByDay: "Ventas por día",
+  tipsByDay: "Propinas por día",
+  last7Days: "Últimos 7 días",
+  avgPerDay: "Promedio de {amount} por día",
+  heatTitle: "Últimas 4 semanas",
+  heatLess: "Menos",
+  heatMore: "Más",
+  eventDay: "Día con evento",
+  rightNow: "Ahora",
+  tablesOccupied: "Mesas ocupadas",
+  ofTotal: "{n} de {total}",
+  stPending: "Pendientes",
+  stInProgress: "En preparación",
+  stReady: "Listas",
+  stServed: "Servidas",
+  chargesLabel: "Cobros",
+  tipsLabel: "Propinas",
+  moreThan: "{pct}% más que {ref}",
+  lessThan: "{pct}% menos que {ref}",
+  sameAs: "Igual que {ref}",
+  refYesterday: "ayer",
+  refDayBefore: "el día anterior",
+  refPrev7: "los 7 días anteriores",
+  chartsFailed: "No se pudieron cargar las gráficas.",
+  orderHistory: "Historial de órdenes",
+  noSalesDay: "sin ventas",
+  chartMetric: "Qué muestra la gráfica",
 };
 
 const en: typeof es = {
@@ -439,6 +478,45 @@ const en: typeof es = {
   notLinked: "Your account is not tied to a schedule employee. Ask an administrator to add you to see your shifts.",
   amountOff: "Fixed amount off",
   amountOffHint: "Taken off after the percentage.",
+  wifi: "WiFi",
+  wifiScan: "Scan the code with the camera to connect.",
+  wifiNetwork: "Network",
+  showPassword: "Show password",
+  hidePassword: "Hide password",
+  wifiShare: "Share",
+  wifiShareText: "Connect to our WiFi",
+  wifiNone: "No network saved yet",
+  wifiNoneHint: "An admin can save it in Settings, in the web app.",
+  shareFailed: "Could not share.",
+  wifiQr: "QR code to join the {ssid} network",
+  wifiOpen: "Open network, no password",
+  salesByDay: "Sales by day",
+  tipsByDay: "Tips by day",
+  last7Days: "Last 7 days",
+  avgPerDay: "{amount} a day on average",
+  heatTitle: "Last 4 weeks",
+  heatLess: "Less",
+  heatMore: "More",
+  eventDay: "Day with an event",
+  rightNow: "Right now",
+  tablesOccupied: "Occupied tables",
+  ofTotal: "{n} of {total}",
+  stPending: "Pending",
+  stInProgress: "In progress",
+  stReady: "Ready",
+  stServed: "Served",
+  chargesLabel: "Charges",
+  tipsLabel: "Tips",
+  moreThan: "{pct}% more than {ref}",
+  lessThan: "{pct}% less than {ref}",
+  sameAs: "Same as {ref}",
+  refYesterday: "yesterday",
+  refDayBefore: "the day before",
+  refPrev7: "the 7 days before",
+  chartsFailed: "The charts could not be loaded.",
+  orderHistory: "Order history",
+  noSalesDay: "no sales",
+  chartMetric: "What the chart shows",
 };
 
 function deviceLanguage(): "es" | "en" {
@@ -488,6 +566,21 @@ export function whenText(iso: string): string {
 }
 
 const locale = language === "en" ? "en-US" : "es-MX";
+
+const localDate = (isoDate: string) => {
+  const [y = 1970, m = 1, d = 1] = isoDate.split("-").map(Number);
+  return new Date(y, m - 1, d);
+};
+
+/** The weekday of a YYYY-MM-DD date in two or three letters, for the foot of a chart column. */
+export function weekdayShort(isoDate: string): string {
+  return localDate(isoDate).toLocaleDateString(locale, { weekday: "short" }).replace(".", "");
+}
+
+/** The day of the month of a YYYY-MM-DD date. */
+export function dayNumber(isoDate: string): string {
+  return String(Number(isoDate.split("-")[2] ?? 0));
+}
 
 /** A calendar day as staff say it: "lunes 21 dic". Takes a YYYY-MM-DD date in the phone's own calendar. */
 export function dayText(isoDate: string): string {

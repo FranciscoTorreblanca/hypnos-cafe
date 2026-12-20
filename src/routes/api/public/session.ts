@@ -5,6 +5,8 @@ import { z } from "zod/v4";
 import type { Database } from "@/integrations/supabase/types";
 import { SessionSchema } from "@/lib/api-schemas/orders";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
+import { featureOn } from "@/lib/mobileDashboard";
+import { canAccessTill } from "@/lib/mobileStation";
 
 async function readSession(supabase: SupabaseClient<Database>, userId: string) {
   const [profileRes, roleRes, memberRes] = await Promise.all([
@@ -47,14 +49,18 @@ async function readSession(supabase: SupabaseClient<Database>, userId: string) {
   const isStaff = isSuper || businesses.length > 0 || roles.some((r) => r !== "loyalty_member");
 
   let attendanceRequired = false;
-  if (currentBusinessId && !isAdmin) {
-    const { data: features, error } = await supabase
-      .from("business_features")
-      .select("time_attendance")
-      .eq("business_id", currentBusinessId)
-      .maybeSingle();
-    if (error) throw error;
-    if (features?.time_attendance) {
+  let features = { wifi: false, kitchen: false };
+  let canUseTill = false;
+  if (currentBusinessId) {
+    const [featureRes, billingRes] = await Promise.all([
+      supabase.from("business_features").select("time_attendance, wifi, kitchen").eq("business_id", currentBusinessId).maybeSingle(),
+      supabase.rpc("has_business_role", { _user_id: userId, _business_id: currentBusinessId, _role: "billing" }),
+    ]);
+    if (featureRes.error) throw featureRes.error;
+    if (billingRes.error) throw billingRes.error;
+    features = { wifi: featureOn(featureRes.data, "wifi"), kitchen: featureOn(featureRes.data, "kitchen") };
+    canUseTill = canAccessTill(isAdmin, Boolean(billingRes.data));
+    if (!isAdmin && featureRes.data?.time_attendance) {
       const { data: open, error: openError } = await supabase.rpc("has_open_attendance_session");
       if (openError) throw openError;
       attendanceRequired = !open;
@@ -70,6 +76,8 @@ async function readSession(supabase: SupabaseClient<Database>, userId: string) {
     businesses,
     currentBusinessId,
     attendanceRequired,
+    features,
+    canUseTill,
   };
 }
 

@@ -1,5 +1,5 @@
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
+import { SymbolView, type SFSymbol } from "expo-symbols";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
@@ -9,11 +9,18 @@ import { NavRow } from "@/components/app/NavRow";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { errorText } from "@/lib/errors";
-import { t } from "@/lib/i18n";
+import { t, type TextKey } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
-import { signOut, switchBusiness, useAppSession } from "@/lib/session";
+import { signOut, switchBusiness, useAppSession, type AppSession } from "@/lib/session";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
+
+const SECTIONS: { path: "/more/kitchen" | "/more/till" | "/more/history" | "/more/schedule"; icon: SFSymbol; label: TextKey; shown: (s: AppSession) => boolean }[] = [
+  { path: "/more/kitchen", icon: "flame", label: "kitchen", shown: (s) => s.features.kitchen },
+  { path: "/more/till", icon: "banknote", label: "till", shown: (s) => s.canUseTill },
+  { path: "/more/history", icon: "arrow.counterclockwise", label: "history", shown: (s) => s.isAdmin },
+  { path: "/more/schedule", icon: "calendar", label: "schedule", shown: () => true },
+];
 
 export default function AccountScreen() {
   const state = useAppSession();
@@ -25,6 +32,9 @@ export default function AccountScreen() {
   const [leaving, setLeaving] = useState(false);
   if (state.status !== "ready") return null;
   const { session } = state;
+
+  // The web app's own order: the stations first, then the records.
+  const rows = SECTIONS.filter((row) => row.shown(session));
 
   async function choose(businessId: string) {
     if (businessId === session.currentBusinessId || switching) return;
@@ -53,15 +63,12 @@ export default function AccountScreen() {
 
       {session.isStaff && session.currentBusinessId ? (
         <View className="mt-group">
-          {session.isAdmin ? (
-            <>
-              <NavRow icon="chart.bar" label={t("panel")} onPress={() => router.push("/more/dashboard")} />
-              <View className="ml-margin h-hairline bg-border" />
-              <NavRow icon="arrow.counterclockwise" label={t("history")} onPress={() => router.push("/more/history")} />
-              <View className="ml-margin h-hairline bg-border" />
-            </>
-          ) : null}
-          <NavRow icon="calendar" label={t("schedule")} onPress={() => router.push("/more/schedule")} />
+          {rows.map((row, i) => (
+            <View key={row.path}>
+              {i > 0 ? <View className="ml-margin h-hairline bg-border" /> : null}
+              <NavRow icon={row.icon} label={t(row.label)} onPress={() => router.push(row.path)} />
+            </View>
+          ))}
         </View>
       ) : null}
 

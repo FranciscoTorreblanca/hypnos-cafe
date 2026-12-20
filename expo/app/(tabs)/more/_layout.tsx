@@ -8,7 +8,9 @@ export default function Layout() {
   return (
     <Stack screenOptions={options}>
       <Stack.Screen name="index" options={{ title: t("more"), headerLargeTitleEnabled: true }} />
-      <Stack.Screen name="dashboard" options={{ title: t("panel") }} />
+      <Stack.Screen name="kitchen" options={{ title: t("kitchen") }} />
+      <Stack.Screen name="till" options={{ title: t("till") }} />
+      <Stack.Screen name="till-sessions" options={{ title: t("pastCuts") }} />
       <Stack.Screen name="history" options={{ title: t("history") }} />
       <Stack.Screen name="history-order" options={{ title: t("order") }} />
       <Stack.Screen name="schedule" options={{ title: t("schedule") }} />

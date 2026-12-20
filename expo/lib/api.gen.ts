@@ -161,6 +161,28 @@ export function deleteTable(input: DeleteTableInput): Promise<DeleteTableOutput>
   return api.delete<DeleteTableOutput>(`/api/public/tables` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetDashboardOutput {
+  timeZone: string;
+  days: {
+    date: string;
+    sales: number;
+    tips: number;
+    charges: number;
+    events: string[];
+  }[];
+  room: {
+    tablesOccupied: number;
+    tablesTotal: number;
+    pending: number;
+    inProgress: number;
+    ready: number;
+    served: number;
+  };
+}
+export function getDashboard(): Promise<GetDashboardOutput> {
+  return api.get<GetDashboardOutput>(`/api/public/dashboard`);
+}
+
 export interface GetMenuOutput {
   categories: {
     id: string;
@@ -257,6 +279,11 @@ export interface GetSessionOutput {
   }[];
   currentBusinessId: string | null;
   attendanceRequired: boolean;
+  features: {
+    wifi: boolean;
+    kitchen: boolean;
+  };
+  canUseTill: boolean;
 }
 export function getSession(): Promise<GetSessionOutput> {
   return api.get<GetSessionOutput>(`/api/public/session`);
@@ -305,6 +332,15 @@ export interface GetWebLinksOutput {
 }
 export function getWebLinks(): Promise<GetWebLinksOutput> {
   return api.get<GetWebLinksOutput>(`/api/public/links`);
+}
+
+export interface GetWifiOutput {
+  businessName: string;
+  ssid: string;
+  password: string;
+}
+export function getWifi(): Promise<GetWifiOutput> {
+  return api.get<GetWifiOutput>(`/api/public/wifi`);
 }
 
 export interface ListKitchenItemsOutput {
@@ -789,6 +825,11 @@ export interface SwitchBusinessOutput {
   }[];
   currentBusinessId: string | null;
   attendanceRequired: boolean;
+  features: {
+    wifi: boolean;
+    kitchen: boolean;
+  };
+  canUseTill: boolean;
 }
 export function switchBusiness(input: SwitchBusinessInput): Promise<SwitchBusinessOutput> {
   return api.post<SwitchBusinessOutput>(`/api/public/session`, input);

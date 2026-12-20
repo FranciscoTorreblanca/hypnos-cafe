@@ -58,6 +58,9 @@ export const SessionSchema = z.object({
   currentBusinessId: z.string().nullable(),
   // True when the business asks staff to clock in and this person has not yet.
   attendanceRequired: z.boolean(),
+  // Sections the active business keeps on, and whether this person may open the till.
+  features: z.object({ wifi: z.boolean(), kitchen: z.boolean() }),
+  canUseTill: z.boolean(),
 });
 
 export const MenuSchema = z.object({

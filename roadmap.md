@@ -36,6 +36,9 @@
 - [x] Caja en el teléfono: cortes anteriores y conteo por denominaciones al cerrar
 - [x] Descuento general por monto fijo en el teléfono
 - [x] Registro de entrada/salida: decidido, solo en el reloj checador; el teléfono solo avisa
+- [x] Pestañas del teléfono en el orden de la web: Mesas, Panel (solo admins), WiFi (si el negocio lo tiene activo) y Más; Cocina y Caja pasan a Más
+- [x] Panel del teléfono rehecho: periodo (hoy, ayer, 7 días, mes) con comparación, números grandes, gráfica de 7 días (ventas/propinas), mapa de calor de 4 semanas con eventos, y el salón ahora
+- [x] WiFi en el teléfono: código QR, red, contraseña oculta y compartir
 - [ ] Órdenes, pendiente en el teléfono: combos, descuento por producto, pedidos de delivery y reordenar mesas
 - [ ] Cobro, pendiente en el teléfono: foto de evidencia de transferencia, envío del cobro a la terminal de Mercado Pago, ticket de pre-cuenta
 - [ ] Uso sin conexión en el teléfono

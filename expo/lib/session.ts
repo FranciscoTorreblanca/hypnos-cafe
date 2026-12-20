@@ -30,9 +30,15 @@ function resetData() {
   for (const reset of resetters) reset();
 }
 
+/** A server published before sections were per business answers without them: keep what that version showed. */
+function complete(session: AppSession): AppSession {
+  const partial = session as Partial<AppSession>;
+  return { ...session, features: partial.features ?? { wifi: false, kitchen: true }, canUseTill: partial.canUseTill ?? true };
+}
+
 export async function loadSession(): Promise<void> {
   try {
-    emit({ status: "ready", session: await getSession() });
+    emit({ status: "ready", session: complete(await getSession()) });
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) {
       await supabase.auth.signOut();
@@ -79,7 +85,7 @@ export function useAppSession(): SessionState {
 export async function switchBusiness(businessId: string): Promise<void> {
   const session = await switchBusinessOnServer({ businessId });
   resetData();
-  emit({ status: "ready", session });
+  emit({ status: "ready", session: complete(session) });
 }
 
 export async function signOut(): Promise<void> {

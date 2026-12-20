@@ -44,6 +44,7 @@ import { Route as BackofficeSuperAdminsRouteImport } from './routes/backoffice/s
 import { Route as LoyaltyIndexRouteImport } from './routes/loyalty/index'
 import { Route as LoyaltyMemberCodeRouteImport } from './routes/loyalty/$memberCode'
 import { Route as PublicMenuMenuIdRouteImport } from './routes/public-menu/$menuId'
+import { Route as ApiPublicDashboardRouteImport } from './routes/api/public/dashboard'
 import { Route as ApiPublicKitchenRouteImport } from './routes/api/public/kitchen'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
 import { Route as ApiPublicMenuRouteImport } from './routes/api/public/menu'
@@ -64,6 +65,7 @@ import { Route as ApiPublicTillCloseRouteImport } from './routes/api/public/till
 import { Route as ApiPublicTillOpenRouteImport } from './routes/api/public/till-open'
 import { Route as ApiPublicTillSessionsRouteImport } from './routes/api/public/till-sessions'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicWifiRouteImport } from './routes/api/public/wifi'
 import { Route as BackofficeBusinessesIndexRouteImport } from './routes/backoffice/businesses/index'
 import { Route as BackofficeBusinessesIdRouteImport } from './routes/backoffice/businesses/$id'
 
@@ -241,6 +243,11 @@ const PublicMenuMenuIdRoute = PublicMenuMenuIdRouteImport.update({
   path: '/public-menu/$menuId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicDashboardRoute = ApiPublicDashboardRouteImport.update({
+  id: '/api/public/dashboard',
+  path: '/api/public/dashboard',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicKitchenRoute = ApiPublicKitchenRouteImport.update({
   id: '/api/public/kitchen',
   path: '/api/public/kitchen',
@@ -341,6 +348,11 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   path: '/api/public/version',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicWifiRoute = ApiPublicWifiRouteImport.update({
+  id: '/api/public/wifi',
+  path: '/api/public/wifi',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BackofficeBusinessesIndexRoute =
   BackofficeBusinessesIndexRouteImport.update({
     id: '/businesses/',
@@ -388,6 +400,7 @@ export interface FileRoutesByFullPath {
   '/public-menu/$menuId': typeof PublicMenuMenuIdRoute
   '/backoffice/': typeof BackofficeIndexRoute
   '/loyalty/': typeof LoyaltyIndexRoute
+  '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/kitchen': typeof ApiPublicKitchenRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/menu': typeof ApiPublicMenuRoute
@@ -408,6 +421,7 @@ export interface FileRoutesByFullPath {
   '/api/public/till-open': typeof ApiPublicTillOpenRoute
   '/api/public/till-sessions': typeof ApiPublicTillSessionsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/wifi': typeof ApiPublicWifiRoute
   '/backoffice/businesses/$id': typeof BackofficeBusinessesIdRoute
   '/backoffice/businesses/': typeof BackofficeBusinessesIndexRoute
 }
@@ -445,6 +459,7 @@ export interface FileRoutesByTo {
   '/public-menu/$menuId': typeof PublicMenuMenuIdRoute
   '/backoffice': typeof BackofficeIndexRoute
   '/loyalty': typeof LoyaltyIndexRoute
+  '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/kitchen': typeof ApiPublicKitchenRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/menu': typeof ApiPublicMenuRoute
@@ -465,6 +480,7 @@ export interface FileRoutesByTo {
   '/api/public/till-open': typeof ApiPublicTillOpenRoute
   '/api/public/till-sessions': typeof ApiPublicTillSessionsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/wifi': typeof ApiPublicWifiRoute
   '/backoffice/businesses/$id': typeof BackofficeBusinessesIdRoute
   '/backoffice/businesses': typeof BackofficeBusinessesIndexRoute
 }
@@ -505,6 +521,7 @@ export interface FileRoutesById {
   '/public-menu/$menuId': typeof PublicMenuMenuIdRoute
   '/backoffice/': typeof BackofficeIndexRoute
   '/loyalty/': typeof LoyaltyIndexRoute
+  '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/kitchen': typeof ApiPublicKitchenRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/menu': typeof ApiPublicMenuRoute
@@ -525,6 +542,7 @@ export interface FileRoutesById {
   '/api/public/till-open': typeof ApiPublicTillOpenRoute
   '/api/public/till-sessions': typeof ApiPublicTillSessionsRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/wifi': typeof ApiPublicWifiRoute
   '/backoffice/businesses/$id': typeof BackofficeBusinessesIdRoute
   '/backoffice/businesses/': typeof BackofficeBusinessesIndexRoute
 }
@@ -565,6 +583,7 @@ export interface FileRouteTypes {
     | '/public-menu/$menuId'
     | '/backoffice/'
     | '/loyalty/'
+    | '/api/public/dashboard'
     | '/api/public/kitchen'
     | '/api/public/links'
     | '/api/public/menu'
@@ -585,6 +604,7 @@ export interface FileRouteTypes {
     | '/api/public/till-open'
     | '/api/public/till-sessions'
     | '/api/public/version'
+    | '/api/public/wifi'
     | '/backoffice/businesses/$id'
     | '/backoffice/businesses/'
   fileRoutesByTo: FileRoutesByTo
@@ -622,6 +642,7 @@ export interface FileRouteTypes {
     | '/public-menu/$menuId'
     | '/backoffice'
     | '/loyalty'
+    | '/api/public/dashboard'
     | '/api/public/kitchen'
     | '/api/public/links'
     | '/api/public/menu'
@@ -642,6 +663,7 @@ export interface FileRouteTypes {
     | '/api/public/till-open'
     | '/api/public/till-sessions'
     | '/api/public/version'
+    | '/api/public/wifi'
     | '/backoffice/businesses/$id'
     | '/backoffice/businesses'
   id:
@@ -681,6 +703,7 @@ export interface FileRouteTypes {
     | '/public-menu/$menuId'
     | '/backoffice/'
     | '/loyalty/'
+    | '/api/public/dashboard'
     | '/api/public/kitchen'
     | '/api/public/links'
     | '/api/public/menu'
@@ -701,6 +724,7 @@ export interface FileRouteTypes {
     | '/api/public/till-open'
     | '/api/public/till-sessions'
     | '/api/public/version'
+    | '/api/public/wifi'
     | '/backoffice/businesses/$id'
     | '/backoffice/businesses/'
   fileRoutesById: FileRoutesById
@@ -716,6 +740,7 @@ export interface RootRouteChildren {
   LoyaltyMemberCodeRoute: typeof LoyaltyMemberCodeRoute
   PublicMenuMenuIdRoute: typeof PublicMenuMenuIdRoute
   LoyaltyIndexRoute: typeof LoyaltyIndexRoute
+  ApiPublicDashboardRoute: typeof ApiPublicDashboardRoute
   ApiPublicKitchenRoute: typeof ApiPublicKitchenRoute
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
   ApiPublicMenuRoute: typeof ApiPublicMenuRoute
@@ -736,6 +761,7 @@ export interface RootRouteChildren {
   ApiPublicTillOpenRoute: typeof ApiPublicTillOpenRoute
   ApiPublicTillSessionsRoute: typeof ApiPublicTillSessionsRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicWifiRoute: typeof ApiPublicWifiRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -985,6 +1011,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicMenuMenuIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/dashboard': {
+      id: '/api/public/dashboard'
+      path: '/api/public/dashboard'
+      fullPath: '/api/public/dashboard'
+      preLoaderRoute: typeof ApiPublicDashboardRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/kitchen': {
       id: '/api/public/kitchen'
       path: '/api/public/kitchen'
@@ -1125,6 +1158,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicVersionRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/wifi': {
+      id: '/api/public/wifi'
+      path: '/api/public/wifi'
+      fullPath: '/api/public/wifi'
+      preLoaderRoute: typeof ApiPublicWifiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/backoffice/businesses/': {
       id: '/backoffice/businesses/'
       path: '/businesses'
@@ -1225,6 +1265,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoyaltyMemberCodeRoute: LoyaltyMemberCodeRoute,
   PublicMenuMenuIdRoute: PublicMenuMenuIdRoute,
   LoyaltyIndexRoute: LoyaltyIndexRoute,
+  ApiPublicDashboardRoute: ApiPublicDashboardRoute,
   ApiPublicKitchenRoute: ApiPublicKitchenRoute,
   ApiPublicLinksRoute: ApiPublicLinksRoute,
   ApiPublicMenuRoute: ApiPublicMenuRoute,
@@ -1245,6 +1286,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTillOpenRoute: ApiPublicTillOpenRoute,
   ApiPublicTillSessionsRoute: ApiPublicTillSessionsRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicWifiRoute: ApiPublicWifiRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

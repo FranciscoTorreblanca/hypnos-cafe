@@ -91,7 +91,7 @@ function Summary({ till }: { till: Till }) {
         </>
       ) : null}
       <View className="pt-group">
-        <NavRow icon="arrow.counterclockwise" label={t("pastCuts")} onPress={() => router.push("/till/sessions")} />
+        <NavRow icon="arrow.counterclockwise" label={t("pastCuts")} onPress={() => router.push("/more/till-sessions")} />
       </View>
       <SectionTitle>{t("movements")}</SectionTitle>
     </View>

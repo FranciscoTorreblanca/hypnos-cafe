@@ -644,6 +644,95 @@
       }
     },
     {
+      "name": "getDashboard",
+      "method": "GET",
+      "path": "/api/public/dashboard",
+      "file": "src/routes/api/public/dashboard.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "timeZone": {
+            "type": "string"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string"
+                },
+                "sales": {
+                  "type": "number"
+                },
+                "tips": {
+                  "type": "number"
+                },
+                "charges": {
+                  "type": "number"
+                },
+                "events": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "date",
+                "sales",
+                "tips",
+                "charges",
+                "events"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "room": {
+            "type": "object",
+            "properties": {
+              "tablesOccupied": {
+                "type": "number"
+              },
+              "tablesTotal": {
+                "type": "number"
+              },
+              "pending": {
+                "type": "number"
+              },
+              "inProgress": {
+                "type": "number"
+              },
+              "ready": {
+                "type": "number"
+              },
+              "served": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "tablesOccupied",
+              "tablesTotal",
+              "pending",
+              "inProgress",
+              "ready",
+              "served"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "timeZone",
+          "days",
+          "room"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getMenu",
       "method": "GET",
       "path": "/api/public/menu",
@@ -1062,6 +1151,25 @@
           },
           "attendanceRequired": {
             "type": "boolean"
+          },
+          "features": {
+            "type": "object",
+            "properties": {
+              "wifi": {
+                "type": "boolean"
+              },
+              "kitchen": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "wifi",
+              "kitchen"
+            ],
+            "additionalProperties": false
+          },
+          "canUseTill": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -1072,7 +1180,9 @@
           "isStaff",
           "businesses",
           "currentBusinessId",
-          "attendanceRequired"
+          "attendanceRequired",
+          "features",
+          "canUseTill"
         ],
         "additionalProperties": false
       }
@@ -1259,6 +1369,35 @@
         },
         "required": [
           "resetPassword"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getWifi",
+      "method": "GET",
+      "path": "/api/public/wifi",
+      "file": "src/routes/api/public/wifi.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "businessName": {
+            "type": "string"
+          },
+          "ssid": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "businessName",
+          "ssid",
+          "password"
         ],
         "additionalProperties": false
       }
@@ -3451,6 +3590,25 @@
           },
           "attendanceRequired": {
             "type": "boolean"
+          },
+          "features": {
+            "type": "object",
+            "properties": {
+              "wifi": {
+                "type": "boolean"
+              },
+              "kitchen": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "wifi",
+              "kitchen"
+            ],
+            "additionalProperties": false
+          },
+          "canUseTill": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -3461,7 +3619,9 @@
           "isStaff",
           "businesses",
           "currentBusinessId",
-          "attendanceRequired"
+          "attendanceRequired",
+          "features",
+          "canUseTill"
         ],
         "additionalProperties": false
       }
@@ -3472,11 +3632,14 @@
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
-    "src/lib/api-schemas/orders.ts": "sha256:0b9ccd8f97576b1dd88e2e15651ca5abd01744ce95ffd46ec3eba70884122633",
+    "src/lib/api-schemas/dashboard.ts": "sha256:ea8d97e8d217424848c4036da6b8ab920525b4ad21ae4445a0358e158d460187",
+    "src/lib/api-schemas/orders.ts": "sha256:e2249f6e5c796f4569d5c32a772cd6caaf3a76060b7c345d53ff7e329947eda5",
     "src/lib/api-schemas/reports.ts": "sha256:6745bfc2e846644b893cb2810c73e82cf9f3f5443ab9ae0747ca53c5b96041bc",
     "src/lib/api-schemas/station.ts": "sha256:be8cb95efd720b6e248344de2e9c91df17033cadcf7dccfa47ed8367c6a5adc9",
     "src/lib/itemName.ts": "sha256:86d29bdfb9304580fd6b20838c34db89e84449ad6863998e055b10556e21d3fd",
     "src/lib/mobileApi.server.ts": "sha256:4ea7803488f3655e732e0bf3547c1a877b149c267ac099562c74bc5ce44ae3e9",
+    "src/lib/mobileDashboard.server.ts": "sha256:5663d4b0e634f20e03efa883bcbc5e4c72d4267e9b18e7a2c64b1cbdc9932fe2",
+    "src/lib/mobileDashboard.ts": "sha256:97c5232ddf2847b66568dfde90da4eec9d8b5b2169dce62a7a80529629635811",
     "src/lib/mobileOrders.ts": "sha256:16e084de99b4de91d1649e198eb5da21a103436b27595c9e8f9b381f99300a1f",
     "src/lib/mobileReports.server.ts": "sha256:1e01da8138474c0c5515d1e426f485c4e64c635ab4bb97a6f23a58f1f7cab2da",
     "src/lib/mobileReports.ts": "sha256:51f1f0a054a7a36c68a46bb4cb44ee75fae5ae754777cd876547039b712c96f7",
@@ -3484,6 +3647,7 @@
     "src/lib/mobileStation.ts": "sha256:5db7bbd59ff19f0cba2d1ff7457c20588459d269f6549a901ac42328e2b6999d",
     "src/lib/push.server.ts": "sha256:45e482c170cbcf4dbdaa3fafcb0b927c17348230f526059ac7071d591ee14891",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/routes/api/public/dashboard.ts": "sha256:1e85c94a27cb4ad5c8b2931359ce7d2beceab44a61ac93c65f02915933375ce1",
     "src/routes/api/public/kitchen.ts": "sha256:fc1ab22c6c75d5fbdc6cb4f52216dba9496aa49a5ade9540696b2e2df07d576d",
     "src/routes/api/public/links.ts": "sha256:a7b206108972cdc1de46fcd9a658eb1cec35227e296aa743f24c85d4809c57ba",
     "src/routes/api/public/menu.ts": "sha256:91d8cf49a202b3b016ba11cf950ea97e37aed906cf8adeb227129681e824d57a",
@@ -3496,13 +3660,14 @@
     "src/routes/api/public/order-split.ts": "sha256:b30f312eaf3c2fa525a901f4b9d1cb822f522280fb852054ff02272890cb9dbd",
     "src/routes/api/public/push.ts": "sha256:b9aefeb36e23dc134b4c81a0861a9de29c9bfb59598ef42d378155d5872ad468",
     "src/routes/api/public/schedule.ts": "sha256:189b5649059aeb398a21a3dd29bad338abe845992ca898ba03e77f803ad6cd5f",
-    "src/routes/api/public/session.ts": "sha256:514408ad368f92cced8edc5f40641018fa9734e1bae4db8630afd0aa43dde02f",
+    "src/routes/api/public/session.ts": "sha256:3e4080a8717557d5117b7cea9f2729a8be337c6ff49b4db4e3440c40250445f9",
     "src/routes/api/public/summary.ts": "sha256:72afa9a7db698f738936720b13c2b193edadb2365949413fc881c2a463a29c85",
     "src/routes/api/public/tables.ts": "sha256:4b6bf63be573df502e0a7afacd82f82df579b3a66fd6d83a6ecee0415169a8e6",
     "src/routes/api/public/till-close.ts": "sha256:29f93f145cfe3a076d0542caa10040deee72b58c116c0130f19babec30e631d4",
     "src/routes/api/public/till-open.ts": "sha256:08d23c6762e47b2b9db884ccd1a80c1a4c44f2914626815de67a720df3b95f72",
     "src/routes/api/public/till-sessions.ts": "sha256:17787bda6c3415fd04a1b8361e581edecc87c5586e51a0ea02f0a6e16d79cd81",
     "src/routes/api/public/till.ts": "sha256:6e05ce2c19a88181dc428b945a52f39427191c0ea037c6d6ee5b80746960a66a",
-    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
+    "src/routes/api/public/wifi.ts": "sha256:44219fc300bfc945f413f695b872b3df744742ed2838e1f933a7ee848ee24d98"
   }
 }
