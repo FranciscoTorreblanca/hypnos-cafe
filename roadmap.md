@@ -26,6 +26,7 @@
 - [x] Navegación por pestañas en el teléfono: Mesas, Cocina, Caja y Cuenta
 - [x] Cocina por producto con tiempos de espera y aviso cerca del límite; empezar y marcar listo
 - [x] Caja: saldo, corte X del turno, cobros por método, movimientos; abrir caja, registrar entradas/salidas (admins) y cerrar con corte Z
+- [x] Revisión de Caja móvil: acceso solo admin/facturación, apertura según cortes habilitados, cierre de turnos previos y categorías solo en egresos
 - [x] Descuento general por porcentaje y pago repartido entre dos métodos
 - [x] Recuperar contraseña desde el teléfono (el enlace abre la página web)
 - [x] Revisión de accesibilidad y diseño de la app móvil: etiquetas visibles en los campos, nombres para lector de pantalla, contraste, tamaños de letra y de toque

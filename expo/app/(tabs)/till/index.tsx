@@ -10,6 +10,7 @@ import { StaffGate, useCanWork } from "@/components/app/StaffGate";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { Text } from "@/components/ui/Text";
 import { t, whenText, type TextKey } from "@/lib/i18n";
+import { ApiError } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { money } from "@/lib/money";
 import { tillStore, type Till } from "@/lib/station";
@@ -107,6 +108,10 @@ export default function TillScreen() {
   );
 
   if (!usable) return <StaffGate>{null}</StaffGate>;
+
+  if (error instanceof ApiError && error.status === 403) {
+    return <Notice title={t("till")} body={t("errForbidden")} />;
+  }
 
   if (data === null) {
     return error ? (

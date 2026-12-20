@@ -40,7 +40,7 @@ export default function TillMoveScreen() {
     if (busy || amount <= 0 || !note.trim()) return;
     setBusy(true);
     try {
-      const till = await addTillMovement({ id: movementId.current, direction, amount, note: note.trim(), ...(categoryId ? { categoryId } : {}) });
+      const till = await addTillMovement({ id: movementId.current, direction, amount, note: note.trim(), ...(direction === "out" && categoryId ? { categoryId } : {}) });
       tillStore.mutate(() => till);
       success();
       toast.show({ message: t("movementSaved") });
@@ -66,11 +66,14 @@ export default function TillMoveScreen() {
               { label: t("moveIn"), value: "in" },
             ]}
             value={direction}
-            onChange={setDirection}
+            onChange={(next) => {
+              setDirection(next);
+              if (next === "in") setCategoryId(null);
+            }}
           />
           <Field label={t("amount")} value={amountText} onChangeText={setAmountText} keyboardType="decimal-pad" placeholder="$0" />
           <Field label={t("reason")} value={note} onChangeText={setNote} maxLength={200} placeholder={t("reasonPlaceholder")} />
-          {categories.length > 0 ? (
+          {direction === "out" && categories.length > 0 ? (
             <View className="gap-stack">
               <Text className="text-[15px] font-semibold leading-[20px] text-muted-foreground">{t("category")}</Text>
               <View accessibilityRole="radiogroup" accessibilityLabel={t("category")} className="flex-row flex-wrap gap-stack">

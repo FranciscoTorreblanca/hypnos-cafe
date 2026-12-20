@@ -5,7 +5,7 @@ import { itemDisplayName } from "@/lib/itemName";
 
 import { apiError } from "./api-route";
 import { loadTableSettings, type ApiCaller } from "./mobileApi.server";
-import { tillSigned } from "./mobileStation";
+import { canAccessTill, canManageTill, tillSigned } from "./mobileStation";
 
 type Db = SupabaseClient<Database>;
 
@@ -79,12 +79,26 @@ interface XReport {
 }
 
 /** The till as the business keeps it: the confirmed balance, the open shift and the latest movements. */
+export async function requireTillAccess(supabase: Db, caller: ApiCaller) {
+  const { data, error } = await supabase.rpc("has_business_role", {
+    _user_id: caller.userId, _business_id: caller.businessId, _role: "billing",
+  });
+  if (error) throw error;
+  if (!canAccessTill(caller.isAdmin, Boolean(data))) throw apiError(403, "Not allowed");
+}
+
+export async function cashClosingEnabled(supabase: Db, caller: ApiCaller): Promise<boolean> {
+  const { data, error } = await supabase.from("business_features").select("cash_closing").eq("business_id", caller.businessId).maybeSingle();
+  if (error) throw error;
+  return data?.cash_closing === true;
+}
+
 export async function loadTill(supabase: Db, caller: ApiCaller) {
-  const [balanceRes, sessionRes, adminRole, billingRole, movementsRes, categoriesRes] = await Promise.all([
+  await requireTillAccess(supabase, caller);
+  const [balanceRes, sessionRes, cashClosing, movementsRes, categoriesRes] = await Promise.all([
     supabase.rpc("till_balance", { _business_id: caller.businessId }),
     supabase.rpc("current_till_session"),
-    supabase.rpc("has_business_role", { _user_id: caller.userId, _business_id: caller.businessId, _role: "admin" }),
-    supabase.rpc("has_business_role", { _user_id: caller.userId, _business_id: caller.businessId, _role: "billing" }),
+    cashClosingEnabled(supabase, caller),
     supabase
       .from("till_transactions")
       .select("id, type, amount, note, created_by, created_at")
@@ -140,7 +154,7 @@ export async function loadTill(supabase: Db, caller: ApiCaller) {
 
   return {
     balance: Number(balanceRes.data ?? 0),
-    canManage: Boolean(adminRole.data) || Boolean(billingRole.data),
+    canManage: canManageTill(cashClosing, Boolean(session)),
     canAdjust: caller.isAdmin,
     session,
     movements: movementRows.map((m) => ({

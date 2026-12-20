@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import { TillSchema } from "@/lib/api-schemas/station";
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
-import { tillMovementProblem } from "@/lib/mobileStation";
+import { tillCategoryId, tillMovementProblem } from "@/lib/mobileStation";
 
 export const Route = createFileRoute("/api/public/till")({
   server: {
@@ -35,14 +35,15 @@ export const Route = createFileRoute("/api/public/till")({
           const problem = tillMovementProblem({ isAdmin: caller.isAdmin, amount: input.amount, note: input.note });
           if (problem === "forbidden") throw apiError(403, "Not allowed");
           if (problem) throw apiError(400, "Amount and note are required");
+          const categoryId = tillCategoryId(input.direction, input.categoryId);
           const { data: existing, error: readError } = await supabase.from("till_transactions").select("id").eq("id", input.id).maybeSingle();
           if (readError) throw readError;
           if (!existing) {
-            if (input.categoryId) {
+            if (categoryId) {
               const { data: category, error: categoryError } = await supabase
                 .from("budget_categories")
                 .select("id")
-                .eq("id", input.categoryId)
+                .eq("id", categoryId)
                 .eq("business_id", caller.businessId)
                 .maybeSingle();
               if (categoryError) throw categoryError;
@@ -53,7 +54,7 @@ export const Route = createFileRoute("/api/public/till")({
               type: input.direction === "in" ? "adjustment_in" : "adjustment_out",
               amount: Math.round(input.amount * 100) / 100,
               note: input.note,
-              category_id: input.categoryId ?? null,
+              category_id: categoryId,
               created_by: userId,
               business_id: caller.businessId,
             });

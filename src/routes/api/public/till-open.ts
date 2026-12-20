@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { TillSchema } from "@/lib/api-schemas/station";
-import { apiHandlers, apiPost } from "@/lib/api-route";
+import { apiError, apiHandlers, apiPost } from "@/lib/api-route";
 
 export const Route = createFileRoute("/api/public/till-open")({
   server: {
@@ -18,8 +18,10 @@ export const Route = createFileRoute("/api/public/till-open")({
         output: TillSchema,
         handler: async ({ input, supabase, userId }) => {
           const { loadCaller } = await import("@/lib/mobileApi.server");
-          const { loadTill, tillRpcError } = await import("@/lib/mobileStation.server");
+          const { loadTill, tillRpcError, requireTillAccess, cashClosingEnabled } = await import("@/lib/mobileStation.server");
           const caller = await loadCaller(supabase, userId);
+          await requireTillAccess(supabase, caller);
+          if (!(await cashClosingEnabled(supabase, caller))) throw apiError(403, "Cash closing is not enabled");
           const { data: mine, error: readError } = await supabase.from("till_sessions").select("id").eq("id", input.id).maybeSingle();
           if (readError) throw readError;
           if (!mine) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { canMoveKitchenItem, clampDiscount, kitchenPace, tillMovementProblem, tillSigned } from "@/lib/mobileStation";
+import { canAccessTill, canManageTill, canMoveKitchenItem, clampDiscount, kitchenPace, tillCategoryId, tillMovementProblem, tillSigned } from "@/lib/mobileStation";
 
 describe("phone kitchen rules", () => {
   it("warns near the cooking limit and marks a dish late once it passes it", () => {
@@ -24,6 +24,24 @@ describe("phone kitchen rules", () => {
 });
 
 describe("phone till rules", () => {
+  it("keeps till reports private to admins and business billing staff", () => {
+    expect(canAccessTill(false, false)).toBe(false);
+    expect(canAccessTill(true, false)).toBe(true);
+    expect(canAccessTill(false, true)).toBe(true);
+  });
+
+  it("prevents disabled cash closing from opening a shift but allows closing an existing one", () => {
+    expect(canManageTill(false, false)).toBe(false);
+    expect(canManageTill(true, false)).toBe(true);
+    expect(canManageTill(false, true)).toBe(true);
+  });
+
+  it("uses categories only for cash out, never for deposits", () => {
+    expect(tillCategoryId("out", "ingredients")).toBe("ingredients");
+    expect(tillCategoryId("in", "ingredients")).toBeNull();
+    expect(tillCategoryId("out")).toBeNull();
+  });
+
   it("lets only admins move cash by hand, with an amount and a note", () => {
     expect(tillMovementProblem({ isAdmin: false, amount: 100, note: "Cambio" })).toBe("forbidden");
     expect(tillMovementProblem({ isAdmin: true, amount: 0, note: "Cambio" })).toBe("amount");

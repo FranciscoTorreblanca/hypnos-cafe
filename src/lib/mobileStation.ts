@@ -31,6 +31,21 @@ export function tillSigned(type: string, amount: number): number {
   return type === "adjustment_out" ? -Math.abs(amount) : Math.abs(amount);
 }
 
+/** Only administrators and business billing staff see the till. */
+export function canAccessTill(isAdmin: boolean, isBilling: boolean): boolean {
+  return isAdmin || isBilling;
+}
+
+/** Disabled cash closing prevents opening, but never strands an existing shift. */
+export function canManageTill(cashClosing: boolean, hasOpenSession: boolean): boolean {
+  return cashClosing || hasOpenSession;
+}
+
+/** Budget expense categories apply only to cash withdrawals. */
+export function tillCategoryId(direction: "in" | "out", categoryId?: string): string | null {
+  return direction === "out" ? categoryId ?? null : null;
+}
+
 /** A general discount is a whole-order percentage from 0 to 100. */
 export function clampDiscount(percent: number): number {
   if (!Number.isFinite(percent)) return 0;

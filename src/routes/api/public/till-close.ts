@@ -16,8 +16,9 @@ export const Route = createFileRoute("/api/public/till-close")({
         output: z.object({ sessionId: z.string(), expected: z.number(), counted: z.number(), difference: z.number(), closedAt: z.string() }),
         handler: async ({ input, supabase, userId }) => {
           const { loadCaller } = await import("@/lib/mobileApi.server");
-          const { tillRpcError } = await import("@/lib/mobileStation.server");
+          const { tillRpcError, requireTillAccess } = await import("@/lib/mobileStation.server");
           const caller = await loadCaller(supabase, userId);
+          await requireTillAccess(supabase, caller);
           // A shift that is already closed answers with its saved count, so a retry closes nothing twice.
           const { data, error } = await supabase.rpc("close_till_session", {
             _session_id: input.sessionId,
