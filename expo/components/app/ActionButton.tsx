@@ -11,6 +11,8 @@ interface ActionButtonProps {
   busy?: boolean;
   disabled?: boolean;
   className?: string;
+  /** What VoiceOver says when the visible label alone would be ambiguous in a list. */
+  accessibilityLabel?: string;
 }
 
 const fills = {
@@ -25,14 +27,14 @@ const labels = {
 };
 
 /** The screen's full-width action; shows its own wait while the server answers. */
-export function ActionButton({ label, onPress, variant = "primary", busy, disabled, className }: ActionButtonProps) {
+export function ActionButton({ label, onPress, variant = "primary", busy, disabled, className, accessibilityLabel }: ActionButtonProps) {
   const c = useThemeColors();
   const spinner = variant === "primary" ? c.primaryForeground : variant === "destructive" ? c.destructiveForeground : c.foreground;
   const off = Boolean(disabled || busy);
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ disabled: off, busy: Boolean(busy) }}
       disabled={off}
       onPress={onPress}

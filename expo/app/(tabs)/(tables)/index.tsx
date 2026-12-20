@@ -2,10 +2,11 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useCallback, useMemo, useState } from "react";
 import { FlatList, Pressable, RefreshControl, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ActionButton } from "@/components/app/ActionButton";
 import { Notice } from "@/components/app/Notice";
+import { StaffGate } from "@/components/app/StaffGate";
+import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { SkeletonRows } from "@/components/app/Skeleton";
 import { EmptyState } from "@/components/native/EmptyState";
 import { HeaderActions } from "@/components/native/HeaderActions";
@@ -13,7 +14,7 @@ import { Text } from "@/components/ui/Text";
 import { countProducts, t, tableTitle } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
 import { money } from "@/lib/money";
-import { loadSession, signOut, useAppSession } from "@/lib/session";
+import { useAppSession } from "@/lib/session";
 import { symbolProps } from "@/lib/symbols";
 import { tablesStore, type Order, type Table } from "@/lib/tables";
 import { tabular } from "@/lib/text";
@@ -33,7 +34,7 @@ function statusOf(order: Order | null): { label: string; dot: string } {
 export default function TablesScreen() {
   const state = useAppSession();
   const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const clearance = useTabBarClearance();
   const c = useThemeColors();
   const { data, error } = tablesStore.use();
   const [pulling, setPulling] = useState(false);
@@ -70,30 +71,9 @@ export default function TablesScreen() {
 
   if (!session) return null;
 
-  const actions = (
-    <HeaderActions
-      actions={[
-        ...(usable ? [{ icon: "plus" as const, label: t("newTable"), onPress: () => router.push("/new-table") }] : []),
-        { icon: "person.circle", label: t("account"), onPress: () => router.push("/account") },
-      ]}
-    />
-  );
+  const actions = <HeaderActions actions={usable ? [{ icon: "plus", label: t("newTable"), onPress: () => router.push("/new-table") }] : []} />;
 
-  if (!usable) {
-    const attendance = session.isStaff && session.currentBusinessId && session.attendanceRequired;
-    return (
-      <>
-        {actions}
-        <Notice
-          title={attendance ? t("attendanceTitle") : t("notStaffTitle")}
-          body={attendance ? t("attendanceBody") : t("notStaffBody")}
-        >
-          <ActionButton label={t("retry")} onPress={() => void loadSession()} />
-          <ActionButton label={t("signOut")} variant="quiet" onPress={() => void signOut()} />
-        </Notice>
-      </>
-    );
-  }
+  if (!usable) return <StaffGate>{null}</StaffGate>;
 
   const business = session.businesses.find((b) => b.id === session.currentBusinessId);
 
@@ -105,7 +85,7 @@ export default function TablesScreen() {
         keyExtractor={(row) => row.key}
         contentInsetAdjustmentBehavior="automatic"
         className="flex-1 bg-background"
-        contentContainerStyle={{ flexGrow: 1, paddingBottom: insets.bottom + space.group, ...readable }}
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: clearance + space.group, ...readable }}
         refreshControl={
           <RefreshControl
             refreshing={pulling}

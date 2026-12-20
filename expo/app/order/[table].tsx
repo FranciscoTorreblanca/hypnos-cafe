@@ -84,6 +84,7 @@ export default function OrderScreen() {
 
   const menu: HeaderMenuItem[] = [];
   if (order?.canSplit) menu.push({ label: t("split"), icon: "scissors", onPress: () => router.push({ pathname: "/order/split", params: route }) });
+  if (order?.canAddItems) menu.push({ label: t("discount"), icon: "tag", onPress: () => router.push({ pathname: "/order/discount", params: route }) });
   if (order?.canCancel)
     menu.push({ label: t("cancelOrder"), icon: "xmark.circle", destructive: true, onPress: () => router.push({ pathname: "/order/cancel", params: route }) });
 
@@ -193,11 +194,12 @@ export default function OrderScreen() {
                 ) : null}
                 {subOrders.length > 0 ? (
                   <View className={discounted ? "mt-group" : ""}>
-                    <Text className="px-margin pb-stack text-[15px] font-semibold leading-[20px] text-muted-foreground">{t("subAccounts")}</Text>
+                    <Text accessibilityRole="header" className="px-margin pb-stack text-[15px] font-semibold leading-[20px] text-muted-foreground">{t("subAccounts")}</Text>
                     {subOrders.map((sub, i) => (
                       <Pressable
                         key={sub.id}
                         accessibilityRole="button"
+                        accessibilityLabel={`${t("subAccount", { n: i + 1 })}, ${money(sub.total)}`}
                         onPress={() => router.push({ pathname: "/order/[table]", params: { table: String(number), orderId: sub.id } })}
                         className="min-h-[52px] flex-row items-center gap-item px-margin py-item active:bg-secondary"
                       >

@@ -4,8 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ActionButton } from "@/components/app/ActionButton";
-import { Input } from "@/components/ui/Input";
-import { Text } from "@/components/ui/Text";
+import { Field } from "@/components/app/Field";
 import { useToast } from "@/components/ui/Toast";
 import { cancelOrder } from "@/lib/api.gen";
 import { errorText } from "@/lib/errors";
@@ -54,17 +53,16 @@ export default function CancelOrderScreen() {
         contentContainerStyle={{ padding: space.margin, paddingBottom: insets.bottom + space.margin, gap: space.item, ...readable }}
         {...keyboardScrollProps}
       >
-        <Text className="text-[15px] font-semibold leading-[20px] text-muted-foreground">{t("cancelWhy")}</Text>
-        <Input
+        <Field
           autoFocus
           multiline
-          accessibilityLabel={t("cancelWhy")}
+          label={t("cancelWhy")}
           placeholder={t("cancelPlaceholder")}
           value={reason}
           onChangeText={setReason}
           maxLength={300}
           textAlignVertical="top"
-          className="min-h-[96px] text-[17px]"
+          className="min-h-[96px]"
         />
         <ActionButton
           label={t("cancelOrder")}

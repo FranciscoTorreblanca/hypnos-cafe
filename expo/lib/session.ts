@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import { supabase } from "@/integrations/supabase/client";
-import { ApiError, getSession, switchBusiness as switchBusinessOnServer, type GetSessionOutput } from "@/lib/api.gen";
+import { ApiError, getSession, getWebLinks, switchBusiness as switchBusinessOnServer, type GetSessionOutput } from "@/lib/api.gen";
 
 export type AppSession = GetSessionOutput;
 export type SessionState =
@@ -84,4 +84,11 @@ export async function switchBusiness(businessId: string): Promise<void> {
 
 export async function signOut(): Promise<void> {
   await supabase.auth.signOut();
+}
+
+/** Emails a link that opens the web app's page for choosing a new password. */
+export async function requestPasswordReset(email: string): Promise<void> {
+  const links = await getWebLinks();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: links.resetPassword });
+  if (error) throw error;
 }

@@ -23,13 +23,17 @@
 - [x] Inicio de sesión con las cuentas actuales y selección de negocio
 - [x] Mesas y órdenes: crear y eliminar mesa, abrir orden, agregar productos con extras y notas, enviar a cocina, quitar productos, dividir en subcuentas, cancelar con motivo
 - [x] Cobro con un solo método: efectivo (con cambio), tarjeta o transferencia (con referencia), y propina
-- [ ] Órdenes, pendiente en el teléfono: combos, descuentos (hoy solo se muestran), pedidos de delivery y reordenar mesas
-- [ ] Cobro, pendiente en el teléfono: pago repartido entre varios métodos, foto de evidencia de transferencia, envío del cobro a la terminal de Mercado Pago, ticket de pre-cuenta
-- [ ] Recuperar contraseña desde el teléfono
-- [ ] Registro de entrada/salida en el teléfono (hoy, si el negocio lo exige, el teléfono pide registrarla en el reloj checador o la web)
+- [x] Navegación por pestañas en el teléfono: Mesas, Cocina, Caja y Cuenta
+- [x] Cocina por producto con tiempos de espera y aviso cerca del límite; empezar y marcar listo
+- [x] Caja: saldo, corte X del turno, cobros por método, movimientos; abrir caja, registrar entradas/salidas (admins) y cerrar con corte Z
+- [x] Descuento general por porcentaje y pago repartido entre dos métodos
+- [x] Recuperar contraseña desde el teléfono (el enlace abre la página web)
+- [x] Revisión de accesibilidad y diseño de la app móvil: etiquetas visibles en los campos, nombres para lector de pantalla, contraste, tamaños de letra y de toque
+- [ ] Órdenes, pendiente en el teléfono: combos, descuento por producto o por monto, pedidos de delivery y reordenar mesas
+- [ ] Cobro, pendiente en el teléfono: foto de evidencia de transferencia, envío del cobro a la terminal de Mercado Pago, ticket de pre-cuenta
+- [ ] Caja, pendiente en el teléfono: conteo por denominaciones al cerrar e historial de cortes anteriores
+- [ ] Registro de entrada/salida en el teléfono: hoy depende del lector de huella; falta decidir cómo se registraría desde un teléfono
 - [ ] Uso sin conexión en el teléfono
-- [ ] Cocina por producto con tiempos de espera
-- [ ] Caja: movimientos y cortes X/Z
 - [ ] Notificaciones en el teléfono
 - [ ] Resto de secciones (panel, menú, inventario, presupuesto, horarios, historial, reportes, configuración)
 - [ ] No eliminar las funciones antiguas del backend hasta que el usuario lo pida (hay usuarios con versiones anteriores)

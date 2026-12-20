@@ -1,8 +1,7 @@
-import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useTabBarClearance } from "@/components/floating-tab-bar";
 
 import { ActionButton } from "@/components/app/ActionButton";
 import { Text } from "@/components/ui/Text";
@@ -16,8 +15,7 @@ import { space, useThemeColors } from "@/lib/theme";
 
 export default function AccountScreen() {
   const state = useAppSession();
-  const router = useRouter();
-  const insets = useSafeAreaInsets();
+  const clearance = useTabBarClearance();
   const c = useThemeColors();
   const toast = useToast();
   const [switching, setSwitching] = useState<string | null>(null);
@@ -30,7 +28,6 @@ export default function AccountScreen() {
     setSwitching(businessId);
     try {
       await switchBusiness(businessId);
-      router.back();
     } catch (error) {
       toast.show({ message: errorText(error) });
     } finally {
@@ -42,7 +39,7 @@ export default function AccountScreen() {
     <ScrollView
       className="flex-1 bg-background"
       contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ paddingTop: space.inset, paddingBottom: insets.bottom + space.group, ...readable }}
+      contentContainerStyle={{ paddingTop: space.inset, paddingBottom: clearance + space.group, ...readable }}
     >
       <View className="gap-inline px-margin">
         <Text accessibilityRole="header" className="text-[28px] font-bold leading-[34px] tracking-tight">
@@ -52,7 +49,7 @@ export default function AccountScreen() {
       </View>
 
       {session.businesses.length > 1 ? (
-        <View className="mt-group">
+        <View className="mt-group" accessibilityRole="radiogroup" accessibilityLabel={t("business")}>
           <Text className="px-margin pb-stack text-[15px] font-semibold leading-[20px] text-muted-foreground">{t("business")}</Text>
           {session.businesses.map((business, i) => {
             const selected = business.id === (switching ?? session.currentBusinessId);
@@ -61,7 +58,8 @@ export default function AccountScreen() {
                 {i > 0 ? <View className="ml-margin h-hairline bg-border" /> : null}
                 <Pressable
                   accessibilityRole="radio"
-                  accessibilityState={{ selected }}
+                  accessibilityLabel={business.name}
+                  accessibilityState={{ selected, checked: selected }}
                   onPress={() => void choose(business.id)}
                   className="min-h-[52px] flex-row items-center gap-item px-margin py-item active:bg-secondary"
                 >

@@ -4,8 +4,7 @@ import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ActionButton } from "@/components/app/ActionButton";
-import { Input } from "@/components/ui/Input";
-import { Text } from "@/components/ui/Text";
+import { Field } from "@/components/app/Field";
 import { useToast } from "@/components/ui/Toast";
 import { createTable } from "@/lib/api.gen";
 import { errorText } from "@/lib/errors";
@@ -44,17 +43,15 @@ export default function NewTableScreen() {
         contentContainerStyle={{ padding: space.margin, paddingBottom: insets.bottom + space.margin, gap: space.item, ...readable }}
         {...keyboardScrollProps}
       >
-        <Text className="text-[15px] font-semibold leading-[20px] text-muted-foreground">{t("tableName")}</Text>
-        <Input
+        <Field
           autoFocus
-          accessibilityLabel={t("tableName")}
+          label={t("tableName")}
           placeholder={t("tableNamePlaceholder")}
           value={name}
           onChangeText={setName}
           maxLength={40}
           returnKeyType="done"
           onSubmitEditing={() => void submit()}
-          className="min-h-[52px] text-[17px]"
         />
         <ActionButton label={t("createTable")} onPress={() => void submit()} busy={busy} disabled={!name.trim()} className="mt-stack" />
       </ScrollView>

@@ -1,9 +1,11 @@
 import { View } from "react-native";
 
+import { t } from "@/lib/i18n";
+
 /** Rows in the shape of a list that is still arriving. */
 export function SkeletonRows({ count = 6 }: { count?: number }) {
   return (
-    <View className="px-margin" accessibilityLabel="…">
+    <View className="px-margin" accessible accessibilityRole="progressbar" accessibilityLabel={t("loading")}>
       {Array.from({ length: count }, (_, i) => (
         <View key={i} className="min-h-[64px] flex-row items-center justify-between gap-inset">
           <View className="flex-1 gap-stack">

@@ -3,6 +3,7 @@ import { Pressable, View } from "react-native";
 
 import { Text } from "@/components/ui/Text";
 import { tick } from "@/lib/haptics";
+import { t } from "@/lib/i18n";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
@@ -27,20 +28,20 @@ export function QtyStepper({ value, max = 99, onChange, label }: QtyStepperProps
         <>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`− ${label}`}
+            accessibilityLabel={t("lessOf", { name: label })}
             onPress={() => step(value - 1)}
             className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-secondary active:bg-secondary/70"
           >
             <SymbolView {...symbolProps("minus")} size={18} tintColor={c.foreground} />
           </Pressable>
-          <Text className="min-w-[36px] text-center text-[17px] font-semibold" style={{ fontVariant: ["tabular-nums"] }}>
+          <Text accessibilityLabel={`${value}, ${label}`} className="min-w-[36px] text-center text-[17px] font-semibold" style={{ fontVariant: ["tabular-nums"] }}>
             {value}
           </Text>
         </>
       ) : null}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`+ ${label}`}
+        accessibilityLabel={t("moreOf", { name: label })}
         disabled={value >= max}
         onPress={() => step(value + 1)}
         className={

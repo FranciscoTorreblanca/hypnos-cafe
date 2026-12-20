@@ -1,9 +1,10 @@
+import { useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView, View, type TextInputInstance } from "react-native";
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View, type TextInputInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ActionButton } from "@/components/app/ActionButton";
-import { Input } from "@/components/ui/Input";
+import { Field } from "@/components/app/Field";
 import { Text } from "@/components/ui/Text";
 import { t } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
@@ -13,6 +14,7 @@ import { space } from "@/lib/theme";
 
 export default function SignInScreen() {
   const insets = useSafeAreaInsets();
+  const router = useRouter();
   const passwordRef = useRef<TextInputInstance>(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -54,10 +56,9 @@ export default function SignInScreen() {
             <Text className="text-[17px] leading-[22px] text-primary-foreground/80">{t("signInTagline")}</Text>
           </View>
         </View>
-        <View className="gap-item px-margin pt-group" style={readable}>
-          <Input
-            accessibilityLabel={t("email")}
-            placeholder={t("email")}
+        <View className="gap-inset px-margin pt-group" style={readable}>
+          <Field
+            label={t("email")}
             value={email}
             onChangeText={setEmail}
             autoCapitalize="none"
@@ -67,12 +68,10 @@ export default function SignInScreen() {
             keyboardType="email-address"
             returnKeyType="next"
             onSubmitEditing={() => passwordRef.current?.focus()}
-            className="min-h-[52px] text-[17px]"
           />
-          <Input
+          <Field
             ref={passwordRef}
-            accessibilityLabel={t("password")}
-            placeholder={t("password")}
+            label={t("password")}
             value={password}
             onChangeText={setPassword}
             secureTextEntry
@@ -81,14 +80,20 @@ export default function SignInScreen() {
             textContentType="password"
             returnKeyType="go"
             onSubmitEditing={() => void submit()}
-            className="min-h-[52px] text-[17px]"
           />
           {problem ? (
-            <Text accessibilityRole="alert" className="text-[15px] leading-[20px] text-destructive">
+            <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-[15px] leading-[20px] text-destructive">
               {problem}
             </Text>
           ) : null}
           <ActionButton label={t("signIn")} onPress={() => void submit()} busy={busy} className="mt-stack" />
+          <Pressable
+            accessibilityRole="link"
+            onPress={() => router.push("/forgot-password")}
+            className="min-h-[44px] items-center justify-center rounded-control active:bg-secondary"
+          >
+            <Text className="text-[17px] leading-[22px] underline">{t("forgot")}</Text>
+          </Pressable>
         </View>
       </ScrollView>
     </KeyboardAvoidingView>

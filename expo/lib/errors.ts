@@ -12,6 +12,7 @@ export function errorText(error: unknown): string {
     if (detail === "Order is already paid") return t("errPaid");
     if (detail === "Table already has an open order") return t("errTableOpen");
     if (detail === "Menu item unavailable") return t("errUnavailable");
+    if (detail === "Till is already open") return t("errTillOpen");
     if (error.status === 409 || error.status === 404 || error.status === 400) return t("errChanged");
   }
   return t("errNetwork");

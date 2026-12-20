@@ -1,17 +1,20 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
+import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 
 import { ActionButton } from "@/components/app/ActionButton";
 import { BottomBar } from "@/components/app/BottomBar";
+import { Chip } from "@/components/app/Chip";
+import { Field } from "@/components/app/Field";
 import { SegmentedControl } from "@/components/native/SegmentedControl";
-import { Input } from "@/components/ui/Input";
+import { Toggle } from "@/components/native/Toggle";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { payOrder } from "@/lib/api.gen";
 import { errorText } from "@/lib/errors";
-import { success, tick } from "@/lib/haptics";
+import { success } from "@/lib/haptics";
 import { t, tableTitle } from "@/lib/i18n";
+import { splitAmounts } from "@/lib/kitchen";
 import { readable } from "@/lib/layout";
 import { money, parseAmount } from "@/lib/money";
 import { keyboardScrollProps } from "@/lib/motion";
@@ -41,6 +44,10 @@ export default function PayScreen() {
   const [busy, setBusy] = useState(false);
   // One id for this payment, so a retry after a lost answer never charges twice.
   const paymentId = useRef(uuid());
+  const secondId = useRef(uuid());
+  const [split, setSplit] = useState(false);
+  const [firstText, setFirstText] = useState("");
+  const [secondMethod, setSecondMethod] = useState<Method>("card");
 
   if (!order || !table) return <View className="flex-1 bg-background" />;
 
@@ -51,14 +58,32 @@ export default function PayScreen() {
   const cashIn = parseAmount(received);
   const label = tableTitle(table.label);
   const wasSub = table.order?.id !== order.id;
+  const METHODS: { label: string; value: Method }[] = [
+    { label: t("cash"), value: "cash" },
+    { label: t("card"), value: "card" },
+    { label: t("transfer"), value: "transfer" },
+  ];
+  const methodName = (value: Method) => METHODS.find((m) => m.value === value)?.label ?? "";
+  const parts = split ? splitAmounts(due, parseAmount(firstText)) : null;
+  const ref = reference.trim() ? { reference: reference.trim() } : {};
 
   async function submit() {
     if (!order || busy) return;
+    if (split && !parts) {
+      toast.show({ message: t("splitInvalid") });
+      return;
+    }
     setBusy(true);
     try {
       await payOrder({
         orderId: order.id,
-        parts: [{ id: paymentId.current, method, amount: due, tip, ...(method === "transfer" && reference.trim() ? { reference: reference.trim() } : {}) }],
+        // The tip rides on the first part; together the parts add up to the check.
+        parts: parts
+          ? [
+              { id: paymentId.current, method, amount: parts.first, tip, ...(method === "transfer" ? ref : {}) },
+              { id: secondId.current, method: secondMethod, amount: parts.second, tip: 0, ...(secondMethod === "transfer" ? ref : {}) },
+            ]
+          : [{ id: paymentId.current, method, amount: due, tip, ...(method === "transfer" ? ref : {}) }],
       });
       closeOrder(number, order.id);
       void tablesStore.refresh();
@@ -110,63 +135,45 @@ export default function PayScreen() {
             </View>
           ) : null}
 
-          <Text className="mt-group pb-item text-[15px] font-semibold leading-[20px] text-muted-foreground">{t("tip")}</Text>
-          <View className="flex-row flex-wrap gap-stack">
-            {TIPS.map((pct) => {
-              const selected = tipPct === pct;
-              return (
-                <Pressable
-                  key={pct}
-                  accessibilityRole="radio"
-                  accessibilityState={{ selected }}
-                  onPress={() => {
-                    tick();
-                    setTipPct(pct);
-                    setTipText("");
-                  }}
-                  className={cn("min-h-[44px] items-center justify-center rounded-full px-4", selected ? "bg-primary" : "bg-secondary active:bg-secondary/70")}
-                >
-                  <Text className={cn("text-[15px] font-medium", selected ? "text-primary-foreground" : "text-foreground")}>
-                    {pct === 0 ? t("noTip") : `${pct}%`}
-                  </Text>
-                </Pressable>
-              );
-            })}
+          <Text accessibilityRole="header" className="mt-group pb-item text-[15px] font-semibold leading-[20px] text-muted-foreground">{t("tip")}</Text>
+          <View accessibilityRole="radiogroup" accessibilityLabel={t("tip")} className="flex-row flex-wrap gap-stack">
+            {TIPS.map((pct) => (
+              <Chip
+                key={pct}
+                label={pct === 0 ? t("noTip") : `${pct}%`}
+                selected={tipPct === pct}
+                onPress={() => {
+                  setTipPct(pct);
+                  setTipText("");
+                }}
+              />
+            ))}
           </View>
-          <Input
-            accessibilityLabel={t("otherTip")}
-            placeholder={t("otherTip")}
+          <View className="mt-item">
+            <Field
+              label={t("otherTip")}
+              placeholder="$0"
             value={tipText}
             onChangeText={(text) => {
               setTipText(text);
               setTipPct(text.trim() ? null : 0);
             }}
             keyboardType="decimal-pad"
-            className="mt-item text-[17px]"
-          />
+            />
+          </View>
 
-          <Text className="mt-group pb-item text-[15px] font-semibold leading-[20px] text-muted-foreground">{t("method")}</Text>
-          <SegmentedControl<Method>
-            options={[
-              { label: t("cash"), value: "cash" },
-              { label: t("card"), value: "card" },
-              { label: t("transfer"), value: "transfer" },
-            ]}
-            value={method}
-            onChange={setMethod}
-          />
-          {method === "cash" ? (
-            <View className="mt-item gap-stack">
-              <Input
-                accessibilityLabel={t("received")}
-                placeholder={t("received")}
-                value={received}
-                onChangeText={setReceived}
-                keyboardType="decimal-pad"
-                className="text-[17px]"
-              />
+          <Text accessibilityRole="header" className="mt-group pb-item text-[15px] font-semibold leading-[20px] text-muted-foreground">{t("method")}</Text>
+          <SegmentedControl<Method> options={METHODS} value={method} onChange={setMethod} />
+          {method === "cash" && !split ? (
+            <View className="mt-inset gap-stack">
+              <Field label={t("received")} placeholder="$0" value={received} onChangeText={setReceived} keyboardType="decimal-pad" />
               {cashIn > 0 ? (
-                <View className="flex-row items-baseline justify-between">
+                <View
+                  accessible
+                  accessibilityLiveRegion="polite"
+                  accessibilityLabel={`${cashIn >= grand ? t("change") : t("missing")} ${money(Math.abs(cashIn - grand))}`}
+                  className="flex-row items-baseline justify-between"
+                >
                   <Text className="text-[17px] leading-[22px] text-muted-foreground">{cashIn >= grand ? t("change") : t("missing")}</Text>
                   <Text className={cn("text-[22px] font-semibold leading-[28px]", cashIn < grand && "text-destructive")} style={tabular}>
                     {money(Math.abs(cashIn - grand))}
@@ -175,15 +182,36 @@ export default function PayScreen() {
               ) : null}
             </View>
           ) : null}
-          {method === "transfer" ? (
-            <Input
-              accessibilityLabel={t("reference")}
-              placeholder={t("reference")}
-              value={reference}
-              onChangeText={setReference}
-              maxLength={120}
-              className="mt-item text-[17px]"
-            />
+          <View className="mt-inset">
+            <Toggle label={t("splitPayment")} value={split} onChange={setSplit} />
+          </View>
+          {split ? (
+            <View className="mt-item gap-inset">
+              <Field
+                label={t("amountWith", { method: methodName(method).toLowerCase() })}
+                placeholder="$0"
+                value={firstText}
+                onChangeText={setFirstText}
+                keyboardType="decimal-pad"
+              />
+              <View className="gap-stack">
+                <Text className="text-[15px] font-semibold leading-[20px] text-muted-foreground">{t("restWith")}</Text>
+                <SegmentedControl<Method> options={METHODS} value={secondMethod} onChange={setSecondMethod} />
+              </View>
+              {parts ? (
+                <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`${t("rest")} ${money(parts.second)}`} className="flex-row items-baseline justify-between">
+                  <Text className="text-[17px] leading-[22px] text-muted-foreground">{t("rest")}</Text>
+                  <Text className="text-[22px] font-semibold leading-[28px]" style={tabular}>
+                    {money(parts.second)}
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          ) : null}
+          {method === "transfer" || (split && secondMethod === "transfer") ? (
+            <View className="mt-inset">
+              <Field label={t("reference")} value={reference} onChangeText={setReference} maxLength={120} />
+            </View>
           ) : null}
         </ScrollView>
         <BottomBar>

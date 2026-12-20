@@ -1,0 +1,13 @@
+import { Stack } from "expo-router";
+
+import { useStackOptions } from "@/components/app/stackOptions";
+import { t } from "@/lib/i18n";
+
+export default function Layout() {
+  const options = useStackOptions();
+  return (
+    <Stack screenOptions={options}>
+      <Stack.Screen name="index" options={{ title: t("kitchen"), headerLargeTitleEnabled: true }} />
+    </Stack>
+  );
+}

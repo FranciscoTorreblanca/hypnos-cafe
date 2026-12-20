@@ -64,6 +64,51 @@ export function addOrderItems(input: AddOrderItemsInput): Promise<AddOrderItemsO
   return api.post<AddOrderItemsOutput>(`/api/public/order-items`, input);
 }
 
+export interface AddTillMovementInput {
+  id: string;
+  direction: "in" | "out";
+  amount: number;
+  note: string;
+  categoryId?: string;
+}
+export interface AddTillMovementOutput {
+  balance: number;
+  canManage: boolean;
+  canAdjust: boolean;
+  session: {
+    id: string;
+    openedAt: string;
+    openingFloat: number;
+    cashSales: number;
+    cashIn: number;
+    cashOut: number;
+    expectedCash: number;
+    methods: {
+      method: string;
+      count: number;
+      amount: number;
+      tip: number;
+    }[];
+  } | null;
+  movements: {
+    id: string;
+    type: string;
+    amount: number;
+    signedAmount: number;
+    note: string;
+    by: string;
+    createdAt: string;
+  }[];
+  categories: {
+    id: string;
+    name: string;
+    nameEn: string;
+  }[];
+}
+export function addTillMovement(input: AddTillMovementInput): Promise<AddTillMovementOutput> {
+  return api.post<AddTillMovementOutput>(`/api/public/till`, input);
+}
+
 export interface CancelOrderInput {
   orderId: string;
   reason: string;
@@ -74,6 +119,22 @@ export interface CancelOrderOutput {
 }
 export function cancelOrder(input: CancelOrderInput): Promise<CancelOrderOutput> {
   return api.post<CancelOrderOutput>(`/api/public/order-cancel`, input);
+}
+
+export interface CloseTillInput {
+  sessionId: string;
+  counted: number;
+  notes?: string;
+}
+export interface CloseTillOutput {
+  sessionId: string;
+  expected: number;
+  counted: number;
+  difference: number;
+  closedAt: string;
+}
+export function closeTill(input: CloseTillInput): Promise<CloseTillOutput> {
+  return api.post<CloseTillOutput>(`/api/public/till-close`, input);
 }
 
 export interface CreateTableInput {
@@ -138,6 +199,74 @@ export interface GetSessionOutput {
 }
 export function getSession(): Promise<GetSessionOutput> {
   return api.get<GetSessionOutput>(`/api/public/session`);
+}
+
+export interface GetTillOutput {
+  balance: number;
+  canManage: boolean;
+  canAdjust: boolean;
+  session: {
+    id: string;
+    openedAt: string;
+    openingFloat: number;
+    cashSales: number;
+    cashIn: number;
+    cashOut: number;
+    expectedCash: number;
+    methods: {
+      method: string;
+      count: number;
+      amount: number;
+      tip: number;
+    }[];
+  } | null;
+  movements: {
+    id: string;
+    type: string;
+    amount: number;
+    signedAmount: number;
+    note: string;
+    by: string;
+    createdAt: string;
+  }[];
+  categories: {
+    id: string;
+    name: string;
+    nameEn: string;
+  }[];
+}
+export function getTill(): Promise<GetTillOutput> {
+  return api.get<GetTillOutput>(`/api/public/till`);
+}
+
+export interface GetWebLinksOutput {
+  resetPassword: string;
+}
+export function getWebLinks(): Promise<GetWebLinksOutput> {
+  return api.get<GetWebLinksOutput>(`/api/public/links`);
+}
+
+export interface ListKitchenItemsOutput {
+  items: {
+    id: string;
+    orderId: string;
+    tableNumber: number;
+    tableLabel: string;
+    isDelivery: boolean;
+    name: string;
+    nameEn: string;
+    quantity: number;
+    notes: string;
+    status: string;
+    receivedAt: string;
+    startedAt: string | null;
+    targetSeconds: number | null;
+    warningSeconds: number;
+  }[];
+  now: string;
+}
+export function listKitchenItems(): Promise<ListKitchenItemsOutput> {
+  return api.get<ListKitchenItemsOutput>(`/api/public/kitchen`);
 }
 
 export interface ListTablesOutput {
@@ -216,6 +345,49 @@ export interface ListTablesOutput {
 }
 export function listTables(): Promise<ListTablesOutput> {
   return api.get<ListTablesOutput>(`/api/public/tables`);
+}
+
+export interface OpenTillInput {
+  id: string;
+  openingFloat: number;
+  notes?: string;
+}
+export interface OpenTillOutput {
+  balance: number;
+  canManage: boolean;
+  canAdjust: boolean;
+  session: {
+    id: string;
+    openedAt: string;
+    openingFloat: number;
+    cashSales: number;
+    cashIn: number;
+    cashOut: number;
+    expectedCash: number;
+    methods: {
+      method: string;
+      count: number;
+      amount: number;
+      tip: number;
+    }[];
+  } | null;
+  movements: {
+    id: string;
+    type: string;
+    amount: number;
+    signedAmount: number;
+    note: string;
+    by: string;
+    createdAt: string;
+  }[];
+  categories: {
+    id: string;
+    name: string;
+    nameEn: string;
+  }[];
+}
+export function openTill(input: OpenTillInput): Promise<OpenTillOutput> {
+  return api.post<OpenTillOutput>(`/api/public/till-open`, input);
 }
 
 export interface PayOrderInput {
@@ -327,6 +499,62 @@ export interface SendOrderToKitchenOutput {
 }
 export function sendOrderToKitchen(input: SendOrderToKitchenInput): Promise<SendOrderToKitchenOutput> {
   return api.post<SendOrderToKitchenOutput>(`/api/public/order-send`, input);
+}
+
+export interface SetKitchenItemStatusInput {
+  itemId: string;
+  status: "in_progress" | "ready";
+}
+export interface SetKitchenItemStatusOutput {
+  itemId: string;
+  status: string;
+}
+export function setKitchenItemStatus(input: SetKitchenItemStatusInput): Promise<SetKitchenItemStatusOutput> {
+  return api.post<SetKitchenItemStatusOutput>(`/api/public/kitchen`, input);
+}
+
+export interface SetOrderDiscountInput {
+  orderId: string;
+  percent: number;
+}
+export interface SetOrderDiscountOutput {
+  order: {
+    id: string;
+    tableNumber: number;
+    parentOrderId: string | null;
+    status: string;
+    items: {
+      id: string;
+      menuItemId: string;
+      name: string;
+      nameEn: string;
+      quantity: number;
+      unitPrice: number;
+      discountPct: number;
+      discountAmount: number;
+      lineTotal: number;
+      notes: string;
+      status: string;
+      comboGroupId: string | null;
+      comboName: string | null;
+      comboNameEn: string | null;
+      canRemove: boolean;
+      createdAt: string;
+    }[];
+    subtotal: number;
+    generalDiscountPct: number;
+    generalDiscountAmount: number;
+    total: number;
+    createdAt: string;
+    canAddItems: boolean;
+    canSend: boolean;
+    canPay: boolean;
+    canCancel: boolean;
+    canSplit: boolean;
+  };
+}
+export function setOrderDiscount(input: SetOrderDiscountInput): Promise<SetOrderDiscountOutput> {
+  return api.post<SetOrderDiscountOutput>(`/api/public/order-discount`, input);
 }
 
 export interface SplitOrderInput {
