@@ -73,7 +73,7 @@ export default function AddItemsScreen() {
   }, 0);
 
   const change = (id: string, patch: Partial<Line>) =>
-    setCart((prev) => ({ ...prev, [id]: { qty: 0, notes: "", addonIds: [], ...prev[id], ...patch } }));
+    setCart((prev) => ({ ...prev, [id]: { ...(prev[id] ?? { qty: 0, notes: "", addonIds: [] }), ...patch } }));
 
   async function submit() {
     if (count === 0 || busy) return;
