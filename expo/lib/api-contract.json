@@ -1,0 +1,12 @@
+{
+  "apiVersion": 1,
+  "unknownEnumValue": "__unknown__",
+  "operations": [],
+  "sources": {
+    "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
+    "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
+    "src/lib/push.server.ts": "sha256:45e482c170cbcf4dbdaa3fafcb0b927c17348230f526059ac7071d591ee14891",
+    "src/routes/api/public/push.ts": "sha256:b9aefeb36e23dc134b4c81a0861a9de29c9bfb59598ef42d378155d5872ad468",
+    "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
+  }
+}

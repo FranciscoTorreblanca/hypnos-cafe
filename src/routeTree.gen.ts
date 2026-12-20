@@ -45,6 +45,7 @@ import { Route as LoyaltyIndexRouteImport } from './routes/loyalty/index'
 import { Route as LoyaltyMemberCodeRouteImport } from './routes/loyalty/$memberCode'
 import { Route as PublicMenuMenuIdRouteImport } from './routes/public-menu/$menuId'
 import { Route as ApiPublicPushRouteImport } from './routes/api/public/push'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as BackofficeBusinessesIndexRouteImport } from './routes/backoffice/businesses/index'
 import { Route as BackofficeBusinessesIdRouteImport } from './routes/backoffice/businesses/$id'
 
@@ -227,6 +228,11 @@ const ApiPublicPushRoute = ApiPublicPushRouteImport.update({
   path: '/api/public/push',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BackofficeBusinessesIndexRoute =
   BackofficeBusinessesIndexRouteImport.update({
     id: '/businesses/',
@@ -275,6 +281,7 @@ export interface FileRoutesByFullPath {
   '/backoffice/': typeof BackofficeIndexRoute
   '/loyalty/': typeof LoyaltyIndexRoute
   '/api/public/push': typeof ApiPublicPushRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/backoffice/businesses/$id': typeof BackofficeBusinessesIdRoute
   '/backoffice/businesses/': typeof BackofficeBusinessesIndexRoute
 }
@@ -313,6 +320,7 @@ export interface FileRoutesByTo {
   '/backoffice': typeof BackofficeIndexRoute
   '/loyalty': typeof LoyaltyIndexRoute
   '/api/public/push': typeof ApiPublicPushRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/backoffice/businesses/$id': typeof BackofficeBusinessesIdRoute
   '/backoffice/businesses': typeof BackofficeBusinessesIndexRoute
 }
@@ -354,6 +362,7 @@ export interface FileRoutesById {
   '/backoffice/': typeof BackofficeIndexRoute
   '/loyalty/': typeof LoyaltyIndexRoute
   '/api/public/push': typeof ApiPublicPushRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
   '/backoffice/businesses/$id': typeof BackofficeBusinessesIdRoute
   '/backoffice/businesses/': typeof BackofficeBusinessesIndexRoute
 }
@@ -395,6 +404,7 @@ export interface FileRouteTypes {
     | '/backoffice/'
     | '/loyalty/'
     | '/api/public/push'
+    | '/api/public/version'
     | '/backoffice/businesses/$id'
     | '/backoffice/businesses/'
   fileRoutesByTo: FileRoutesByTo
@@ -433,6 +443,7 @@ export interface FileRouteTypes {
     | '/backoffice'
     | '/loyalty'
     | '/api/public/push'
+    | '/api/public/version'
     | '/backoffice/businesses/$id'
     | '/backoffice/businesses'
   id:
@@ -473,6 +484,7 @@ export interface FileRouteTypes {
     | '/backoffice/'
     | '/loyalty/'
     | '/api/public/push'
+    | '/api/public/version'
     | '/backoffice/businesses/$id'
     | '/backoffice/businesses/'
   fileRoutesById: FileRoutesById
@@ -489,6 +501,7 @@ export interface RootRouteChildren {
   PublicMenuMenuIdRoute: typeof PublicMenuMenuIdRoute
   LoyaltyIndexRoute: typeof LoyaltyIndexRoute
   ApiPublicPushRoute: typeof ApiPublicPushRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -745,6 +758,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicPushRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/backoffice/businesses/': {
       id: '/backoffice/businesses/'
       path: '/businesses'
@@ -846,6 +866,7 @@ const rootRouteChildren: RootRouteChildren = {
   PublicMenuMenuIdRoute: PublicMenuMenuIdRoute,
   LoyaltyIndexRoute: LoyaltyIndexRoute,
   ApiPublicPushRoute: ApiPublicPushRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -23,3 +23,6 @@
 - Push notifications use `/push-sw.js` registered at its own `/push-sw/` scope; `public/sw.js` is a kill-switch for the old app-shell worker and must not be registered from the app.
 - Backend logic lives in `src/lib/*.functions.ts` server functions that verify the caller themselves; `src/lib/supabase-auth-attacher.ts` sends the session token with every call. Do not add new edge functions.
 - The database reaches the app only through `/api/public/push`, proving itself with the secret in the server-only `internal_secrets` table, which also holds the endpoint address so it can change without code.
+
+# Mobile app
+- The iOS/Android app lives in `expo/` and reaches data only through zod-declared operations under `src/routes/api/public/` via the generated `expo/lib/api.gen.ts`; installed builds depend on those schemas, so change them additively.

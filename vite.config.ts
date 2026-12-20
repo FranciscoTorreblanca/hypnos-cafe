@@ -9,12 +9,15 @@
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+import { apiContractPlugin } from "./scripts/api-contract";
+
 const buildDate = new Date();
 const pad = (n: number) => String(n).padStart(2, "0");
 const version = `${buildDate.getFullYear()}.${pad(buildDate.getMonth() + 1)}.${pad(buildDate.getDate())}-${pad(buildDate.getHours())}${pad(buildDate.getMinutes())}`;
 
 export default defineConfig({
   vite: {
+    plugins: [apiContractPlugin()],
     define: {
       __BUILD_TIMESTAMP__: JSON.stringify(version),
     },

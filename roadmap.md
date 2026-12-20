@@ -17,3 +17,14 @@
 - [x] Remove hidden row caps from Performance Data and item history, loading only needed ranges/details.
 - [x] Audit and fix dashboard, order/payment history, Till movements, cooking/usage analytics, catalogs, calendar and loyalty lists; retain intentional recent-ticket/session limits.
 - [x] Test multi-page retrieval and verify real signed-in Hypnos Café reporting: 1,091 payments, 1,193 orders, 3,346 sold units; verify cross-business denial and offline-cache reload.
+
+## App móvil (iOS y Android)
+- [x] Base de la app móvil en `expo/` con los colores de la marca y la conexión al backend preparada
+- [ ] Inicio de sesión con las cuentas actuales y selección de negocio (espera a que Lovable genere la conexión de cuentas de la app móvil, al inicio del siguiente mensaje)
+- [ ] Mesas y órdenes: abrir mesa, agregar productos, dividir, cancelar con motivo
+- [ ] Cobro: efectivo, tarjeta, transferencia, propinas
+- [ ] Cocina por producto con tiempos de espera
+- [ ] Caja: movimientos y cortes X/Z
+- [ ] Notificaciones en el teléfono
+- [ ] Resto de secciones (panel, menú, inventario, presupuesto, horarios, historial, reportes, configuración)
+- [ ] No eliminar las funciones antiguas del backend hasta que el usuario lo pida (hay usuarios con versiones anteriores)
