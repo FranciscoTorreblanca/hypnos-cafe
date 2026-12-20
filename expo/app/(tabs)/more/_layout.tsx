@@ -11,6 +11,8 @@ export default function Layout() {
       <Stack.Screen name="kitchen" options={{ title: t("kitchen") }} />
       <Stack.Screen name="till" options={{ title: t("till") }} />
       <Stack.Screen name="till-sessions" options={{ title: t("pastCuts") }} />
+      <Stack.Screen name="budget" options={{ title: t("budget") }} />
+      <Stack.Screen name="budget-expenses" options={{ title: t("expenses") }} />
       <Stack.Screen name="history" options={{ title: t("history") }} />
       <Stack.Screen name="history-order" options={{ title: t("order") }} />
       <Stack.Screen name="schedule" options={{ title: t("schedule") }} />

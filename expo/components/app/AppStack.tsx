@@ -45,6 +45,8 @@ export function AppStack() {
         <Stack.Screen name="till-move" options={{ title: t("addMovement") }} />
         <Stack.Screen name="till-open" options={{ title: t("openTill") }} />
         <Stack.Screen name="till-close" options={{ title: t("closeTill") }} />
+        <Stack.Screen name="budget-expense" options={{ title: t("addExpense") }} />
+        <Stack.Screen name="budget-transfer" options={{ title: t("transferTitle") }} />
       </Stack.Protected>
       <Stack.Protected guard={!signedIn}>
         <Stack.Screen name="sign-in" options={{ headerShown: false }} />

@@ -44,6 +44,9 @@ import { Route as BackofficeSuperAdminsRouteImport } from './routes/backoffice/s
 import { Route as LoyaltyIndexRouteImport } from './routes/loyalty/index'
 import { Route as LoyaltyMemberCodeRouteImport } from './routes/loyalty/$memberCode'
 import { Route as PublicMenuMenuIdRouteImport } from './routes/public-menu/$menuId'
+import { Route as ApiPublicBudgetRouteImport } from './routes/api/public/budget'
+import { Route as ApiPublicBudgetExpensesRouteImport } from './routes/api/public/budget-expenses'
+import { Route as ApiPublicBudgetTransferRouteImport } from './routes/api/public/budget-transfer'
 import { Route as ApiPublicDashboardRouteImport } from './routes/api/public/dashboard'
 import { Route as ApiPublicKitchenRouteImport } from './routes/api/public/kitchen'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
@@ -243,6 +246,21 @@ const PublicMenuMenuIdRoute = PublicMenuMenuIdRouteImport.update({
   path: '/public-menu/$menuId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicBudgetRoute = ApiPublicBudgetRouteImport.update({
+  id: '/api/public/budget',
+  path: '/api/public/budget',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicBudgetExpensesRoute = ApiPublicBudgetExpensesRouteImport.update({
+  id: '/api/public/budget-expenses',
+  path: '/api/public/budget-expenses',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicBudgetTransferRoute = ApiPublicBudgetTransferRouteImport.update({
+  id: '/api/public/budget-transfer',
+  path: '/api/public/budget-transfer',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicDashboardRoute = ApiPublicDashboardRouteImport.update({
   id: '/api/public/dashboard',
   path: '/api/public/dashboard',
@@ -400,6 +418,9 @@ export interface FileRoutesByFullPath {
   '/public-menu/$menuId': typeof PublicMenuMenuIdRoute
   '/backoffice/': typeof BackofficeIndexRoute
   '/loyalty/': typeof LoyaltyIndexRoute
+  '/api/public/budget': typeof ApiPublicBudgetRoute
+  '/api/public/budget-expenses': typeof ApiPublicBudgetExpensesRoute
+  '/api/public/budget-transfer': typeof ApiPublicBudgetTransferRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/kitchen': typeof ApiPublicKitchenRoute
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -459,6 +480,9 @@ export interface FileRoutesByTo {
   '/public-menu/$menuId': typeof PublicMenuMenuIdRoute
   '/backoffice': typeof BackofficeIndexRoute
   '/loyalty': typeof LoyaltyIndexRoute
+  '/api/public/budget': typeof ApiPublicBudgetRoute
+  '/api/public/budget-expenses': typeof ApiPublicBudgetExpensesRoute
+  '/api/public/budget-transfer': typeof ApiPublicBudgetTransferRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/kitchen': typeof ApiPublicKitchenRoute
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -521,6 +545,9 @@ export interface FileRoutesById {
   '/public-menu/$menuId': typeof PublicMenuMenuIdRoute
   '/backoffice/': typeof BackofficeIndexRoute
   '/loyalty/': typeof LoyaltyIndexRoute
+  '/api/public/budget': typeof ApiPublicBudgetRoute
+  '/api/public/budget-expenses': typeof ApiPublicBudgetExpensesRoute
+  '/api/public/budget-transfer': typeof ApiPublicBudgetTransferRoute
   '/api/public/dashboard': typeof ApiPublicDashboardRoute
   '/api/public/kitchen': typeof ApiPublicKitchenRoute
   '/api/public/links': typeof ApiPublicLinksRoute
@@ -583,6 +610,9 @@ export interface FileRouteTypes {
     | '/public-menu/$menuId'
     | '/backoffice/'
     | '/loyalty/'
+    | '/api/public/budget'
+    | '/api/public/budget-expenses'
+    | '/api/public/budget-transfer'
     | '/api/public/dashboard'
     | '/api/public/kitchen'
     | '/api/public/links'
@@ -642,6 +672,9 @@ export interface FileRouteTypes {
     | '/public-menu/$menuId'
     | '/backoffice'
     | '/loyalty'
+    | '/api/public/budget'
+    | '/api/public/budget-expenses'
+    | '/api/public/budget-transfer'
     | '/api/public/dashboard'
     | '/api/public/kitchen'
     | '/api/public/links'
@@ -703,6 +736,9 @@ export interface FileRouteTypes {
     | '/public-menu/$menuId'
     | '/backoffice/'
     | '/loyalty/'
+    | '/api/public/budget'
+    | '/api/public/budget-expenses'
+    | '/api/public/budget-transfer'
     | '/api/public/dashboard'
     | '/api/public/kitchen'
     | '/api/public/links'
@@ -740,6 +776,9 @@ export interface RootRouteChildren {
   LoyaltyMemberCodeRoute: typeof LoyaltyMemberCodeRoute
   PublicMenuMenuIdRoute: typeof PublicMenuMenuIdRoute
   LoyaltyIndexRoute: typeof LoyaltyIndexRoute
+  ApiPublicBudgetRoute: typeof ApiPublicBudgetRoute
+  ApiPublicBudgetExpensesRoute: typeof ApiPublicBudgetExpensesRoute
+  ApiPublicBudgetTransferRoute: typeof ApiPublicBudgetTransferRoute
   ApiPublicDashboardRoute: typeof ApiPublicDashboardRoute
   ApiPublicKitchenRoute: typeof ApiPublicKitchenRoute
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
@@ -1011,6 +1050,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicMenuMenuIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/budget': {
+      id: '/api/public/budget'
+      path: '/api/public/budget'
+      fullPath: '/api/public/budget'
+      preLoaderRoute: typeof ApiPublicBudgetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/budget-expenses': {
+      id: '/api/public/budget-expenses'
+      path: '/api/public/budget-expenses'
+      fullPath: '/api/public/budget-expenses'
+      preLoaderRoute: typeof ApiPublicBudgetExpensesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/budget-transfer': {
+      id: '/api/public/budget-transfer'
+      path: '/api/public/budget-transfer'
+      fullPath: '/api/public/budget-transfer'
+      preLoaderRoute: typeof ApiPublicBudgetTransferRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/dashboard': {
       id: '/api/public/dashboard'
       path: '/api/public/dashboard'
@@ -1265,6 +1325,9 @@ const rootRouteChildren: RootRouteChildren = {
   LoyaltyMemberCodeRoute: LoyaltyMemberCodeRoute,
   PublicMenuMenuIdRoute: PublicMenuMenuIdRoute,
   LoyaltyIndexRoute: LoyaltyIndexRoute,
+  ApiPublicBudgetRoute: ApiPublicBudgetRoute,
+  ApiPublicBudgetExpensesRoute: ApiPublicBudgetExpensesRoute,
+  ApiPublicBudgetTransferRoute: ApiPublicBudgetTransferRoute,
   ApiPublicDashboardRoute: ApiPublicDashboardRoute,
   ApiPublicKitchenRoute: ApiPublicKitchenRoute,
   ApiPublicLinksRoute: ApiPublicLinksRoute,

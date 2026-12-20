@@ -6,6 +6,61 @@ export { ApiError } from "./lovable-api";
 
 setTokenProvider(getAccessToken);
 
+export interface AddBudgetExpenseInput {
+  id: string;
+  categoryId: string;
+  amount: number;
+  source: "cash" | "card" | "other";
+  note: string;
+  fixedId?: string;
+}
+export interface AddBudgetExpenseOutput {
+  businessId: string;
+  confirmedAt: string;
+  cash: number;
+  card: number;
+  total: number;
+  deliveryPending: number;
+  month: {
+    income: number;
+    fixedPlan: number;
+    fixedPaid: number;
+    variableSpent: number;
+    spent: number;
+    result: number;
+    coverage: number;
+  };
+  spending: {
+    id: string;
+    name: string;
+    nameEn: string;
+    color: string;
+    amount: number;
+  }[];
+  categories: {
+    id: string;
+    name: string;
+    nameEn: string;
+    kind: string;
+  }[];
+  fixed: {
+    id: string;
+    name: string;
+    categoryId: string | null;
+    amount: number;
+    monthly: number;
+    frequency: string;
+    source: string;
+    nextDue: string | null;
+    daysUntilDue: number | null;
+    tone: string;
+    paid: boolean;
+  }[];
+}
+export function addBudgetExpense(input: AddBudgetExpenseInput): Promise<AddBudgetExpenseOutput> {
+  return api.post<AddBudgetExpenseOutput>(`/api/public/budget-expenses`, input);
+}
+
 export interface AddOrderItemsInput {
   orderId: string;
   tableNumber: number;
@@ -151,6 +206,56 @@ export function createTable(input: CreateTableInput): Promise<CreateTableOutput>
   return api.post<CreateTableOutput>(`/api/public/tables`, input);
 }
 
+export interface DeleteBudgetExpenseInput {
+  id: string;
+}
+export interface DeleteBudgetExpenseOutput {
+  businessId: string;
+  confirmedAt: string;
+  cash: number;
+  card: number;
+  total: number;
+  deliveryPending: number;
+  month: {
+    income: number;
+    fixedPlan: number;
+    fixedPaid: number;
+    variableSpent: number;
+    spent: number;
+    result: number;
+    coverage: number;
+  };
+  spending: {
+    id: string;
+    name: string;
+    nameEn: string;
+    color: string;
+    amount: number;
+  }[];
+  categories: {
+    id: string;
+    name: string;
+    nameEn: string;
+    kind: string;
+  }[];
+  fixed: {
+    id: string;
+    name: string;
+    categoryId: string | null;
+    amount: number;
+    monthly: number;
+    frequency: string;
+    source: string;
+    nextDue: string | null;
+    daysUntilDue: number | null;
+    tone: string;
+    paid: boolean;
+  }[];
+}
+export function deleteBudgetExpense(input: DeleteBudgetExpenseInput): Promise<DeleteBudgetExpenseOutput> {
+  return api.delete<DeleteBudgetExpenseOutput>(`/api/public/budget-expenses` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface DeleteTableInput {
   number: number;
 }
@@ -159,6 +264,53 @@ export interface DeleteTableOutput {
 }
 export function deleteTable(input: DeleteTableInput): Promise<DeleteTableOutput> {
   return api.delete<DeleteTableOutput>(`/api/public/tables` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface GetBudgetOutput {
+  businessId: string;
+  confirmedAt: string;
+  cash: number;
+  card: number;
+  total: number;
+  deliveryPending: number;
+  month: {
+    income: number;
+    fixedPlan: number;
+    fixedPaid: number;
+    variableSpent: number;
+    spent: number;
+    result: number;
+    coverage: number;
+  };
+  spending: {
+    id: string;
+    name: string;
+    nameEn: string;
+    color: string;
+    amount: number;
+  }[];
+  categories: {
+    id: string;
+    name: string;
+    nameEn: string;
+    kind: string;
+  }[];
+  fixed: {
+    id: string;
+    name: string;
+    categoryId: string | null;
+    amount: number;
+    monthly: number;
+    frequency: string;
+    source: string;
+    nextDue: string | null;
+    daysUntilDue: number | null;
+    tone: string;
+    paid: boolean;
+  }[];
+}
+export function getBudget(): Promise<GetBudgetOutput> {
+  return api.get<GetBudgetOutput>(`/api/public/budget`);
 }
 
 export interface GetDashboardOutput {
@@ -341,6 +493,26 @@ export interface GetWifiOutput {
 }
 export function getWifi(): Promise<GetWifiOutput> {
   return api.get<GetWifiOutput>(`/api/public/wifi`);
+}
+
+export interface ListBudgetExpensesInput {
+  offset?: number;
+}
+export interface ListBudgetExpensesOutput {
+  expenses: {
+    id: string;
+    amount: number;
+    source: string;
+    note: string;
+    paidAt: string;
+    categoryName: string;
+    categoryNameEn: string;
+    fixed: boolean;
+  }[];
+  nextOffset: number | null;
+}
+export function listBudgetExpenses(input: ListBudgetExpensesInput = {}): Promise<ListBudgetExpensesOutput> {
+  return api.get<ListBudgetExpensesOutput>(`/api/public/budget-expenses` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface ListKitchenItemsOutput {
@@ -833,4 +1005,57 @@ export interface SwitchBusinessOutput {
 }
 export function switchBusiness(input: SwitchBusinessInput): Promise<SwitchBusinessOutput> {
   return api.post<SwitchBusinessOutput>(`/api/public/session`, input);
+}
+
+export interface TransferBudgetBalanceInput {
+  id: string;
+  from: "cash" | "card";
+  amount: number;
+  note: string;
+}
+export interface TransferBudgetBalanceOutput {
+  businessId: string;
+  confirmedAt: string;
+  cash: number;
+  card: number;
+  total: number;
+  deliveryPending: number;
+  month: {
+    income: number;
+    fixedPlan: number;
+    fixedPaid: number;
+    variableSpent: number;
+    spent: number;
+    result: number;
+    coverage: number;
+  };
+  spending: {
+    id: string;
+    name: string;
+    nameEn: string;
+    color: string;
+    amount: number;
+  }[];
+  categories: {
+    id: string;
+    name: string;
+    nameEn: string;
+    kind: string;
+  }[];
+  fixed: {
+    id: string;
+    name: string;
+    categoryId: string | null;
+    amount: number;
+    monthly: number;
+    frequency: string;
+    source: string;
+    nextDue: string | null;
+    daysUntilDue: number | null;
+    tone: string;
+    paid: boolean;
+  }[];
+}
+export function transferBudgetBalance(input: TransferBudgetBalanceInput): Promise<TransferBudgetBalanceOutput> {
+  return api.post<TransferBudgetBalanceOutput>(`/api/public/budget-transfer`, input);
 }

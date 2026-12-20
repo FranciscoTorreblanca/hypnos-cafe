@@ -15,9 +15,10 @@ import { signOut, switchBusiness, useAppSession, type AppSession } from "@/lib/s
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 
-const SECTIONS: { path: "/more/kitchen" | "/more/till" | "/more/history" | "/more/schedule"; icon: SFSymbol; label: TextKey; shown: (s: AppSession) => boolean }[] = [
+const SECTIONS: { path: "/more/kitchen" | "/more/till" | "/more/budget" | "/more/history" | "/more/schedule"; icon: SFSymbol; label: TextKey; shown: (s: AppSession) => boolean }[] = [
   { path: "/more/kitchen", icon: "flame", label: "kitchen", shown: (s) => s.features.kitchen },
   { path: "/more/till", icon: "banknote", label: "till", shown: (s) => s.canUseTill },
+  { path: "/more/budget", icon: "chart.pie", label: "budget", shown: (s) => s.isAdmin },
   { path: "/more/history", icon: "arrow.counterclockwise", label: "history", shown: (s) => s.isAdmin },
   { path: "/more/schedule", icon: "calendar", label: "schedule", shown: () => true },
 ];
