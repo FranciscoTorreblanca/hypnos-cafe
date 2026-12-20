@@ -16,11 +16,12 @@ import { StatGrid } from "@/components/app/StatTile";
 import { useTabBarClearance } from "@/components/floating-tab-bar";
 import { Text } from "@/components/ui/Text";
 import { getDashboard, getSalesSummary } from "@/lib/api.gen";
-import { changePct, periodDays, total, type Metric } from "@/lib/dashboard";
+import { changePct, periodDays, type Metric } from "@/lib/dashboard";
 import { countCharges, pick, t, type TextKey } from "@/lib/i18n";
 import { readable } from "@/lib/layout";
 import { money } from "@/lib/money";
-import { periodRange, type Period } from "@/lib/periods";
+import { comparisonRanges, type Period } from "@/lib/periods";
+import { useAppSession } from "@/lib/session";
 import { symbolProps } from "@/lib/symbols";
 import { tabular } from "@/lib/text";
 import { space, useThemeColors } from "@/lib/theme";
@@ -28,7 +29,7 @@ import { useLoad } from "@/lib/useLoad";
 
 const PERIODS: Period[] = ["today", "yesterday", "last7", "thisMonth"];
 const METHOD: Record<string, TextKey> = { cash: "cash", card: "card", transfer: "transfer", delivery: "delivery" };
-const REFERENCE: Partial<Record<Period, TextKey>> = { today: "refYesterday", yesterday: "refDayBefore", last7: "refPrev7" };
+const REFERENCE: Partial<Record<Period, TextKey>> = { today: "refYesterday", yesterday: "refDayBefore", last7: "refPrev7", thisMonth: "refPrevStretch" };
 
 function Panel() {
   const clearance = useTabBarClearance();
@@ -37,14 +38,21 @@ function Panel() {
   const [period, setPeriod] = useState<Period>("today");
   const [metric, setMetric] = useState<Metric>("sales");
   const [pulling, setPulling] = useState(false);
-  const summary = useLoad(period, () => getSalesSummary(periodRange(period, new Date())));
-  const board = useLoad("board", () => getDashboard());
-  const data = summary.data;
+  const session = useAppSession();
+  const businessId = session.status === "ready" ? session.session.currentBusinessId : null;
+  const board = useLoad(`board:${businessId}`, () => getDashboard());
+  const summary = useLoad(`${businessId}:${period}:${board.data?.timeZone ?? "loading"}`, async () => {
+    const timeZone = board.data?.timeZone ?? (await getDashboard()).timeZone;
+    const ranges = comparisonRanges(period, new Date(), timeZone);
+    const [current, previous] = await Promise.all([getSalesSummary(ranges.current), getSalesSummary(ranges.previous)]);
+    return { current, previous };
+  });
+  const data = summary.data?.current ?? null;
   const days = board.data?.days ?? [];
 
-  // How this period stands against the equal stretch before it, from the same daily series the charts draw.
-  const { current, previous } = periodDays(days, period);
-  const change = board.data && data ? changePct(data.grossSales, previous ? total(previous, "sales") : null) : null;
+  // Both summaries use the same business calendar, even when the owner is travelling.
+  const { current } = periodDays(days, period);
+  const change = data && summary.data ? changePct(data.grossSales, summary.data.previous.grossSales) : null;
   const reference = REFERENCE[period];
   const week = days.slice(-7);
   const highlighted = new Set(period === "today" || period === "yesterday" ? current.map((day) => day.date) : []);

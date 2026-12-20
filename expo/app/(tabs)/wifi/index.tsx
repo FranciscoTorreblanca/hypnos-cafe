@@ -12,6 +12,7 @@ import { useToast } from "@/components/ui/Toast";
 import { getWifi } from "@/lib/api.gen";
 import { t } from "@/lib/i18n";
 import { readable, READABLE_WIDTH } from "@/lib/layout";
+import { useAppSession } from "@/lib/session";
 import { symbolProps } from "@/lib/symbols";
 import { space, useThemeColors } from "@/lib/theme";
 import { useLoad } from "@/lib/useLoad";
@@ -22,8 +23,11 @@ function Wifi() {
   const c = useThemeColors();
   const toast = useToast();
   const { width } = useWindowDimensions();
-  const [revealed, setRevealed] = useState(false);
-  const { data, failed, reload } = useLoad("wifi", () => getWifi());
+  const session = useAppSession();
+  const businessId = session.status === "ready" ? session.session.currentBusinessId : null;
+  const [revealedFor, setRevealedFor] = useState<string | null>(null);
+  const revealed = businessId !== null && revealedFor === businessId;
+  const { data, failed, reload } = useLoad(`wifi:${businessId}`, () => getWifi());
   // As large as the screen allows: a guest scans it from across the counter.
   const size = Math.min(Math.min(width, READABLE_WIDTH) - space.margin * 2 - space.inset * 2, 300);
 
@@ -87,7 +91,7 @@ function Wifi() {
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t(revealed ? "hidePassword" : "showPassword")}
-                  onPress={() => setRevealed((shown) => !shown)}
+                  onPress={() => setRevealedFor(revealed ? null : businessId)}
                   className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full active:bg-secondary"
                 >
                   <SymbolView {...symbolProps(revealed ? "eye.slash" : "eye")} size={22} tintColor={c.foreground} />
