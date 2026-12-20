@@ -2,19 +2,19 @@
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import "../global.css";
 import Constants from "expo-constants";
-import { Stack, ThemeProvider } from "expo-router";
+import { ThemeProvider } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { colorScheme } from "nativewind";
 import { useLayoutEffect } from "react";
 import { Platform } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
+import { AppStack } from "../components/app/AppStack";
 import { LovableApiGate } from "../components/lovable-api-gate";
 import { LovablePreviewErrorReporter } from "../components/lovable-preview-error-reporter";
 import { isEmbeddedWeb, LovablePreviewSafeArea } from "../components/lovable-preview-safe-area";
 import { LovablePreviewTextSelection } from "../components/lovable-preview-text-selection";
 import { LovableSimulatorGuard } from "../components/lovable-simulator-guard";
-import { platformStackOptions } from "../components/native/stackOptions";
 import { OSBridge } from "../components/os/OSBridge";
 import { ExpandHost } from "../components/ui/ExpandCard";
 import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
@@ -88,12 +88,7 @@ export default function RootLayout() {
                 <StatusBar style="auto" />
                 <ExpandHost>
                   <LovableApiGate>
-                    <Stack
-                      screenOptions={{
-                        headerShown: false,
-                        ...platformStackOptions,
-                      }}
-                    />
+                    <AppStack />
                   </LovableApiGate>
                 </ExpandHost>
                 <ToastHost />

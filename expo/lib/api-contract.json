@@ -1,12 +1,1953 @@
 {
   "apiVersion": 1,
   "unknownEnumValue": "__unknown__",
-  "operations": [],
+  "operations": [
+    {
+      "name": "addOrderItems",
+      "method": "POST",
+      "path": "/api/public/order-items",
+      "file": "src/routes/api/public/order-items.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "tableNumber": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          },
+          "items": {
+            "minItems": 1,
+            "maxItems": 100,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "menuItemId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "quantity": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 99
+                },
+                "notes": {
+                  "default": "",
+                  "type": "string",
+                  "maxLength": 300
+                },
+                "addonIds": {
+                  "default": [],
+                  "maxItems": 20,
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid",
+                    "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "menuItemId",
+                "quantity"
+              ]
+            }
+          }
+        },
+        "required": [
+          "orderId",
+          "tableNumber",
+          "items"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "tableNumber": {
+                "type": "number"
+              },
+              "parentOrderId": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "menuItemId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "nameEn": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "number"
+                    },
+                    "unitPrice": {
+                      "type": "number"
+                    },
+                    "discountPct": {
+                      "type": "number"
+                    },
+                    "discountAmount": {
+                      "type": "number"
+                    },
+                    "lineTotal": {
+                      "type": "number"
+                    },
+                    "notes": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "comboGroupId": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "comboName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "comboNameEn": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "canRemove": {
+                      "type": "boolean"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "menuItemId",
+                    "name",
+                    "nameEn",
+                    "quantity",
+                    "unitPrice",
+                    "discountPct",
+                    "discountAmount",
+                    "lineTotal",
+                    "notes",
+                    "status",
+                    "comboGroupId",
+                    "comboName",
+                    "comboNameEn",
+                    "canRemove",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "subtotal": {
+                "type": "number"
+              },
+              "generalDiscountPct": {
+                "type": "number"
+              },
+              "generalDiscountAmount": {
+                "type": "number"
+              },
+              "total": {
+                "type": "number"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "canAddItems": {
+                "type": "boolean"
+              },
+              "canSend": {
+                "type": "boolean"
+              },
+              "canPay": {
+                "type": "boolean"
+              },
+              "canCancel": {
+                "type": "boolean"
+              },
+              "canSplit": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "tableNumber",
+              "parentOrderId",
+              "status",
+              "items",
+              "subtotal",
+              "generalDiscountPct",
+              "generalDiscountAmount",
+              "total",
+              "createdAt",
+              "canAddItems",
+              "canSend",
+              "canPay",
+              "canCancel",
+              "canSplit"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "order"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cancelOrder",
+      "method": "POST",
+      "path": "/api/public/order-cancel",
+      "file": "src/routes/api/public/order-cancel.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "orderId",
+          "reason"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "orderId",
+          "status"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createTable",
+      "method": "POST",
+      "path": "/api/public/tables",
+      "file": "src/routes/api/public/tables.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "number"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "label"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteTable",
+      "method": "DELETE",
+      "path": "/api/public/tables",
+      "file": "src/routes/api/public/tables.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "number"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "number"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getMenu",
+      "method": "GET",
+      "path": "/api/public/menu",
+      "file": "src/routes/api/public/menu.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "nameEn": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "nameEn"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "categoryId": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "name": {
+                  "type": "string"
+                },
+                "nameEn": {
+                  "type": "string"
+                },
+                "price": {
+                  "type": "number"
+                },
+                "promoPrice": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "isAvailable": {
+                  "type": "boolean"
+                },
+                "addons": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "name": {
+                        "type": "string"
+                      },
+                      "nameEn": {
+                        "type": "string"
+                      },
+                      "extraPrice": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "name",
+                      "nameEn",
+                      "extraPrice"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "categoryId",
+                "name",
+                "nameEn",
+                "price",
+                "promoPrice",
+                "isAvailable",
+                "addons"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "categories",
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getSession",
+      "method": "GET",
+      "path": "/api/public/session",
+      "file": "src/routes/api/public/session.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "isAdmin": {
+            "type": "boolean"
+          },
+          "isStaff": {
+            "type": "boolean"
+          },
+          "businesses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "currentBusinessId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attendanceRequired": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "userId",
+          "email",
+          "fullName",
+          "isAdmin",
+          "isStaff",
+          "businesses",
+          "currentBusinessId",
+          "attendanceRequired"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listTables",
+      "method": "GET",
+      "path": "/api/public/tables",
+      "file": "src/routes/api/public/tables.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "number": {
+                  "type": "number"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "order": {
+                  "anyOf": [
+                    {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "tableNumber": {
+                          "type": "number"
+                        },
+                        "parentOrderId": {
+                          "anyOf": [
+                            {
+                              "type": "string"
+                            },
+                            {
+                              "type": "null"
+                            }
+                          ]
+                        },
+                        "status": {
+                          "type": "string"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string"
+                              },
+                              "menuItemId": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "nameEn": {
+                                "type": "string"
+                              },
+                              "quantity": {
+                                "type": "number"
+                              },
+                              "unitPrice": {
+                                "type": "number"
+                              },
+                              "discountPct": {
+                                "type": "number"
+                              },
+                              "discountAmount": {
+                                "type": "number"
+                              },
+                              "lineTotal": {
+                                "type": "number"
+                              },
+                              "notes": {
+                                "type": "string"
+                              },
+                              "status": {
+                                "type": "string"
+                              },
+                              "comboGroupId": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "comboName": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "comboNameEn": {
+                                "anyOf": [
+                                  {
+                                    "type": "string"
+                                  },
+                                  {
+                                    "type": "null"
+                                  }
+                                ]
+                              },
+                              "canRemove": {
+                                "type": "boolean"
+                              },
+                              "createdAt": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "menuItemId",
+                              "name",
+                              "nameEn",
+                              "quantity",
+                              "unitPrice",
+                              "discountPct",
+                              "discountAmount",
+                              "lineTotal",
+                              "notes",
+                              "status",
+                              "comboGroupId",
+                              "comboName",
+                              "comboNameEn",
+                              "canRemove",
+                              "createdAt"
+                            ],
+                            "additionalProperties": false
+                          }
+                        },
+                        "subtotal": {
+                          "type": "number"
+                        },
+                        "generalDiscountPct": {
+                          "type": "number"
+                        },
+                        "generalDiscountAmount": {
+                          "type": "number"
+                        },
+                        "total": {
+                          "type": "number"
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "canAddItems": {
+                          "type": "boolean"
+                        },
+                        "canSend": {
+                          "type": "boolean"
+                        },
+                        "canPay": {
+                          "type": "boolean"
+                        },
+                        "canCancel": {
+                          "type": "boolean"
+                        },
+                        "canSplit": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "tableNumber",
+                        "parentOrderId",
+                        "status",
+                        "items",
+                        "subtotal",
+                        "generalDiscountPct",
+                        "generalDiscountAmount",
+                        "total",
+                        "createdAt",
+                        "canAddItems",
+                        "canSend",
+                        "canPay",
+                        "canCancel",
+                        "canSplit"
+                      ],
+                      "additionalProperties": false
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "subOrders": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string"
+                      },
+                      "tableNumber": {
+                        "type": "number"
+                      },
+                      "parentOrderId": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "status": {
+                        "type": "string"
+                      },
+                      "items": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string"
+                            },
+                            "menuItemId": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "nameEn": {
+                              "type": "string"
+                            },
+                            "quantity": {
+                              "type": "number"
+                            },
+                            "unitPrice": {
+                              "type": "number"
+                            },
+                            "discountPct": {
+                              "type": "number"
+                            },
+                            "discountAmount": {
+                              "type": "number"
+                            },
+                            "lineTotal": {
+                              "type": "number"
+                            },
+                            "notes": {
+                              "type": "string"
+                            },
+                            "status": {
+                              "type": "string"
+                            },
+                            "comboGroupId": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "comboName": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "comboNameEn": {
+                              "anyOf": [
+                                {
+                                  "type": "string"
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            },
+                            "canRemove": {
+                              "type": "boolean"
+                            },
+                            "createdAt": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "menuItemId",
+                            "name",
+                            "nameEn",
+                            "quantity",
+                            "unitPrice",
+                            "discountPct",
+                            "discountAmount",
+                            "lineTotal",
+                            "notes",
+                            "status",
+                            "comboGroupId",
+                            "comboName",
+                            "comboNameEn",
+                            "canRemove",
+                            "createdAt"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "subtotal": {
+                        "type": "number"
+                      },
+                      "generalDiscountPct": {
+                        "type": "number"
+                      },
+                      "generalDiscountAmount": {
+                        "type": "number"
+                      },
+                      "total": {
+                        "type": "number"
+                      },
+                      "createdAt": {
+                        "type": "string"
+                      },
+                      "canAddItems": {
+                        "type": "boolean"
+                      },
+                      "canSend": {
+                        "type": "boolean"
+                      },
+                      "canPay": {
+                        "type": "boolean"
+                      },
+                      "canCancel": {
+                        "type": "boolean"
+                      },
+                      "canSplit": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "tableNumber",
+                      "parentOrderId",
+                      "status",
+                      "items",
+                      "subtotal",
+                      "generalDiscountPct",
+                      "generalDiscountAmount",
+                      "total",
+                      "createdAt",
+                      "canAddItems",
+                      "canSend",
+                      "canPay",
+                      "canCancel",
+                      "canSplit"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "number",
+                "label",
+                "order",
+                "subOrders"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "tables"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "payOrder",
+      "method": "POST",
+      "path": "/api/public/order-pay",
+      "file": "src/routes/api/public/order-pay.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "parts": {
+            "minItems": 1,
+            "maxItems": 6,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "method": {
+                  "type": "string",
+                  "enum": [
+                    "cash",
+                    "card",
+                    "transfer"
+                  ]
+                },
+                "amount": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "tip": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10000000
+                },
+                "reference": {
+                  "type": "string",
+                  "maxLength": 120
+                }
+              },
+              "required": [
+                "id",
+                "method",
+                "amount",
+                "tip"
+              ]
+            }
+          }
+        },
+        "required": [
+          "orderId",
+          "parts"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "charged": {
+            "type": "number"
+          },
+          "tip": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "orderId",
+          "status",
+          "charged",
+          "tip"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "removeOrderItem",
+      "method": "DELETE",
+      "path": "/api/public/order-items",
+      "file": "src/routes/api/public/order-items.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "itemId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "orderId",
+          "itemId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "tableNumber": {
+                "type": "number"
+              },
+              "parentOrderId": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "menuItemId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "nameEn": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "number"
+                    },
+                    "unitPrice": {
+                      "type": "number"
+                    },
+                    "discountPct": {
+                      "type": "number"
+                    },
+                    "discountAmount": {
+                      "type": "number"
+                    },
+                    "lineTotal": {
+                      "type": "number"
+                    },
+                    "notes": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "comboGroupId": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "comboName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "comboNameEn": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "canRemove": {
+                      "type": "boolean"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "menuItemId",
+                    "name",
+                    "nameEn",
+                    "quantity",
+                    "unitPrice",
+                    "discountPct",
+                    "discountAmount",
+                    "lineTotal",
+                    "notes",
+                    "status",
+                    "comboGroupId",
+                    "comboName",
+                    "comboNameEn",
+                    "canRemove",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "subtotal": {
+                "type": "number"
+              },
+              "generalDiscountPct": {
+                "type": "number"
+              },
+              "generalDiscountAmount": {
+                "type": "number"
+              },
+              "total": {
+                "type": "number"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "canAddItems": {
+                "type": "boolean"
+              },
+              "canSend": {
+                "type": "boolean"
+              },
+              "canPay": {
+                "type": "boolean"
+              },
+              "canCancel": {
+                "type": "boolean"
+              },
+              "canSplit": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "tableNumber",
+              "parentOrderId",
+              "status",
+              "items",
+              "subtotal",
+              "generalDiscountPct",
+              "generalDiscountAmount",
+              "total",
+              "createdAt",
+              "canAddItems",
+              "canSend",
+              "canPay",
+              "canCancel",
+              "canSplit"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "order"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sendOrderToKitchen",
+      "method": "POST",
+      "path": "/api/public/order-send",
+      "file": "src/routes/api/public/order-send.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "orderId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "tableNumber": {
+                "type": "number"
+              },
+              "parentOrderId": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "menuItemId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "nameEn": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "number"
+                    },
+                    "unitPrice": {
+                      "type": "number"
+                    },
+                    "discountPct": {
+                      "type": "number"
+                    },
+                    "discountAmount": {
+                      "type": "number"
+                    },
+                    "lineTotal": {
+                      "type": "number"
+                    },
+                    "notes": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "comboGroupId": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "comboName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "comboNameEn": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "canRemove": {
+                      "type": "boolean"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "menuItemId",
+                    "name",
+                    "nameEn",
+                    "quantity",
+                    "unitPrice",
+                    "discountPct",
+                    "discountAmount",
+                    "lineTotal",
+                    "notes",
+                    "status",
+                    "comboGroupId",
+                    "comboName",
+                    "comboNameEn",
+                    "canRemove",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "subtotal": {
+                "type": "number"
+              },
+              "generalDiscountPct": {
+                "type": "number"
+              },
+              "generalDiscountAmount": {
+                "type": "number"
+              },
+              "total": {
+                "type": "number"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "canAddItems": {
+                "type": "boolean"
+              },
+              "canSend": {
+                "type": "boolean"
+              },
+              "canPay": {
+                "type": "boolean"
+              },
+              "canCancel": {
+                "type": "boolean"
+              },
+              "canSplit": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "tableNumber",
+              "parentOrderId",
+              "status",
+              "items",
+              "subtotal",
+              "generalDiscountPct",
+              "generalDiscountAmount",
+              "total",
+              "createdAt",
+              "canAddItems",
+              "canSend",
+              "canPay",
+              "canCancel",
+              "canSplit"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "order"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "splitOrder",
+      "method": "POST",
+      "path": "/api/public/order-split",
+      "file": "src/routes/api/public/order-split.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "newOrderId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "selections": {
+            "minItems": 1,
+            "maxItems": 200,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "itemId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "qty": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 999
+                }
+              },
+              "required": [
+                "itemId",
+                "qty"
+              ]
+            }
+          }
+        },
+        "required": [
+          "orderId",
+          "newOrderId",
+          "selections"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "order": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "tableNumber": {
+                "type": "number"
+              },
+              "parentOrderId": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "menuItemId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "nameEn": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "number"
+                    },
+                    "unitPrice": {
+                      "type": "number"
+                    },
+                    "discountPct": {
+                      "type": "number"
+                    },
+                    "discountAmount": {
+                      "type": "number"
+                    },
+                    "lineTotal": {
+                      "type": "number"
+                    },
+                    "notes": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "comboGroupId": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "comboName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "comboNameEn": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "canRemove": {
+                      "type": "boolean"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "menuItemId",
+                    "name",
+                    "nameEn",
+                    "quantity",
+                    "unitPrice",
+                    "discountPct",
+                    "discountAmount",
+                    "lineTotal",
+                    "notes",
+                    "status",
+                    "comboGroupId",
+                    "comboName",
+                    "comboNameEn",
+                    "canRemove",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "subtotal": {
+                "type": "number"
+              },
+              "generalDiscountPct": {
+                "type": "number"
+              },
+              "generalDiscountAmount": {
+                "type": "number"
+              },
+              "total": {
+                "type": "number"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "canAddItems": {
+                "type": "boolean"
+              },
+              "canSend": {
+                "type": "boolean"
+              },
+              "canPay": {
+                "type": "boolean"
+              },
+              "canCancel": {
+                "type": "boolean"
+              },
+              "canSplit": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "tableNumber",
+              "parentOrderId",
+              "status",
+              "items",
+              "subtotal",
+              "generalDiscountPct",
+              "generalDiscountAmount",
+              "total",
+              "createdAt",
+              "canAddItems",
+              "canSend",
+              "canPay",
+              "canCancel",
+              "canSplit"
+            ],
+            "additionalProperties": false
+          },
+          "subOrder": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "tableNumber": {
+                "type": "number"
+              },
+              "parentOrderId": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "status": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "menuItemId": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "nameEn": {
+                      "type": "string"
+                    },
+                    "quantity": {
+                      "type": "number"
+                    },
+                    "unitPrice": {
+                      "type": "number"
+                    },
+                    "discountPct": {
+                      "type": "number"
+                    },
+                    "discountAmount": {
+                      "type": "number"
+                    },
+                    "lineTotal": {
+                      "type": "number"
+                    },
+                    "notes": {
+                      "type": "string"
+                    },
+                    "status": {
+                      "type": "string"
+                    },
+                    "comboGroupId": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "comboName": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "comboNameEn": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "canRemove": {
+                      "type": "boolean"
+                    },
+                    "createdAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "menuItemId",
+                    "name",
+                    "nameEn",
+                    "quantity",
+                    "unitPrice",
+                    "discountPct",
+                    "discountAmount",
+                    "lineTotal",
+                    "notes",
+                    "status",
+                    "comboGroupId",
+                    "comboName",
+                    "comboNameEn",
+                    "canRemove",
+                    "createdAt"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "subtotal": {
+                "type": "number"
+              },
+              "generalDiscountPct": {
+                "type": "number"
+              },
+              "generalDiscountAmount": {
+                "type": "number"
+              },
+              "total": {
+                "type": "number"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "canAddItems": {
+                "type": "boolean"
+              },
+              "canSend": {
+                "type": "boolean"
+              },
+              "canPay": {
+                "type": "boolean"
+              },
+              "canCancel": {
+                "type": "boolean"
+              },
+              "canSplit": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "tableNumber",
+              "parentOrderId",
+              "status",
+              "items",
+              "subtotal",
+              "generalDiscountPct",
+              "generalDiscountAmount",
+              "total",
+              "createdAt",
+              "canAddItems",
+              "canSend",
+              "canPay",
+              "canCancel",
+              "canSplit"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "order",
+          "subOrder"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "switchBusiness",
+      "method": "POST",
+      "path": "/api/public/session",
+      "file": "src/routes/api/public/session.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "businessId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "businessId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "isAdmin": {
+            "type": "boolean"
+          },
+          "isStaff": {
+            "type": "boolean"
+          },
+          "businesses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "currentBusinessId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attendanceRequired": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "userId",
+          "email",
+          "fullName",
+          "isAdmin",
+          "isStaff",
+          "businesses",
+          "currentBusinessId",
+          "attendanceRequired"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ],
   "sources": {
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/integrations/supabase/client.server.ts": "sha256:56ec7f9ac40ccdf96d8aba4f7fe33a586590ac63420b81e6cd5dc1e4777ee28e",
+    "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
+    "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
+    "src/lib/api-schemas/orders.ts": "sha256:0b9ccd8f97576b1dd88e2e15651ca5abd01744ce95ffd46ec3eba70884122633",
+    "src/lib/itemName.ts": "sha256:86d29bdfb9304580fd6b20838c34db89e84449ad6863998e055b10556e21d3fd",
+    "src/lib/mobileApi.server.ts": "sha256:4ea7803488f3655e732e0bf3547c1a877b149c267ac099562c74bc5ce44ae3e9",
+    "src/lib/mobileOrders.ts": "sha256:16e084de99b4de91d1649e198eb5da21a103436b27595c9e8f9b381f99300a1f",
     "src/lib/push.server.ts": "sha256:45e482c170cbcf4dbdaa3fafcb0b927c17348230f526059ac7071d591ee14891",
+    "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/routes/api/public/menu.ts": "sha256:91d8cf49a202b3b016ba11cf950ea97e37aed906cf8adeb227129681e824d57a",
+    "src/routes/api/public/order-cancel.ts": "sha256:047438502e08f13d19e2555d4ebb5a594c24004b5cc35c2e0d45dde010ac7840",
+    "src/routes/api/public/order-items.ts": "sha256:2c928e11f9b11df807320f2d6bcd87c6e42bc4687102aa5673f18eaba5cc24bc",
+    "src/routes/api/public/order-pay.ts": "sha256:3470accfb36f0bd98c0bfd9761d5bb890df76b71cbfcbbd1fd7b0ee19485a22b",
+    "src/routes/api/public/order-send.ts": "sha256:53e45332930a2a0063dd13699571ac16b7f5d7354240efb9588a94ce242c3362",
+    "src/routes/api/public/order-split.ts": "sha256:b30f312eaf3c2fa525a901f4b9d1cb822f522280fb852054ff02272890cb9dbd",
     "src/routes/api/public/push.ts": "sha256:b9aefeb36e23dc134b4c81a0861a9de29c9bfb59598ef42d378155d5872ad468",
+    "src/routes/api/public/session.ts": "sha256:514408ad368f92cced8edc5f40641018fa9734e1bae4db8630afd0aa43dde02f",
+    "src/routes/api/public/tables.ts": "sha256:4b6bf63be573df502e0a7afacd82f82df579b3a66fd6d83a6ecee0415169a8e6",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b"
   }
 }

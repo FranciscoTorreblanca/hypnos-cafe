@@ -44,7 +44,15 @@ import { Route as BackofficeSuperAdminsRouteImport } from './routes/backoffice/s
 import { Route as LoyaltyIndexRouteImport } from './routes/loyalty/index'
 import { Route as LoyaltyMemberCodeRouteImport } from './routes/loyalty/$memberCode'
 import { Route as PublicMenuMenuIdRouteImport } from './routes/public-menu/$menuId'
+import { Route as ApiPublicMenuRouteImport } from './routes/api/public/menu'
+import { Route as ApiPublicOrderCancelRouteImport } from './routes/api/public/order-cancel'
+import { Route as ApiPublicOrderItemsRouteImport } from './routes/api/public/order-items'
+import { Route as ApiPublicOrderPayRouteImport } from './routes/api/public/order-pay'
+import { Route as ApiPublicOrderSendRouteImport } from './routes/api/public/order-send'
+import { Route as ApiPublicOrderSplitRouteImport } from './routes/api/public/order-split'
 import { Route as ApiPublicPushRouteImport } from './routes/api/public/push'
+import { Route as ApiPublicSessionRouteImport } from './routes/api/public/session'
+import { Route as ApiPublicTablesRouteImport } from './routes/api/public/tables'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as BackofficeBusinessesIndexRouteImport } from './routes/backoffice/businesses/index'
 import { Route as BackofficeBusinessesIdRouteImport } from './routes/backoffice/businesses/$id'
@@ -223,9 +231,49 @@ const PublicMenuMenuIdRoute = PublicMenuMenuIdRouteImport.update({
   path: '/public-menu/$menuId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicMenuRoute = ApiPublicMenuRouteImport.update({
+  id: '/api/public/menu',
+  path: '/api/public/menu',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOrderCancelRoute = ApiPublicOrderCancelRouteImport.update({
+  id: '/api/public/order-cancel',
+  path: '/api/public/order-cancel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOrderItemsRoute = ApiPublicOrderItemsRouteImport.update({
+  id: '/api/public/order-items',
+  path: '/api/public/order-items',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOrderPayRoute = ApiPublicOrderPayRouteImport.update({
+  id: '/api/public/order-pay',
+  path: '/api/public/order-pay',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOrderSendRoute = ApiPublicOrderSendRouteImport.update({
+  id: '/api/public/order-send',
+  path: '/api/public/order-send',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicOrderSplitRoute = ApiPublicOrderSplitRouteImport.update({
+  id: '/api/public/order-split',
+  path: '/api/public/order-split',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicPushRoute = ApiPublicPushRouteImport.update({
   id: '/api/public/push',
   path: '/api/public/push',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicSessionRoute = ApiPublicSessionRouteImport.update({
+  id: '/api/public/session',
+  path: '/api/public/session',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTablesRoute = ApiPublicTablesRouteImport.update({
+  id: '/api/public/tables',
+  path: '/api/public/tables',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
@@ -280,7 +328,15 @@ export interface FileRoutesByFullPath {
   '/public-menu/$menuId': typeof PublicMenuMenuIdRoute
   '/backoffice/': typeof BackofficeIndexRoute
   '/loyalty/': typeof LoyaltyIndexRoute
+  '/api/public/menu': typeof ApiPublicMenuRoute
+  '/api/public/order-cancel': typeof ApiPublicOrderCancelRoute
+  '/api/public/order-items': typeof ApiPublicOrderItemsRoute
+  '/api/public/order-pay': typeof ApiPublicOrderPayRoute
+  '/api/public/order-send': typeof ApiPublicOrderSendRoute
+  '/api/public/order-split': typeof ApiPublicOrderSplitRoute
   '/api/public/push': typeof ApiPublicPushRoute
+  '/api/public/session': typeof ApiPublicSessionRoute
+  '/api/public/tables': typeof ApiPublicTablesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/backoffice/businesses/$id': typeof BackofficeBusinessesIdRoute
   '/backoffice/businesses/': typeof BackofficeBusinessesIndexRoute
@@ -319,7 +375,15 @@ export interface FileRoutesByTo {
   '/public-menu/$menuId': typeof PublicMenuMenuIdRoute
   '/backoffice': typeof BackofficeIndexRoute
   '/loyalty': typeof LoyaltyIndexRoute
+  '/api/public/menu': typeof ApiPublicMenuRoute
+  '/api/public/order-cancel': typeof ApiPublicOrderCancelRoute
+  '/api/public/order-items': typeof ApiPublicOrderItemsRoute
+  '/api/public/order-pay': typeof ApiPublicOrderPayRoute
+  '/api/public/order-send': typeof ApiPublicOrderSendRoute
+  '/api/public/order-split': typeof ApiPublicOrderSplitRoute
   '/api/public/push': typeof ApiPublicPushRoute
+  '/api/public/session': typeof ApiPublicSessionRoute
+  '/api/public/tables': typeof ApiPublicTablesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/backoffice/businesses/$id': typeof BackofficeBusinessesIdRoute
   '/backoffice/businesses': typeof BackofficeBusinessesIndexRoute
@@ -361,7 +425,15 @@ export interface FileRoutesById {
   '/public-menu/$menuId': typeof PublicMenuMenuIdRoute
   '/backoffice/': typeof BackofficeIndexRoute
   '/loyalty/': typeof LoyaltyIndexRoute
+  '/api/public/menu': typeof ApiPublicMenuRoute
+  '/api/public/order-cancel': typeof ApiPublicOrderCancelRoute
+  '/api/public/order-items': typeof ApiPublicOrderItemsRoute
+  '/api/public/order-pay': typeof ApiPublicOrderPayRoute
+  '/api/public/order-send': typeof ApiPublicOrderSendRoute
+  '/api/public/order-split': typeof ApiPublicOrderSplitRoute
   '/api/public/push': typeof ApiPublicPushRoute
+  '/api/public/session': typeof ApiPublicSessionRoute
+  '/api/public/tables': typeof ApiPublicTablesRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/backoffice/businesses/$id': typeof BackofficeBusinessesIdRoute
   '/backoffice/businesses/': typeof BackofficeBusinessesIndexRoute
@@ -403,7 +475,15 @@ export interface FileRouteTypes {
     | '/public-menu/$menuId'
     | '/backoffice/'
     | '/loyalty/'
+    | '/api/public/menu'
+    | '/api/public/order-cancel'
+    | '/api/public/order-items'
+    | '/api/public/order-pay'
+    | '/api/public/order-send'
+    | '/api/public/order-split'
     | '/api/public/push'
+    | '/api/public/session'
+    | '/api/public/tables'
     | '/api/public/version'
     | '/backoffice/businesses/$id'
     | '/backoffice/businesses/'
@@ -442,7 +522,15 @@ export interface FileRouteTypes {
     | '/public-menu/$menuId'
     | '/backoffice'
     | '/loyalty'
+    | '/api/public/menu'
+    | '/api/public/order-cancel'
+    | '/api/public/order-items'
+    | '/api/public/order-pay'
+    | '/api/public/order-send'
+    | '/api/public/order-split'
     | '/api/public/push'
+    | '/api/public/session'
+    | '/api/public/tables'
     | '/api/public/version'
     | '/backoffice/businesses/$id'
     | '/backoffice/businesses'
@@ -483,7 +571,15 @@ export interface FileRouteTypes {
     | '/public-menu/$menuId'
     | '/backoffice/'
     | '/loyalty/'
+    | '/api/public/menu'
+    | '/api/public/order-cancel'
+    | '/api/public/order-items'
+    | '/api/public/order-pay'
+    | '/api/public/order-send'
+    | '/api/public/order-split'
     | '/api/public/push'
+    | '/api/public/session'
+    | '/api/public/tables'
     | '/api/public/version'
     | '/backoffice/businesses/$id'
     | '/backoffice/businesses/'
@@ -500,7 +596,15 @@ export interface RootRouteChildren {
   LoyaltyMemberCodeRoute: typeof LoyaltyMemberCodeRoute
   PublicMenuMenuIdRoute: typeof PublicMenuMenuIdRoute
   LoyaltyIndexRoute: typeof LoyaltyIndexRoute
+  ApiPublicMenuRoute: typeof ApiPublicMenuRoute
+  ApiPublicOrderCancelRoute: typeof ApiPublicOrderCancelRoute
+  ApiPublicOrderItemsRoute: typeof ApiPublicOrderItemsRoute
+  ApiPublicOrderPayRoute: typeof ApiPublicOrderPayRoute
+  ApiPublicOrderSendRoute: typeof ApiPublicOrderSendRoute
+  ApiPublicOrderSplitRoute: typeof ApiPublicOrderSplitRoute
   ApiPublicPushRoute: typeof ApiPublicPushRoute
+  ApiPublicSessionRoute: typeof ApiPublicSessionRoute
+  ApiPublicTablesRoute: typeof ApiPublicTablesRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
 }
 
@@ -751,11 +855,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PublicMenuMenuIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/menu': {
+      id: '/api/public/menu'
+      path: '/api/public/menu'
+      fullPath: '/api/public/menu'
+      preLoaderRoute: typeof ApiPublicMenuRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/order-cancel': {
+      id: '/api/public/order-cancel'
+      path: '/api/public/order-cancel'
+      fullPath: '/api/public/order-cancel'
+      preLoaderRoute: typeof ApiPublicOrderCancelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/order-items': {
+      id: '/api/public/order-items'
+      path: '/api/public/order-items'
+      fullPath: '/api/public/order-items'
+      preLoaderRoute: typeof ApiPublicOrderItemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/order-pay': {
+      id: '/api/public/order-pay'
+      path: '/api/public/order-pay'
+      fullPath: '/api/public/order-pay'
+      preLoaderRoute: typeof ApiPublicOrderPayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/order-send': {
+      id: '/api/public/order-send'
+      path: '/api/public/order-send'
+      fullPath: '/api/public/order-send'
+      preLoaderRoute: typeof ApiPublicOrderSendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/order-split': {
+      id: '/api/public/order-split'
+      path: '/api/public/order-split'
+      fullPath: '/api/public/order-split'
+      preLoaderRoute: typeof ApiPublicOrderSplitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/push': {
       id: '/api/public/push'
       path: '/api/public/push'
       fullPath: '/api/public/push'
       preLoaderRoute: typeof ApiPublicPushRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/session': {
+      id: '/api/public/session'
+      path: '/api/public/session'
+      fullPath: '/api/public/session'
+      preLoaderRoute: typeof ApiPublicSessionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/tables': {
+      id: '/api/public/tables'
+      path: '/api/public/tables'
+      fullPath: '/api/public/tables'
+      preLoaderRoute: typeof ApiPublicTablesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/version': {
@@ -865,7 +1025,15 @@ const rootRouteChildren: RootRouteChildren = {
   LoyaltyMemberCodeRoute: LoyaltyMemberCodeRoute,
   PublicMenuMenuIdRoute: PublicMenuMenuIdRoute,
   LoyaltyIndexRoute: LoyaltyIndexRoute,
+  ApiPublicMenuRoute: ApiPublicMenuRoute,
+  ApiPublicOrderCancelRoute: ApiPublicOrderCancelRoute,
+  ApiPublicOrderItemsRoute: ApiPublicOrderItemsRoute,
+  ApiPublicOrderPayRoute: ApiPublicOrderPayRoute,
+  ApiPublicOrderSendRoute: ApiPublicOrderSendRoute,
+  ApiPublicOrderSplitRoute: ApiPublicOrderSplitRoute,
   ApiPublicPushRoute: ApiPublicPushRoute,
+  ApiPublicSessionRoute: ApiPublicSessionRoute,
+  ApiPublicTablesRoute: ApiPublicTablesRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
 }
 export const routeTree = rootRouteImport
