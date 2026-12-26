@@ -4,6 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
 import { triggerPushNotification } from "@/hooks/usePushNotifications";
 import { createPointPayment } from "@/lib/mercadoPago.functions";
+import { overcharges, paidTowardCheck } from "@/lib/mobileOrders";
 
 export interface Payment {
   id: string;
@@ -116,26 +117,25 @@ export const usePayments = (loadHistory = true) => {
       if (typeof navigator === "undefined" || navigator.onLine) {
         const { data: existing } = await supabase
           .from("payments")
-          .select("id, amount, tip")
+          .select("id, amount, created_at")
           .eq("order_id", order_id);
         if (existing && existing.length > 0) {
-          const alreadyPaid = existing.reduce(
-            (s: number, p: any) => s + Number(p.amount || 0) + Number(p.tip || 0),
-            0,
-          );
-          const incoming = parts.reduce((s, p) => s + p.amount + p.tip, 0);
           const { data: itemRows } = await supabase
             .from("order_items")
-            .select("quantity, unit_price, discount_amount")
+            .select("quantity, unit_price, discount_amount, created_at")
             .eq("order_id", order_id);
           const orderTotal = (itemRows ?? []).reduce(
             (s: number, i: any) =>
               s + Number(i.quantity) * Number(i.unit_price) - Number(i.discount_amount || 0),
             0,
           );
-          if (alreadyPaid + incoming > orderTotal + 0.5) {
+          // Payments older than every product on the order belong to an earlier round of a reopened order.
+          const prior = existing.map((p: any) => ({ amount: Number(p.amount || 0), createdAt: String(p.created_at) }));
+          const itemTimes = (itemRows ?? []).map((i: any) => String(i.created_at));
+          const incoming = parts.reduce((s, p) => s + p.amount, 0);
+          if (overcharges(prior, itemTimes, incoming, orderTotal)) {
             throw new Error(
-              `Esta orden ya tiene pagos registrados por $${alreadyPaid.toFixed(2)}. No se puede cobrar de nuevo.`,
+              `Esta orden ya tiene pagos registrados por $${paidTowardCheck(prior, itemTimes).toFixed(2)}. No se puede cobrar de nuevo.`,
             );
           }
         }
