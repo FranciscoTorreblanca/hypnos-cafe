@@ -340,6 +340,9 @@ const OrderHistoryPage = () => {
     };
   }, [orders, platformById, vatRate]);
 
+  /** Tips of every charge on the order: a split payment or a reopened order has more than one. */
+  const tipFor = (o: HistoryOrder) => (o.payments ?? []).reduce((ts, p) => ts + (p.tip ?? 0), 0);
+
   const exportCsv = () => {
     const rows = [["Fecha", "Mesa", "Mesero", "Producto", "Cant", "P.Unit", "Desc%", "Subtotal", "Notas", "Estado Orden", "Método Pago", "Total Orden", "Propina"]];
     filtered.forEach((o) => {
@@ -361,7 +364,7 @@ const OrderHistoryPage = () => {
           o.status,
           payment?.payment_method ?? "",
           o.total.toFixed(2),
-          String(payment?.tip ?? 0),
+          String(tipFor(o)),
         ]);
       });
     });
@@ -410,7 +413,7 @@ const OrderHistoryPage = () => {
         const gda = order.general_discount_amount ?? 0;
         const subtotal = order.total;
         const totalNoTip = applyGeneralDiscount(subtotal, gd, gda);
-        const tip = payment?.tip ?? 0;
+        const tip = tipFor(order);
         const isPaid = order.status === "paid";
 
         const snapshot = await buildTicketSnapshot({
@@ -594,7 +597,7 @@ const OrderHistoryPage = () => {
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground items-center">
                       <span>👤 {language === "es" ? "Mesero" : "Waiter"}: <strong className="text-foreground">{waiter}</strong></span>
                       {cashier && <span>💰 {language === "es" ? "Cobró" : "Charged by"}: <strong className="text-foreground">{cashier}</strong></span>}
-                      {payment && <span>{language === "es" ? "Propina" : "Tip"}: <strong className="text-foreground">${payment.tip.toFixed(2)}</strong></span>}
+                      {payment && <span>{language === "es" ? "Propina" : "Tip"}: <strong className="text-foreground">${tipFor(order).toFixed(2)}</strong></span>}
                       <span>{itemCount} {language === "es" ? "productos" : "items"}</span>
                       {payment && order.status === "paid" && order.payments.length === 1 && payment.payment_method !== "delivery" && (
                         <button
